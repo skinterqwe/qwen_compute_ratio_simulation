@@ -51,6 +51,25 @@ python3 reports/plot_phase5.py
 
 `--device h100|a100` 可选单个设备，`--dtype` 选择设备支持的精度，`--config` 更改负载、重叠比例和搜索网格。`--overrides FILE` 接受按设备名索引的测量记录，每条含 device、dtype、source 和需要替换的物理参数，例如 bandwidth_bytes_per_ns、reference_rates、launch_ns 或 sync_ns。峰值参考、来源、实际用于计时的参数及搜索条件均保存在 manifest。共用设计按完成时间选取，Pareto 表保留各场景的延迟与吞吐权衡。[运行配置](src/qwen_ratio_sim/configs/phase5.json) · [实际校准清单](results/qwen3.8-27b/phase5/manifest.json) · [Pareto 前沿](results/qwen3.8-27b/phase5/pareto.csv)
 
+### Phase 5 扩展：64K 长上下文、Chunkwise WY DeltaNet 与 W4A16 反量化
+
+在保持既有 Phase 0–5 基线口径不变的前提下，仿真器新增三项物理扩展：（1）`delta_impl="chunkwise"`（默认 `delta_chunk=64`）按 FLA 分块 WY 算法将 Gated DeltaNet Prefill 块内与块间状态乘加迁至 Tensor Core，单步 Decode 自动退化为逐 token 递推；（2）`dtype="w4a16"` 计入 4-bit 权重 + Group-128 FP16 缩放因子字节（`0.515625 B/weight`），并在融合投影核内按 `BM=64` 瓦片对每权重反量化 CUDA 指令流（默认 `6 ops/weight`，支持 `0/3/6/8` 敏感性对照）与 TC MMA 做 K-loop 流水重叠，且对 `linear_block` 严格不变；（3）`flash_sram_q_block=128` 允许 64K 宏分块 DAG 保留真实 FlashAttention SRAM 瓦片的 KV 重载访存流量。
+
+| 扩展搜索代表组 | 平台与模型 | 联合最优峰值比<br>TC ∶ CUDA ∶ SFU（行业 `TC:SIMD`） | 预算份额<br>TC / CUDA / SFU | 关键物理观察 |
+|---|---|---:|---:|---|
+| 逐 token vs. Chunkwise WY（512+4K） | H100 BF16 · Qwen3.8-27B | 1735∶18.67∶1 (`46.5:1`) → **1952∶6.00∶1 (`162.7:1`)** | 68.8/21.9/9.4% → **82.5/7.5/10.0%** | Chunkwise WY 将 SIMD 预算降 3×，重配 `prefill_4k` 提速 **2.15×** |
+| 64K 纯稠密 FP8 / FP4 | H100 FP8 / B200 FP4* · Qwen3-8B | 64K 单优 **710∶5.6∶1** / **768∶5.9∶1**（联合 SFU 占 **25% / 40.6%**） | 56.2/18.8/25.0% · **34.4/25.0/40.6%** | 原厂 B200 FP4 在 64K 上 **TC 仅 44.8% 忙、SFU 达 72.9% 忙**，两代 GPU 双双收敛至 `Active_TC:SFU ≈ 710–768:1` |
+| 64K 3:1 混合 WY FP4 | B200 FP4* · Qwen3.8-27B | **3072∶4.80∶1** (`320.0:1`) | 50.0 / 18.8 / 31.2% | 原厂 B200 TC 忙碌回升至 **82.3%**，SFU 压低至 31.2%，跨长度冲突 `worst=1.0007` |
+| W4A16 软反量化（5 芯片收敛） | H100 / RTX 5090* / M5 Ultra* / M5 Max* / DGX Spark* · Qwen3.8-27B | 行业 `BF16 TC:SIMD` 统一收敛至 **11.7–14.8 ∶ 1** | H100 **46.9/46.9/6.2%**；端侧 68.8–84.4% TC | `ops=6–8` 时 B200 Decode 慢 35–46%、Prefill 慢 1.92–2.53×；M5 Max Decode CUDA 达 **85.4%**；RTX 5090 / DGX Spark 全程零掉速 |
+
+*\*标星号平台（B200、RTX 5090、Apple M5 Ultra/Max、DGX Spark）为基于公开规格的 `survey_spec_proxy`（统一按 0.72× 持续 TC、0.85× 持续带宽估算），H100/A100 沿用实测标定配置。* [扩展配置](src/qwen_ratio_sim/configs/phase5_ext.json) · [汇总表](results/phase5_ext/summary.csv) · [共用最优](results/phase5_ext/common.csv) · [反量化敏感性](results/phase5_ext/dequant_sensitivity.csv) · [65K Holdout 桥接](results/phase5_ext/holdout_bridge.csv)
+
+```bash
+export PYTHONPATH=src
+python3 -m qwen_ratio_sim.phase5_ext --workers 4
+python3 -m qwen_ratio_sim.phase5_ext --check
+```
+
 ## Phase 4 跨负载算力配比搜索
 
 **采用三等分先验与逐 token DeltaNet 时，Phase 4 有限候选中的 BF16 共用峰值配比为 TC ∶ CUDA ∶ SFU ≈ 5793 ∶ 32 ∶ 1。** 它对应约 81.90%、14.48%、3.62% 的模型预算。TC 按矩阵 FLOP 计，CUDA 和 SFU 分别按标量操作和特殊函数结果计。两种负载采用相同的 64 层模型、闭环 4 请求、并发 2、连续合批和 FIFO。表中损失相对每个场景自己的最快设计计算。

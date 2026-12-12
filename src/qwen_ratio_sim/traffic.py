@@ -15,7 +15,20 @@ from .token_metadata import executed_kv_stop
 
 BYTE_KINDS = ("weights", "activations", "kv_read", "kv_write", "recurrent_state",
               "conv_state", "intermediates")
-STORAGE_BYTES = {"fp16": 2, "bf16": 2, "fp8": 1}
+STORAGE_BYTES = {"fp16": 2, "bf16": 2, "fp8": 1, "w4a16": 2, "fp4": 1}
+
+
+def _weight_matrix_bytes(n, k, dtype, model, *, is_lm_head=False):
+    """Modeled HBM weight footprint for an (n, k) linear projection matrix."""
+    elems = n * k
+    if dtype == "w4a16":
+        if is_lm_head and not model.quantize_lm_head:
+            return elems * 2
+        return ceildiv(elems, 2) + ceildiv(elems, model.quant_group_size) * model.quant_meta_bytes_per_group
+    if dtype == "fp4":
+        # NVFP4 microscaling proxy: 4-bit weights + 1-byte FP8 block scale per 16 elements (4.5 bpw).
+        return ceildiv(elems, 2) + ceildiv(elems, 16)
+    return elems * STORAGE_BYTES[dtype]
 
 
 @dataclass(frozen=True)
@@ -104,7 +117,8 @@ def traffic_for_template(model, shape, resources, chunks, layout, layer_index, *
     syncs counts one explicit modeled fence at each template end. Stream
     dependencies within the template are enforced by ordered kernel completion.
     """
-    size = STORAGE_BYTES[dtype or model.dtype]
+    dtype_name = dtype or model.dtype
+    size = STORAGE_BYTES[dtype_name]
     hidden = model.hidden_size
     qwidth = model.num_q_heads * model.head_dim
     kvwidth = model.num_kv_heads * model.head_dim
@@ -168,7 +182,7 @@ def traffic_for_template(model, shape, resources, chunks, layout, layer_index, *
             # The logical M tiles of one launch retain its weight matrix across rows.
             key = (op, i)
             if key not in mat_weights:
-                charge(op, i, weights=n*k*size)
+                charge(op, i, weights=_weight_matrix_bytes(n, k, dtype_name, model, is_lm_head=(op == "lm_head")))
                 mat_weights.add(key)
             if op == "lm_head":
                 if n != vocab:
@@ -226,6 +240,15 @@ def traffic_for_template(model, shape, resources, chunks, layout, layer_index, *
                     charge("delta_gate", i, weights=vd*size, activations=3*rows*vh*vd*size)
                     continue
 
+                if shape.resolved_attention_impl == "flash" and shape.flash_sram_q_block is not None and shape.flash_sram_q_block < qblock:
+                    # Coarsened macro q_block keeps the DAG compact at 64K while preserving
+                    # true SRAM-tile KV reload HBM traffic (e.g. FA3 Q-tile = 128).
+                    sram_q = shape.flash_sram_q_block
+                    for q in range(0, rows, sram_q):
+                        n = min(sram_q, rows - q)
+                        visible = past + q + n if model.causal else past + rows
+                        keys = executed_kv_stop(shape.resolved_attention_impl, visible, physical, kvblock)
+                        charge("flash", i, kv_read=2 * keys * kvwidth * size)
                 for q in range(0,rows,qblock):
                     n = min(qblock,rows-q)
                     visible = past+q+n if model.causal else past+rows
@@ -234,7 +257,9 @@ def traffic_for_template(model, shape, resources, chunks, layout, layer_index, *
                     gate = int(bool(model.full_attention_interval))
                     if shape.resolved_attention_impl == "flash":
                         partitions = split_count(req,q)
-                        charge("flash", i, kv_read=2*kv_bytes, activations=n*qwidth*size)
+                        if shape.flash_sram_q_block is None or shape.flash_sram_q_block >= qblock:
+                            charge("flash", i, kv_read=2*kv_bytes)
+                        charge("flash", i, activations=n*qwidth*size)
                         final = "flash" if partitions==1 else "merge"
                         if partitions>1:
                             scratch = n*model.num_q_heads*partitions*(model.head_dim+2)*4

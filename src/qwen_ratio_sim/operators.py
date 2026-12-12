@@ -55,6 +55,7 @@ class BlockBuilder:
         self.packed_qkv = shape.fused_qkv or shape.qkv_layout == "fused" or native_packed
         self.tile_tags = {} if capture_tiles else None
         self.previous_delta_state = None
+        self.dequant_group_rows = None
         self.tile = resources.tiles
         self.function_units = resources.special_function_units
         self.stages = []
@@ -91,7 +92,15 @@ class BlockBuilder:
             useful = 2 * useful_pairs * head_dim
         elif useful is None:
             useful = 2 * copies * m * n * k
-        return self.add(name, TC, useful, allocated, jobs, deps, gemm_metadata=geometry)
+        gemm_node = self.add(name, TC, useful, allocated, jobs, deps, gemm_metadata=geometry)
+        deq_ops = self.model.resolved_dequant_ops_per_weight
+        if attention_product is None and deq_ops > 0 and (name != "lm_head" or self.model.quantize_lm_head):
+            group_rows = max(m, self.dequant_group_rows or m)
+            total_passes = ceildiv(group_rows, self.model.dequant_m_tile)
+            deq_work = round(copies * n * k * deq_ops * total_passes * m / group_rows)
+            deq_node = self.vector(name + ".dequant", CUDA, deq_work, deps, independent=jobs)
+            return self.add(name + ".done", CUDA, 0, 0, 1, [gemm_node, deq_node])
+        return gemm_node
 
     def norm(self, name, rows, width, deps):
         # W instructions for sum(x*x), then one FFMA for sum*(1/W) + epsilon.
@@ -257,24 +266,103 @@ class BlockBuilder:
         matrix = state_rows * k * v
         columns = state_rows * v
         outputs = []
-        for t in range(start, start + length):
-            deps = [channels, qk, beta, decay]
-            if self.previous_delta_state is not None:
-                deps.append(self.previous_delta_state)
-            # Per matrix entry: one decay MUL, one k^T S dot term, one rank-one FFMA.
-            # Per output column: v - pred and beta * residual are separate instructions.
-            self.previous_delta_state = self.vector(f"state_{t}", CUDA, 3 * matrix + 2 * columns,
-                                                    deps, independent=columns)
-            outputs.append(self.vector(f"read_{t}", CUDA, matrix,
-                                       [self.previous_delta_state], independent=columns))
-            if self.tile_tags is not None:
-                self.tile_tags[self.previous_delta_state] = {"position": t, "state": "recurrent_state"}
-                self.tile_tags[outputs[-1]] = {"position": t, "state": "recurrent_readout"}
+        if self.shape.delta_impl == "chunkwise" and length > 1:
+            chunk_size = self.shape.delta_chunk
+            for c_start in range(start, start + length, chunk_size):
+                c = min(chunk_size, start + length - c_start)
+                if c == 1:
+                    deps = [channels, qk, beta, decay]
+                    if self.previous_delta_state is not None:
+                        deps.append(self.previous_delta_state)
+                    self.previous_delta_state = self.vector(f"state_{c_start}", CUDA, 3 * matrix + 2 * columns,
+                                                            deps, independent=columns)
+                    outputs.append(self.vector(f"read_{c_start}", CUDA, matrix,
+                                               [self.previous_delta_state], independent=columns))
+                    if self.tile_tags is not None:
+                        self.tile_tags[self.previous_delta_state] = {"position": c_start, "state": "recurrent_state"}
+                        self.tile_tags[outputs[-1]] = {"position": c_start, "state": "recurrent_readout"}
+                else:
+                    outputs.append(self._delta_chunk_wy(
+                        c_start, c, state_rows, k, v, channels, qk, beta, g, decay,
+                    ))
+        else:
+            for t in range(start, start + length):
+                deps = [channels, qk, beta, decay]
+                if self.previous_delta_state is not None:
+                    deps.append(self.previous_delta_state)
+                # Per matrix entry: one decay MUL, one k^T S dot term, one rank-one FFMA.
+                # Per output column: v - pred and beta * residual are separate instructions.
+                self.previous_delta_state = self.vector(f"state_{t}", CUDA, 3 * matrix + 2 * columns,
+                                                        deps, independent=columns)
+                outputs.append(self.vector(f"read_{t}", CUDA, matrix,
+                                           [self.previous_delta_state], independent=columns))
+                if self.tile_tags is not None:
+                    self.tile_tags[self.previous_delta_state] = {"position": t, "state": "recurrent_state"}
+                    self.tile_tags[outputs[-1]] = {"position": t, "state": "recurrent_readout"}
         norm = self.norm("output_norm", gates, v, outputs)
         count = rows * vh * v
         z = sources("z")
         sig = self.sigmoid("z_silu", count, z)
         return self.vector("gated_output", CUDA, 2 * count, [norm, sig] + z)
+
+    def _delta_chunk_wy(self, c_start, c, copies, k, v, channels, qk, beta, g, decay):
+        """Chunkwise WY Gated DeltaNet block (FLA chunk_gated_delta_rule): moves state GEMMs to TC."""
+        strict_pairs = c * (c - 1) // 2
+        causal_pairs = c * (c + 1) // 2
+        # 1. Intra-chunk cumulative log-decay and pairwise causal decay matrix Gamma_{i,j} = exp(g_i - g_j).
+        cumsum = self.vector(f"chunk_cumsum_{c_start}", CUDA, copies * c, [g, decay], independent=copies)
+        exp_g = self.vector(f"chunk_exp_g_{c_start}", self.function_units["exp"], copies * c, [cumsum])
+        diff = self.vector(f"chunk_decay_diff_{c_start}", CUDA, copies * strict_pairs, [cumsum], copies * c * c)
+        gamma = self.vector(f"chunk_decay_gamma_{c_start}", self.function_units["exp"],
+                            copies * strict_pairs, [diff], copies * c * c)
+        # 2. WY representation: A = strict_tril(diag(beta) * (K K^T * Gamma)), T = (I + A)^{-1}.
+        wy_kk = self.gemm(f"wy_kk_{c_start}", c, c, k, [qk], copies,
+                          useful=2 * copies * strict_pairs * k, attention_product="delta_wy")
+        wy_scale = self.vector(f"wy_scale_{c_start}", CUDA, 2 * copies * strict_pairs,
+                               [wy_kk, beta, gamma], 2 * copies * c * c)
+        wy_solve = self.vector(f"wy_solve_{c_start}", CUDA, copies * (c * (c - 1) * (c + 1) // 6),
+                               [wy_scale], independent=copies * c)
+        wy_bkv = self.vector(f"wy_beta_kv_{c_start}", CUDA, copies * c * (2 * k + v),
+                             [channels, qk, beta, exp_g])
+        wy_w = self.gemm(f"wy_w_{c_start}", c, k, c, [wy_solve, wy_bkv], copies, attention_product="delta_wy")
+        wy_u = self.gemm(f"wy_u_{c_start}", c, v, c, [wy_solve, wy_bkv], copies, attention_product="delta_wy")
+        # 3. Inter-chunk state correction and readout.
+        has_prior = self.previous_delta_state is not None or self.shape.past_tokens > 0
+        prior_deps = [self.previous_delta_state] if self.previous_delta_state is not None else []
+        if has_prior:
+            chunk_ws = self.gemm(f"chunk_ws_{c_start}", c, v, k, [wy_w] + prior_deps, copies,
+                                 attention_product="delta_wy")
+            v_new = self.vector(f"chunk_v_corr_{c_start}", CUDA, copies * c * v, [wy_u, chunk_ws])
+            q_dec = self.vector(f"chunk_q_decay_{c_start}", CUDA, copies * c * k, [qk, exp_g])
+            chunk_qs = self.gemm(f"chunk_qs_{c_start}", c, v, k, [q_dec] + prior_deps, copies,
+                                 attention_product="delta_wy")
+        else:
+            v_new = wy_u
+            chunk_qs = None
+        # 4. Inter-chunk state update: S_t = exp(g_last) * S_{t-1} + K_dec^T V_new.
+        k_dec = self.vector(f"chunk_k_decay_{c_start}", CUDA, copies * c * k, [qk, gamma])
+        state_mm = self.gemm(f"chunk_state_mm_{c_start}", k, v, c, [k_dec, v_new], copies,
+                             attention_product="delta_wy")
+        if has_prior:
+            self.previous_delta_state = self.vector(f"chunk_state_upd_{c_start}", CUDA, copies * k * v,
+                                                    [state_mm, exp_g] + prior_deps, independent=copies * v)
+        else:
+            self.previous_delta_state = state_mm
+        # 5. Intra-chunk attention output: (Q K^T * M_causal * Gamma) V_new (+ Q_dec S_{t-1}).
+        chunk_qk = self.gemm(f"chunk_qk_{c_start}", c, c, k, [qk], copies,
+                             useful=2 * copies * causal_pairs * k, attention_product="delta_wy")
+        chunk_mask = self.vector(f"chunk_qk_mask_{c_start}", CUDA, copies * causal_pairs,
+                                 [chunk_qk, gamma], copies * c * c)
+        chunk_pv = self.gemm(f"chunk_pv_{c_start}", c, v, c, [chunk_mask, v_new], copies,
+                             attention_product="delta_wy")
+        if chunk_qs is not None:
+            chunk_out = self.vector(f"chunk_out_{c_start}", CUDA, copies * c * v, [chunk_qs, chunk_pv])
+        else:
+            chunk_out = chunk_pv
+        if self.tile_tags is not None:
+            self.tile_tags[self.previous_delta_state] = {"state": "recurrent_state"}
+            self.tile_tags[chunk_out] = {"state": "recurrent_readout"}
+        return chunk_out
 
     def full_attention(self, start, length, projections, linear_block, kv_block, padded_kv_tokens=None,
                        projection_offset=0):
@@ -441,6 +529,7 @@ def build_attention_graph(model: ModelConfig, shape: AttentionShape, resources: 
     if scope in MLP_SCOPES:
         shape = replace(shape, include_mlp=True)
     builder = BlockBuilder(model, shape, resources, layer_index)
+    builder.dequant_group_rows = shape.batch * shape.query_tokens
     if scope in ("q_proj", "k_proj", "v_proj") and builder.packed_qkv:
         raise ValueError(f"{scope} is packed in this layout; select --qkv-layout separate")
     q_block = shape.q_block or resources.tiles.attention_q
@@ -497,7 +586,7 @@ def gemm_work_report(graph: TaskGraph) -> dict:
         total_tiles += mma_tiles
         entry = dict(shape_mnk=gemm.shape_mnk, tile_mnk=gemm.tile_mnk, padded_mnk=padded, grid_mnk=grid,
                      copies=gemm.copies, output_tiles=output_tiles, mma_tiles=mma_tiles)
-        if gemm.attention_product is not None:
+        if gemm.attention_product in ("qk", "pv"):
             # QK reduces the head dimension (K); PV reduces the key sequence (K).
             padded_keys = padded[1] if gemm.attention_product == "qk" else padded[2]
             allocated_pairs = gemm.copies * padded[0] * padded_keys
@@ -506,5 +595,7 @@ def gemm_work_report(graph: TaskGraph) -> dict:
             counts = pairs[gemm.attention_product]
             counts["useful"] += gemm.useful_pairs
             counts["allocated"] += allocated_pairs
+        elif gemm.attention_product is not None:
+            entry["attention_product"] = gemm.attention_product
         stages[stage.name] = entry
     return {"mma_tiles": total_tiles, "attention_pairs": pairs, "stages": stages}

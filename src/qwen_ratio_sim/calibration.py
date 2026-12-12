@@ -60,17 +60,18 @@ def load_calibration(device="h100", dtype="bf16", overrides=None, *, anchor_shar
     if device not in catalog["devices"]:
         raise ValueError(f"unknown calibrated device {device}")
     entry = catalog["devices"][device]
-    if dtype not in entry["tc_dense_flop_per_sm_cycle"]:
+    tc_dtype = "bf16" if dtype == "w4a16" else dtype
+    if tc_dtype not in entry["tc_dense_flop_per_sm_cycle"]:
         raise ValueError(f"no dense {dtype} anchor for {device}")
     sm = entry["sm_count"]
     clock = entry["scalar_clock_ghz"]
     peak = {
-        ResourceKind.TC: sm * entry["tensor_clock_ghz"] * entry["tc_dense_flop_per_sm_cycle"][dtype],
+        ResourceKind.TC: sm * entry["tensor_clock_ghz"] * entry["tc_dense_flop_per_sm_cycle"][tc_dtype],
         ResourceKind.CUDA: sm * clock * entry["cuda_results_per_sm_cycle"],
         ResourceKind.SFU: sm * clock * entry["sfu_results_per_sm_cycle"],
     }
     reference = dict(peak)
-    reference[ResourceKind.TC] = entry["sustained_tc_tflops"][dtype] * 1000
+    reference[ResourceKind.TC] = entry["sustained_tc_tflops"][tc_dtype] * 1000
     threads = entry["cta_threads"]
     occupancy_limits = {
         "blocks": entry["max_blocks_per_sm"],

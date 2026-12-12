@@ -31,7 +31,12 @@ def profile_row(profile, hw):
 def run_device(cfg, profile):
     base = profile.resources()
     model, vocab = model_from_config(cfg["model"])
-    model = replace(model, dtype=profile.dtype)
+    model_updates = {"dtype": profile.dtype}
+    for key in ("quant_group_size", "quant_meta_bytes_per_group", "dequant_ops_per_weight",
+                "dequant_m_tile", "quantize_lm_head"):
+        if key in cfg:
+            model_updates[key] = cfg[key]
+    model = replace(model, **model_updates)
     cases = {}
     for name, definition in cfg["workloads"].items():
         options = dict(definition)
@@ -42,6 +47,12 @@ def run_device(cfg, profile):
         partitions = options.pop("partitions", 1)
         impl = setting("attention_impl", "flash")
         past = setting("past_tokens", 0)
+        q_block = setting("query_block", cfg["query_block"])
+        kv_block = setting("kv_block", cfg["kv_block"])
+        linear_block = setting("linear_block", cfg["linear_block"])
+        delta_impl = setting("delta_impl", "recurrent")
+        delta_chunk = setting("delta_chunk", 64)
+        flash_sram_q_block = setting("flash_sram_q_block", None)
         if past and options["mode"] != "prefill":
             raise ValueError("past_tokens applies to prefill; cached decode uses context")
         for key in ("linear_merge", "context_bucket_size"):
@@ -49,8 +60,10 @@ def run_device(cfg, profile):
                 options.setdefault(key, cfg[key])
         shape = AttentionShape(batch, query, past + query, past_tokens=past, include_mlp=True,
                                attention_impl=impl, partitions=partitions,
-                               q_block=cfg["query_block"], kv_block=cfg["kv_block"],
-                               linear_block=cfg["linear_block"])
+                               q_block=q_block, kv_block=kv_block,
+                               linear_block=linear_block,
+                               delta_impl=delta_impl, delta_chunk=delta_chunk,
+                               flash_sram_q_block=flash_sram_q_block)
         cases[name] = compile_workload(model, base, shape, physical_traffic=True, vocab=vocab, **options)
 
     timing = dict(bandwidth_bytes_per_ns=profile.bandwidth_bytes_per_ns, launch_ns=profile.launch_ns,

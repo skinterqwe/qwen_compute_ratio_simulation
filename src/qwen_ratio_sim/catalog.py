@@ -36,7 +36,7 @@ def stage_kernel(group, name, linear):
     if group == "attention":
         if linear and stem == "gated_output":
             return "delta_output_gate"
-        if stem.startswith(("state_", "read_")):
+        if stem.startswith(("state_", "read_", "chunk_", "wy_")):
             return "delta_recurrence"
         return _ATTENTION_KERNEL[stem]
     if group == "qkv":

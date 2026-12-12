@@ -157,6 +157,17 @@ class ModelConfig:
     linear_key_head_dim: int = 0
     linear_value_head_dim: int = 0
     linear_conv_kernel_dim: int = 0
+    quant_group_size: int = 128
+    quant_meta_bytes_per_group: int = 2
+    dequant_ops_per_weight: int | None = None
+    dequant_m_tile: int = 64
+    quantize_lm_head: bool = True
+
+    @property
+    def resolved_dequant_ops_per_weight(self) -> int:
+        if self.dequant_ops_per_weight is not None:
+            return self.dequant_ops_per_weight
+        return 6 if self.dtype == "w4a16" else 0
 
     def layer_type(self, index):
         if self.full_attention_interval and (index + 1) % self.full_attention_interval:
@@ -188,6 +199,16 @@ class ModelConfig:
 
         if self.rotary_width % 2:
             raise ValueError("rotary width must be even")
+        if type(self.quant_group_size) is not int or self.quant_group_size <= 0:
+            raise ValueError("quant_group_size must be a positive integer")
+        if type(self.quant_meta_bytes_per_group) is not int or self.quant_meta_bytes_per_group < 0:
+            raise ValueError("quant_meta_bytes_per_group must be a nonnegative integer")
+        if self.dequant_ops_per_weight is not None and (
+            type(self.dequant_ops_per_weight) is not int or self.dequant_ops_per_weight < 0
+        ):
+            raise ValueError("dequant_ops_per_weight must be a nonnegative integer")
+        if type(self.dequant_m_tile) is not int or self.dequant_m_tile <= 0:
+            raise ValueError("dequant_m_tile must be a positive integer")
 
     @property
     def rotary_width(self) -> int:
@@ -213,6 +234,9 @@ class AttentionShape:
     attention_impl: str | None = None
     qkv_layout: str = "native"
     materialize_qkv_split: bool = False
+    delta_impl: str = "recurrent"
+    delta_chunk: int = 64
+    flash_sram_q_block: int | None = None
 
     @property
     def resolved_attention_impl(self):
@@ -244,6 +268,14 @@ class AttentionShape:
             raise ValueError("q_block must be positive")
         if self.kv_block is not None and self.kv_block <= 0:
             raise ValueError("kv_block must be positive")
+        if self.delta_impl not in ("recurrent", "chunkwise"):
+            raise ValueError("delta_impl must be recurrent or chunkwise")
+        if type(self.delta_chunk) is not int or self.delta_chunk <= 0:
+            raise ValueError("delta_chunk must be a positive integer")
+        if self.flash_sram_q_block is not None and (
+            type(self.flash_sram_q_block) is not int or self.flash_sram_q_block <= 0
+        ):
+            raise ValueError("flash_sram_q_block must be a positive integer")
 
 
 @dataclass(frozen=True)

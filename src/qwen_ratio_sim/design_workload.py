@@ -192,7 +192,8 @@ def _scale_geometry(model, resources, shape, mode, prompts, outputs, count, chun
             qb, kb, lb = ceildiv(length,q), ceildiv(history,kv), ceildiv(length,linear)
             # Both layer types have <48 projection, finish and MLP stages per linear block.
             full_nodes = 48*lb + qb*(32 + (24*kb if shape.resolved_attention_impl != "unfused" else 0))
-            linear_nodes = 48*lb + 32*qb + 2*length
+            delta_steps = 18 * ceildiv(length, shape.delta_chunk) if (shape.delta_impl == "chunkwise" and length > 1) else 2 * length
+            linear_nodes = 48*lb + 32*qb + delta_steps
             # One additional, possibly cross-request, bucket-ready barrier.
             nodes += repeats * (full * (full_nodes+1) + recurrent * linear_nodes)
             fanin = max(fanin, 4*lb + 2*qb + shape.partitions + 4)

@@ -63,6 +63,7 @@ def _batch_layer(model, resources, merged, chunks, layer_index, layout=None, met
     group_start = 0
     block_ranges = {}
     linear_groups = {}
+    block_group_rows = {}
     for index, members in enumerate(layout.linear):
         stop = group_start
         for i in members:
@@ -79,9 +80,11 @@ def _batch_layer(model, resources, merged, chunks, layer_index, layout=None, met
             physical = sum(ceildiv(n, resources.tiles.tc_m) * resources.tiles.tc_m for n in block_lengths)
             group = metadata.group("linear", index, members, [chunks[i][0] for i in members],
                                    physical, block_rows=block_lengths, row_unit="token")
+        shared.dequant_group_rows = stop - group_start
         for start in range(group_start, stop, width):
             rows = min(width, stop - start)
             block_rows[start] = rows
+            block_group_rows[start] = stop - group_start
             first = len(shared.stages)
             projections[start] = shared.project(start, rows)
             if metadata is not None:
@@ -141,6 +144,7 @@ def _batch_layer(model, resources, merged, chunks, layer_index, layout=None, met
 
     for start, rows in block_rows.items():
         first = len(shared.stages)
+        shared.dequant_group_rows = block_group_rows[start]
         shared.finish(start, rows, outputs[start])
         if metadata is not None:
             ranges = block_ranges[start]
@@ -189,6 +193,7 @@ def readout_graph(model, resources, shape, readouts, vocab, layout, emit, phases
     width = shape.linear_block or resources.tiles.tc_m
     owners = {} if priority != "fifo" else None
     for index, group in enumerate(groups):
+        head.dequant_group_rows = len(group)
         for start in range(0, len(group), width):
             rows = group[start:start + width]
             head.prefix = f"group{index}/q{start}/"

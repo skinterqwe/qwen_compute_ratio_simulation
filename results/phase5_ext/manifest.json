@@ -1,0 +1,1001 @@
+{
+  "configuration": {
+    "divisions": 8,
+    "refinements": 2,
+    "overlap": 1.0,
+    "linear_merge": "all",
+    "max_waves_per_dispatch": 1048576,
+    "max_issue_events": 4000000,
+    "seed_shares": [
+      [
+        0.825,
+        0.075,
+        0.1
+      ],
+      [
+        0.75,
+        0.2,
+        0.05
+      ],
+      [
+        0.65,
+        0.275,
+        0.075
+      ],
+      [
+        0.6,
+        0.15,
+        0.25
+      ],
+      [
+        0.5,
+        0.2,
+        0.3
+      ],
+      [
+        0.45,
+        0.5,
+        0.05
+      ],
+      [
+        0.35,
+        0.6,
+        0.05
+      ]
+    ],
+    "survey_profiles": {
+      "b200": {
+        "name": "NVIDIA B200 SXM 192 GB (survey spec proxy)",
+        "profile_kind": "survey_spec_proxy",
+        "peak_tc_tflops": {
+          "bf16": 2250.0,
+          "fp8": 4500.0,
+          "fp4": 9000.0
+        },
+        "sustained_tc_tflops": {
+          "bf16": 1620.0,
+          "fp8": 3240.0,
+          "fp4": 6480.0
+        },
+        "simd_fp32_tflops": 75.0,
+        "sfu_tops": 4.6875,
+        "peak_bandwidth_gb_s": 8000.0,
+        "sustained_bandwidth_gb_s": 6800.0,
+        "launch_ns": 2374.6,
+        "sync_ns": 0.0,
+        "scalar_clock_ghz": 1.98,
+        "resident_limit": 3,
+        "slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      "rtx5090": {
+        "name": "NVIDIA RTX 5090 32 GB (survey spec proxy)",
+        "profile_kind": "survey_spec_proxy",
+        "peak_tc_tflops": {
+          "bf16": 209.5,
+          "fp8": 419.0,
+          "fp4": 1676.0
+        },
+        "sustained_tc_tflops": {
+          "bf16": 150.84,
+          "fp8": 301.68,
+          "fp4": 1206.72
+        },
+        "simd_fp32_tflops": 104.8,
+        "sfu_tops": 6.55,
+        "peak_bandwidth_gb_s": 1792.0,
+        "sustained_bandwidth_gb_s": 1523.2,
+        "launch_ns": 2500.0,
+        "sync_ns": 0.0,
+        "scalar_clock_ghz": 2.41,
+        "resident_limit": 3,
+        "slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      "m5_ultra": {
+        "name": "Apple M5 Ultra 512 GB (survey spec proxy)",
+        "profile_kind": "survey_spec_proxy",
+        "peak_tc_tflops": {
+          "bf16": 140.0
+        },
+        "sustained_tc_tflops": {
+          "bf16": 100.8
+        },
+        "simd_fp32_tflops": 33.0,
+        "sfu_tops": 2.0625,
+        "peak_bandwidth_gb_s": 1200.0,
+        "sustained_bandwidth_gb_s": 1020.0,
+        "launch_ns": 3000.0,
+        "sync_ns": 0.0,
+        "scalar_clock_ghz": 1.6,
+        "resident_limit": 3,
+        "slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      "m5_max": {
+        "name": "Apple M5 Max 128 GB (survey spec proxy)",
+        "profile_kind": "survey_spec_proxy",
+        "peak_tc_tflops": {
+          "bf16": 70.0
+        },
+        "sustained_tc_tflops": {
+          "bf16": 50.4
+        },
+        "simd_fp32_tflops": 16.5,
+        "sfu_tops": 1.03125,
+        "peak_bandwidth_gb_s": 614.0,
+        "sustained_bandwidth_gb_s": 521.9,
+        "launch_ns": 3000.0,
+        "sync_ns": 0.0,
+        "scalar_clock_ghz": 1.6,
+        "resident_limit": 3,
+        "slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      "dgx_spark": {
+        "name": "NVIDIA DGX Spark GB10 128 GB (survey spec proxy)",
+        "profile_kind": "survey_spec_proxy",
+        "peak_tc_tflops": {
+          "bf16": 62.5,
+          "fp4": 500.0
+        },
+        "sustained_tc_tflops": {
+          "bf16": 45.0,
+          "fp4": 360.0
+        },
+        "simd_fp32_tflops": 31.0,
+        "sfu_tops": 1.9375,
+        "peak_bandwidth_gb_s": 273.0,
+        "sustained_bandwidth_gb_s": 232.05,
+        "launch_ns": 2500.0,
+        "sync_ns": 0.0,
+        "scalar_clock_ghz": 2.4,
+        "resident_limit": 3,
+        "slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      }
+    },
+    "datacenter_64k_sweeps": [
+      {
+        "id": "h100_bf16_qwen38_recurrent_512_4k",
+        "device": "h100",
+        "dtype": "bf16",
+        "model": "qwen3.8-27b",
+        "delta_impl": "recurrent",
+        "robust_names": [
+          "prefill_512",
+          "prefill_4k",
+          "decode_4k_b1"
+        ],
+        "workloads": {
+          "prefill_512": {
+            "mode": "prefill",
+            "query_tokens": 512,
+            "query_block": 64,
+            "kv_block": 64,
+            "linear_block": 64
+          },
+          "prefill_4k": {
+            "mode": "prefill",
+            "query_tokens": 4096,
+            "query_block": 128,
+            "kv_block": 256,
+            "linear_block": 128
+          },
+          "decode_4k_b1": {
+            "mode": "decode",
+            "context": 4096,
+            "output_tokens": 1,
+            "query_block": 16,
+            "kv_block": 256,
+            "linear_block": 16
+          }
+        }
+      },
+      {
+        "id": "h100_bf16_qwen38_chunkwise_512_4k",
+        "device": "h100",
+        "dtype": "bf16",
+        "model": "qwen3.8-27b",
+        "delta_impl": "chunkwise",
+        "delta_chunk": 64,
+        "robust_names": [
+          "prefill_512",
+          "prefill_4k",
+          "decode_4k_b1"
+        ],
+        "workloads": {
+          "prefill_512": {
+            "mode": "prefill",
+            "query_tokens": 512,
+            "query_block": 64,
+            "kv_block": 64,
+            "linear_block": 64
+          },
+          "prefill_4k": {
+            "mode": "prefill",
+            "query_tokens": 4096,
+            "query_block": 128,
+            "kv_block": 256,
+            "linear_block": 128
+          },
+          "decode_4k_b1": {
+            "mode": "decode",
+            "context": 4096,
+            "output_tokens": 1,
+            "query_block": 16,
+            "kv_block": 256,
+            "linear_block": 16
+          }
+        }
+      },
+      {
+        "id": "h100_bf16_qwen38_chunkwise_64k",
+        "device": "h100",
+        "dtype": "bf16",
+        "model": "qwen3.8-27b",
+        "delta_impl": "chunkwise",
+        "delta_chunk": 64,
+        "robust_names": [
+          "prefill_512",
+          "prefill_64k",
+          "decode_64k_b32"
+        ],
+        "workloads": {
+          "prefill_512": {
+            "mode": "prefill",
+            "query_tokens": 512,
+            "query_block": 64,
+            "kv_block": 64,
+            "linear_block": 64
+          },
+          "prefill_64k": {
+            "mode": "prefill",
+            "query_tokens": 65536,
+            "query_block": 2048,
+            "kv_block": 2048,
+            "linear_block": 2048,
+            "flash_sram_q_block": 128
+          },
+          "decode_64k_b1": {
+            "mode": "decode",
+            "context": 65536,
+            "output_tokens": 1,
+            "batch": 1,
+            "query_block": 16,
+            "kv_block": 4096,
+            "linear_block": 16
+          },
+          "decode_64k_b32": {
+            "mode": "decode",
+            "context": 65536,
+            "output_tokens": 1,
+            "batch": 32,
+            "query_block": 16,
+            "kv_block": 4096,
+            "linear_block": 64
+          }
+        }
+      },
+      {
+        "id": "h100_fp8_qwen38_chunkwise_64k",
+        "device": "h100",
+        "dtype": "fp8",
+        "model": "qwen3.8-27b",
+        "delta_impl": "chunkwise",
+        "delta_chunk": 64,
+        "robust_names": [
+          "prefill_512",
+          "prefill_64k",
+          "decode_64k_b32"
+        ],
+        "workloads": {
+          "prefill_512": {
+            "mode": "prefill",
+            "query_tokens": 512,
+            "query_block": 64,
+            "kv_block": 64,
+            "linear_block": 64
+          },
+          "prefill_64k": {
+            "mode": "prefill",
+            "query_tokens": 65536,
+            "query_block": 2048,
+            "kv_block": 2048,
+            "linear_block": 2048,
+            "flash_sram_q_block": 128
+          },
+          "decode_64k_b1": {
+            "mode": "decode",
+            "context": 65536,
+            "output_tokens": 1,
+            "batch": 1,
+            "query_block": 16,
+            "kv_block": 4096,
+            "linear_block": 16
+          },
+          "decode_64k_b32": {
+            "mode": "decode",
+            "context": 65536,
+            "output_tokens": 1,
+            "batch": 32,
+            "query_block": 16,
+            "kv_block": 4096,
+            "linear_block": 64
+          }
+        }
+      },
+      {
+        "id": "h100_fp8_qwen3_8b_64k",
+        "device": "h100",
+        "dtype": "fp8",
+        "model": "qwen3-8b",
+        "robust_names": [
+          "prefill_512",
+          "prefill_64k",
+          "decode_64k_b32"
+        ],
+        "workloads": {
+          "prefill_512": {
+            "mode": "prefill",
+            "query_tokens": 512,
+            "query_block": 64,
+            "kv_block": 64,
+            "linear_block": 64
+          },
+          "prefill_64k": {
+            "mode": "prefill",
+            "query_tokens": 65536,
+            "query_block": 2048,
+            "kv_block": 2048,
+            "linear_block": 2048,
+            "flash_sram_q_block": 128
+          },
+          "decode_64k_b1": {
+            "mode": "decode",
+            "context": 65536,
+            "output_tokens": 1,
+            "batch": 1,
+            "query_block": 16,
+            "kv_block": 4096,
+            "linear_block": 16
+          },
+          "decode_64k_b32": {
+            "mode": "decode",
+            "context": 65536,
+            "output_tokens": 1,
+            "batch": 32,
+            "query_block": 16,
+            "kv_block": 4096,
+            "linear_block": 64
+          }
+        }
+      },
+      {
+        "id": "b200_fp4_qwen3_8b_64k",
+        "device": "b200",
+        "dtype": "fp4",
+        "model": "qwen3-8b",
+        "robust_names": [
+          "prefill_512",
+          "prefill_64k",
+          "decode_64k_b32"
+        ],
+        "workloads": {
+          "prefill_512": {
+            "mode": "prefill",
+            "query_tokens": 512,
+            "query_block": 64,
+            "kv_block": 64,
+            "linear_block": 64
+          },
+          "prefill_64k": {
+            "mode": "prefill",
+            "query_tokens": 65536,
+            "query_block": 2048,
+            "kv_block": 2048,
+            "linear_block": 2048,
+            "flash_sram_q_block": 128
+          },
+          "decode_64k_b1": {
+            "mode": "decode",
+            "context": 65536,
+            "output_tokens": 1,
+            "batch": 1,
+            "query_block": 16,
+            "kv_block": 4096,
+            "linear_block": 16
+          },
+          "decode_64k_b32": {
+            "mode": "decode",
+            "context": 65536,
+            "output_tokens": 1,
+            "batch": 32,
+            "query_block": 16,
+            "kv_block": 4096,
+            "linear_block": 64
+          }
+        }
+      },
+      {
+        "id": "b200_fp4_qwen38_chunkwise_64k",
+        "device": "b200",
+        "dtype": "fp4",
+        "model": "qwen3.8-27b",
+        "delta_impl": "chunkwise",
+        "delta_chunk": 64,
+        "robust_names": [
+          "prefill_512",
+          "prefill_64k",
+          "decode_64k_b32"
+        ],
+        "workloads": {
+          "prefill_512": {
+            "mode": "prefill",
+            "query_tokens": 512,
+            "query_block": 64,
+            "kv_block": 64,
+            "linear_block": 64
+          },
+          "prefill_64k": {
+            "mode": "prefill",
+            "query_tokens": 65536,
+            "query_block": 2048,
+            "kv_block": 2048,
+            "linear_block": 2048,
+            "flash_sram_q_block": 128
+          },
+          "decode_64k_b1": {
+            "mode": "decode",
+            "context": 65536,
+            "output_tokens": 1,
+            "batch": 1,
+            "query_block": 16,
+            "kv_block": 4096,
+            "linear_block": 16
+          },
+          "decode_64k_b32": {
+            "mode": "decode",
+            "context": 65536,
+            "output_tokens": 1,
+            "batch": 32,
+            "query_block": 16,
+            "kv_block": 4096,
+            "linear_block": 64
+          }
+        }
+      }
+    ],
+    "w4a16_sweeps": [
+      {
+        "id": "h100_w4a16_qwen38",
+        "device": "h100",
+        "dtype": "w4a16",
+        "model": "qwen3.8-27b",
+        "delta_impl": "chunkwise",
+        "delta_chunk": 64,
+        "quant_group_size": 128,
+        "dequant_ops_per_weight": 6,
+        "dequant_m_tile": 64,
+        "robust_names": [
+          "prefill_4k",
+          "decode_4k_b1",
+          "decode_4k_b32"
+        ],
+        "workloads": {
+          "prefill_512": {
+            "mode": "prefill",
+            "query_tokens": 512,
+            "query_block": 64,
+            "kv_block": 64,
+            "linear_block": 64
+          },
+          "prefill_4k": {
+            "mode": "prefill",
+            "query_tokens": 4096,
+            "query_block": 256,
+            "kv_block": 256,
+            "linear_block": 256,
+            "flash_sram_q_block": 128
+          },
+          "decode_4k_b1": {
+            "mode": "decode",
+            "context": 4096,
+            "output_tokens": 1,
+            "batch": 1,
+            "query_block": 16,
+            "kv_block": 256,
+            "linear_block": 16
+          },
+          "decode_64k_b1": {
+            "mode": "decode",
+            "context": 65536,
+            "output_tokens": 1,
+            "batch": 1,
+            "query_block": 16,
+            "kv_block": 4096,
+            "linear_block": 16
+          },
+          "decode_4k_b32": {
+            "mode": "decode",
+            "context": 4096,
+            "output_tokens": 1,
+            "batch": 32,
+            "query_block": 16,
+            "kv_block": 256,
+            "linear_block": 64
+          }
+        }
+      },
+      {
+        "id": "rtx5090_w4a16_qwen38",
+        "device": "rtx5090",
+        "dtype": "w4a16",
+        "model": "qwen3.8-27b",
+        "delta_impl": "chunkwise",
+        "delta_chunk": 64,
+        "quant_group_size": 128,
+        "dequant_ops_per_weight": 6,
+        "dequant_m_tile": 64,
+        "robust_names": [
+          "prefill_4k",
+          "decode_4k_b1",
+          "decode_4k_b32"
+        ],
+        "workloads": {
+          "prefill_512": {
+            "mode": "prefill",
+            "query_tokens": 512,
+            "query_block": 64,
+            "kv_block": 64,
+            "linear_block": 64
+          },
+          "prefill_4k": {
+            "mode": "prefill",
+            "query_tokens": 4096,
+            "query_block": 256,
+            "kv_block": 256,
+            "linear_block": 256,
+            "flash_sram_q_block": 128
+          },
+          "decode_4k_b1": {
+            "mode": "decode",
+            "context": 4096,
+            "output_tokens": 1,
+            "batch": 1,
+            "query_block": 16,
+            "kv_block": 256,
+            "linear_block": 16
+          },
+          "decode_64k_b1": {
+            "mode": "decode",
+            "context": 65536,
+            "output_tokens": 1,
+            "batch": 1,
+            "query_block": 16,
+            "kv_block": 4096,
+            "linear_block": 16
+          },
+          "decode_4k_b32": {
+            "mode": "decode",
+            "context": 4096,
+            "output_tokens": 1,
+            "batch": 32,
+            "query_block": 16,
+            "kv_block": 256,
+            "linear_block": 64
+          }
+        }
+      },
+      {
+        "id": "m5_ultra_w4a16_qwen38",
+        "device": "m5_ultra",
+        "dtype": "w4a16",
+        "model": "qwen3.8-27b",
+        "delta_impl": "chunkwise",
+        "delta_chunk": 64,
+        "quant_group_size": 128,
+        "dequant_ops_per_weight": 6,
+        "dequant_m_tile": 64,
+        "robust_names": [
+          "prefill_4k",
+          "decode_4k_b1",
+          "decode_4k_b32"
+        ],
+        "workloads": {
+          "prefill_512": {
+            "mode": "prefill",
+            "query_tokens": 512,
+            "query_block": 64,
+            "kv_block": 64,
+            "linear_block": 64
+          },
+          "prefill_4k": {
+            "mode": "prefill",
+            "query_tokens": 4096,
+            "query_block": 256,
+            "kv_block": 256,
+            "linear_block": 256,
+            "flash_sram_q_block": 128
+          },
+          "decode_4k_b1": {
+            "mode": "decode",
+            "context": 4096,
+            "output_tokens": 1,
+            "batch": 1,
+            "query_block": 16,
+            "kv_block": 256,
+            "linear_block": 16
+          },
+          "decode_64k_b1": {
+            "mode": "decode",
+            "context": 65536,
+            "output_tokens": 1,
+            "batch": 1,
+            "query_block": 16,
+            "kv_block": 4096,
+            "linear_block": 16
+          },
+          "decode_4k_b32": {
+            "mode": "decode",
+            "context": 4096,
+            "output_tokens": 1,
+            "batch": 32,
+            "query_block": 16,
+            "kv_block": 256,
+            "linear_block": 64
+          }
+        }
+      },
+      {
+        "id": "m5_max_w4a16_qwen38",
+        "device": "m5_max",
+        "dtype": "w4a16",
+        "model": "qwen3.8-27b",
+        "delta_impl": "chunkwise",
+        "delta_chunk": 64,
+        "quant_group_size": 128,
+        "dequant_ops_per_weight": 6,
+        "dequant_m_tile": 64,
+        "robust_names": [
+          "prefill_4k",
+          "decode_4k_b1",
+          "decode_4k_b32"
+        ],
+        "workloads": {
+          "prefill_512": {
+            "mode": "prefill",
+            "query_tokens": 512,
+            "query_block": 64,
+            "kv_block": 64,
+            "linear_block": 64
+          },
+          "prefill_4k": {
+            "mode": "prefill",
+            "query_tokens": 4096,
+            "query_block": 256,
+            "kv_block": 256,
+            "linear_block": 256,
+            "flash_sram_q_block": 128
+          },
+          "decode_4k_b1": {
+            "mode": "decode",
+            "context": 4096,
+            "output_tokens": 1,
+            "batch": 1,
+            "query_block": 16,
+            "kv_block": 256,
+            "linear_block": 16
+          },
+          "decode_64k_b1": {
+            "mode": "decode",
+            "context": 65536,
+            "output_tokens": 1,
+            "batch": 1,
+            "query_block": 16,
+            "kv_block": 4096,
+            "linear_block": 16
+          },
+          "decode_4k_b32": {
+            "mode": "decode",
+            "context": 4096,
+            "output_tokens": 1,
+            "batch": 32,
+            "query_block": 16,
+            "kv_block": 256,
+            "linear_block": 64
+          }
+        }
+      },
+      {
+        "id": "dgx_spark_w4a16_qwen38",
+        "device": "dgx_spark",
+        "dtype": "w4a16",
+        "model": "qwen3.8-27b",
+        "delta_impl": "chunkwise",
+        "delta_chunk": 64,
+        "quant_group_size": 128,
+        "dequant_ops_per_weight": 6,
+        "dequant_m_tile": 64,
+        "robust_names": [
+          "prefill_4k",
+          "decode_4k_b1",
+          "decode_4k_b32"
+        ],
+        "workloads": {
+          "prefill_512": {
+            "mode": "prefill",
+            "query_tokens": 512,
+            "query_block": 64,
+            "kv_block": 64,
+            "linear_block": 64
+          },
+          "prefill_4k": {
+            "mode": "prefill",
+            "query_tokens": 4096,
+            "query_block": 256,
+            "kv_block": 256,
+            "linear_block": 256,
+            "flash_sram_q_block": 128
+          },
+          "decode_4k_b1": {
+            "mode": "decode",
+            "context": 4096,
+            "output_tokens": 1,
+            "batch": 1,
+            "query_block": 16,
+            "kv_block": 256,
+            "linear_block": 16
+          },
+          "decode_64k_b1": {
+            "mode": "decode",
+            "context": 65536,
+            "output_tokens": 1,
+            "batch": 1,
+            "query_block": 16,
+            "kv_block": 4096,
+            "linear_block": 16
+          },
+          "decode_4k_b32": {
+            "mode": "decode",
+            "context": 4096,
+            "output_tokens": 1,
+            "batch": 32,
+            "query_block": 16,
+            "kv_block": 256,
+            "linear_block": 64
+          }
+        }
+      }
+    ],
+    "dequant_sensitivity_devices": [
+      "h100",
+      "b200",
+      "rtx5090",
+      "m5_ultra",
+      "m5_max",
+      "dgx_spark"
+    ],
+    "dequant_sensitivity_ops": [
+      0,
+      3,
+      6,
+      8
+    ]
+  },
+  "profiles": {
+    "h100_bf16_qwen38_recurrent_512_4k": {
+      "device": "h100",
+      "name": "NVIDIA H100 SXM5 80 GB",
+      "dtype": "bf16",
+      "bandwidth_bytes_per_ns": 3042,
+      "peak_rates": {
+        "tc": 989429.76,
+        "cuda": 33454.08,
+        "sfu": 4181.76
+      },
+      "reference_rates": {
+        "tc": 710000,
+        "cuda": 33454.08,
+        "sfu": 4181.76
+      }
+    },
+    "h100_bf16_qwen38_chunkwise_512_4k": {
+      "device": "h100",
+      "name": "NVIDIA H100 SXM5 80 GB",
+      "dtype": "bf16",
+      "bandwidth_bytes_per_ns": 3042,
+      "peak_rates": {
+        "tc": 989429.76,
+        "cuda": 33454.08,
+        "sfu": 4181.76
+      },
+      "reference_rates": {
+        "tc": 710000,
+        "cuda": 33454.08,
+        "sfu": 4181.76
+      }
+    },
+    "h100_bf16_qwen38_chunkwise_64k": {
+      "device": "h100",
+      "name": "NVIDIA H100 SXM5 80 GB",
+      "dtype": "bf16",
+      "bandwidth_bytes_per_ns": 3042,
+      "peak_rates": {
+        "tc": 989429.76,
+        "cuda": 33454.08,
+        "sfu": 4181.76
+      },
+      "reference_rates": {
+        "tc": 710000,
+        "cuda": 33454.08,
+        "sfu": 4181.76
+      }
+    },
+    "h100_fp8_qwen38_chunkwise_64k": {
+      "device": "h100",
+      "name": "NVIDIA H100 SXM5 80 GB",
+      "dtype": "fp8",
+      "bandwidth_bytes_per_ns": 3042,
+      "peak_rates": {
+        "tc": 1978859.52,
+        "cuda": 33454.08,
+        "sfu": 4181.76
+      },
+      "reference_rates": {
+        "tc": 1339000,
+        "cuda": 33454.08,
+        "sfu": 4181.76
+      }
+    },
+    "h100_fp8_qwen3_8b_64k": {
+      "device": "h100",
+      "name": "NVIDIA H100 SXM5 80 GB",
+      "dtype": "fp8",
+      "bandwidth_bytes_per_ns": 3042,
+      "peak_rates": {
+        "tc": 1978859.52,
+        "cuda": 33454.08,
+        "sfu": 4181.76
+      },
+      "reference_rates": {
+        "tc": 1339000,
+        "cuda": 33454.08,
+        "sfu": 4181.76
+      }
+    },
+    "b200_fp4_qwen3_8b_64k": {
+      "device": "b200",
+      "name": "NVIDIA B200 SXM 192 GB (survey spec proxy)",
+      "dtype": "fp4",
+      "bandwidth_bytes_per_ns": 6800.0,
+      "peak_rates": {
+        "tc": 9000000.0,
+        "cuda": 37500.0,
+        "sfu": 4687.5
+      },
+      "reference_rates": {
+        "tc": 6480000.0,
+        "cuda": 37500.0,
+        "sfu": 4687.5
+      }
+    },
+    "b200_fp4_qwen38_chunkwise_64k": {
+      "device": "b200",
+      "name": "NVIDIA B200 SXM 192 GB (survey spec proxy)",
+      "dtype": "fp4",
+      "bandwidth_bytes_per_ns": 6800.0,
+      "peak_rates": {
+        "tc": 9000000.0,
+        "cuda": 37500.0,
+        "sfu": 4687.5
+      },
+      "reference_rates": {
+        "tc": 6480000.0,
+        "cuda": 37500.0,
+        "sfu": 4687.5
+      }
+    },
+    "h100_w4a16_qwen38": {
+      "device": "h100",
+      "name": "NVIDIA H100 SXM5 80 GB",
+      "dtype": "w4a16",
+      "bandwidth_bytes_per_ns": 3042,
+      "peak_rates": {
+        "tc": 989429.76,
+        "cuda": 33454.08,
+        "sfu": 4181.76
+      },
+      "reference_rates": {
+        "tc": 710000,
+        "cuda": 33454.08,
+        "sfu": 4181.76
+      }
+    },
+    "rtx5090_w4a16_qwen38": {
+      "device": "rtx5090",
+      "name": "NVIDIA RTX 5090 32 GB (survey spec proxy)",
+      "dtype": "w4a16",
+      "bandwidth_bytes_per_ns": 1523.2,
+      "peak_rates": {
+        "tc": 209500.0,
+        "cuda": 52400.0,
+        "sfu": 6550.0
+      },
+      "reference_rates": {
+        "tc": 150840.0,
+        "cuda": 52400.0,
+        "sfu": 6550.0
+      }
+    },
+    "m5_ultra_w4a16_qwen38": {
+      "device": "m5_ultra",
+      "name": "Apple M5 Ultra 512 GB (survey spec proxy)",
+      "dtype": "w4a16",
+      "bandwidth_bytes_per_ns": 1020.0,
+      "peak_rates": {
+        "tc": 140000.0,
+        "cuda": 16500.0,
+        "sfu": 2062.5
+      },
+      "reference_rates": {
+        "tc": 100800.0,
+        "cuda": 16500.0,
+        "sfu": 2062.5
+      }
+    },
+    "m5_max_w4a16_qwen38": {
+      "device": "m5_max",
+      "name": "Apple M5 Max 128 GB (survey spec proxy)",
+      "dtype": "w4a16",
+      "bandwidth_bytes_per_ns": 521.9,
+      "peak_rates": {
+        "tc": 70000.0,
+        "cuda": 8250.0,
+        "sfu": 1031.25
+      },
+      "reference_rates": {
+        "tc": 50400.0,
+        "cuda": 8250.0,
+        "sfu": 1031.25
+      }
+    },
+    "dgx_spark_w4a16_qwen38": {
+      "device": "dgx_spark",
+      "name": "NVIDIA DGX Spark GB10 128 GB (survey spec proxy)",
+      "dtype": "w4a16",
+      "bandwidth_bytes_per_ns": 232.05,
+      "peak_rates": {
+        "tc": 62500.0,
+        "cuda": 15500.0,
+        "sfu": 1937.5
+      },
+      "reference_rates": {
+        "tc": 45000.0,
+        "cuda": 15500.0,
+        "sfu": 1937.5
+      }
+    }
+  },
+  "counts": {
+    "summary": 51,
+    "common": 12,
+    "dequant_sensitivity": 72,
+    "holdout_bridge": 8
+  }
+}
