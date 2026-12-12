@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from qwen_ratio_sim.budget import normalized_densities
 from qwen_ratio_sim.cli import catalog
 from qwen_ratio_sim.design import DEFAULT, model_from_config
 from qwen_ratio_sim.design_workload import compile_workload
@@ -66,7 +67,7 @@ def run():
     cfg = json.loads(DEFAULT.read_text())
     model, vocab = model_from_config(cfg["model"])
     anchor = catalog("hardware")[cfg["hardware"]]
-    kappa = {"tc":anchor["tc"]["bf16"]/anchor["sfu"],"cuda":anchor["cuda"]/anchor["sfu"],"sfu":1.}
+    kappa = normalized_densities(anchor, "bf16", cfg.get("anchor_shares"))
     base = ResourceModel(total_budget=cfg["budget"], slots=cfg["slots"],kappa=kappa,tiles=TileConfig(**cfg["tiles"]),
                          max_waves_per_dispatch=cfg["max_waves_per_dispatch"])
     rows, expansion = [], {}
@@ -82,7 +83,7 @@ def run():
             key = (hw.tiles,split,implementation)
             if key not in cache:
                 shape = AttentionShape(1,1,1,include_mlp=True,attention_impl=implementation,partitions=split,
-                                       linear_block=cfg["linear_block"])
+                                       linear_block=hw.tiles.tc_m if label.startswith("tc_m_") else cfg["linear_block"])
                 cache[key] = compile_workload(model,hw,shape,vocab=vocab,**opts)
             workload = cache[key]
             for index, shares in enumerate(DESIGNS):

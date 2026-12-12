@@ -10,6 +10,7 @@ from math import isfinite
 from dataclasses import asdict, fields, replace
 from pathlib import Path
 
+from .budget import anchor_shares, normalized_densities
 from .experiments import experiment, mixed_baselines, mixed_graph, pareto, ratio_grid, refined_grid, tc_edge_grid
 from .experiments import budget_for_rates, near_best_makespan, operator_barrier_graph, peak_grid, throughput_ratio
 from .model import AttentionShape, ModelConfig, ResourceKind, ResourceModel, SPECIAL_FUNCTIONS, TileConfig
@@ -87,9 +88,11 @@ def _token_request(value):
 
 def _parser():
     parser = ExperimentParser(description="Qwen compute-only DES. Times are normalized ticks. "
-                              "Load options from @path/to/experiment.args. Use qwen-ratio design --help for cross-workload search.", fromfile_prefix_chars="@")
+                              "Load options from @path/to/experiment.args. Use qwen-ratio design --help for budget search or physical --help for calibrated GPU timing.", fromfile_prefix_chars="@")
     parser.add_argument("--model", default="qwen3.8-27b", help="preset name or a standalone model JSON file")
     parser.add_argument("--hardware", choices=(*catalog("hardware"), "custom"), default="h100")
+    parser.add_argument("--anchor-shares", type=float, nargs=3, metavar=("TC", "CUDA", "SFU"),
+                        help="assumed budget shares at the reference device's published peak rates")
     parser.add_argument("--total-budget", type=float, default=1., help="total hardware budget in normalized units")
     parser.add_argument("--special-unit", type=_function_assignment, action="append", default=[],
                         metavar="OP=POOL", help="override one special-function pool (repeatable)")
@@ -221,22 +224,28 @@ def run(args):
         raise ValueError("--diagnostics applies to isolated operators and single-layer graphs")
     preset = model_preset(args.model)
     layers = args.layers if args.layers is not None else preset["layers"]
+    if not 1 <= layers <= preset["layers"]:
+        raise ValueError("--layers must be within the selected model stack")
     for key, value in preset.items():
         if key != "layers" and getattr(args, key, None) is None:
             setattr(args, key, value)
     if args.hardware == "custom":
+        if args.anchor_shares is not None:
+            raise ValueError("--anchor-shares derives densities from a hardware preset; custom supplies its own kappas")
         if any(getattr(args, k.value + "_kappa") is None for k in ResourceKind):
             raise ValueError("custom anchor requires --tc-kappa, --cuda-kappa and --sfu-kappa")
     else:
         hw = catalog("hardware")[args.hardware]
+        args.anchor_shares = anchor_shares(args.anchor_shares if args.anchor_shares is not None else hw.get("anchor_shares"))
+        densities = normalized_densities(hw, args.dtype, args.anchor_shares)
         if args.tc_kappa is None and args.dtype not in hw["tc"]:
             raise ValueError("selected hardware lacks this dtype; choose another hardware preset or supply --tc-kappa")
         if args.tc_kappa is None:
-            args.tc_kappa = hw["tc"][args.dtype] / hw["sfu"]
+            args.tc_kappa = densities["tc"]
         if args.cuda_kappa is None:
-            args.cuda_kappa = hw["cuda"] / hw["sfu"]
+            args.cuda_kappa = densities["cuda"]
         if args.sfu_kappa is None:
-            args.sfu_kappa = 1.
+            args.sfu_kappa = densities["sfu"]
     if args.context_bucket_size < 0:
         raise ValueError("--context-bucket-size must be nonnegative")
     if args.scope not in ("tokens", "serving") and (args.linear_merge != "all" or args.context_bucket_size):
@@ -290,12 +299,13 @@ def run(args):
     elif args.scope == "mixed":
         phase_tokens = {} if args.priority not in ("fifo", "prefill", "decode") else None
         if phase_tokens is not None:
-            schedule = dict(phase_tokens=phase_tokens, timeslice_ticks=args.timeslice_ticks)
+            schedule = dict(phase_tokens=phase_tokens, timeslice_ticks=args.timeslice_ticks,
+                            phase_population=(args.batch * args.query_tokens, args.decode_batch))
         graph = mixed_graph(model, resources, shape, args.decode_context, args.decode_steps,
                             layers, args.decode_batch, args.vocab_size, phase_tokens=phase_tokens)
     else:
         if args.layers not in (None, 1):
-            raise ValueError("--layers applies to the mixed workload")
+            raise ValueError("--layers applies to mixed or serving workloads")
         graph = build_attention_graph(model, shape, resources, args.scope, layer_index=args.layer_index)
     if args.peak_grid is not None and (args.peak_grid < 0 or args.grid is not None or args.refine is not None):
         raise ValueError("--peak-grid requires nonnegative levels and uses its own log grid and refinement")
@@ -314,7 +324,7 @@ def run(args):
         points = peak_grid(search_stages, resources)
     if args.max_ttft is not None or args.max_itl is not None:
         if args.scope not in ("serving", "mixed") or (args.max_itl is not None and args.decode_steps < 2):
-            raise ValueError("latency constraints require mixed mode; ITL requires at least two decode steps")
+            raise ValueError("latency constraints require mixed or serving scope; ITL requires at least two decode steps")
     if args.candidates is not None:
         if args.candidates <= 0 or args.grid is None:
             raise ValueError("--candidates needs a grid and a positive count")
@@ -324,7 +334,7 @@ def run(args):
         raise ValueError("--refine requires --grid and a factor of at least two")
     if args.pareto or args.weights:
         if args.scope not in ("serving", "mixed") or args.decode_steps < 2:
-            raise ValueError("multi-objective output requires mixed mode and at least two decode steps")
+            raise ValueError("multi-objective output requires mixed or serving scope and at least two decode steps")
     def measure(point, details=None):
         if args.scope == "tokens":
             return simulate(graph, point), {}
@@ -462,6 +472,9 @@ def run(args):
 
 
 def main():
+    if sys.argv[1:2] == ["physical"]:
+        from .physical import main as physical_main
+        return physical_main(sys.argv[2:])
     if sys.argv[1:2] == ["design"]:
         from .design import main as design_main
         return design_main(sys.argv[2:])

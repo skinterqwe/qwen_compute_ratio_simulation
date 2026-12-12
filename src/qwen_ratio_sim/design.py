@@ -7,6 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .budget import anchor_shares, normalized_densities
 from .cli import catalog, model_preset
 from .design_workload import compile_workload
 from .design_search import search_designs
@@ -29,6 +30,7 @@ def model_from_config(name):
 def build_cases(config):
     model, vocab = model_from_config(config["model"])
     hw = catalog("hardware")[config["hardware"]]
+    prior = anchor_shares(config.get("anchor_shares", hw.get("anchor_shares")))
     if not config["dtypes"] or not config["include_mlp"] or any(type(v) != bool for v in config["include_mlp"]):
         raise ValueError("provide dtypes and boolean include_mlp modes")
     cases, templates = {}, {}
@@ -40,18 +42,27 @@ def build_cases(config):
                 name = workload + ("" if full else "_attention") + ("" if dtype == "bf16" else "_" + dtype)
                 if name in cases:
                     raise ValueError(f"duplicate scenario {name}")
-                kappa = {"tc":hw["tc"][dtype]/hw["sfu"], "cuda":hw["cuda"]/hw["sfu"], "sfu":1.}
+                kappa = normalized_densities(hw, dtype, prior)
+                options = dict(definition)
+                def setting(name, default):
+                    return options.pop(name, config.get(name, default))
+                impl = setting("attention_impl", "flash")
+                past = setting("past_tokens", 0)
+                if past and options["mode"] != "prefill":
+                    raise ValueError("past_tokens applies to prefill; cached decode uses context")
                 resources = ResourceModel(total_budget=config["budget"], kappa=kappa, slots=config["slots"],
                                           tiles=TileConfig(**config["tiles"]),
-                                          max_waves_per_dispatch=config["max_waves_per_dispatch"])
+                                          max_waves_per_dispatch=config["max_waves_per_dispatch"],
+                                          special_function_units=setting("special_function_units", {}),
+                                          issue_interval=setting("issue_interval", 0.),
+                                          resident_limit=setting("resident_limit", None))
                 template_key = (workload, full)
                 # Shape/tile/work are shared across dtypes; native precision selects TC throughput.
                 if template_key not in templates:
-                    options = dict(definition)
                     length = options.pop("query_tokens", 1)
                     batch = options.pop("batch", 1)
                     partitions = options.pop("partitions", 1)
-                    shape = AttentionShape(batch, length, length, attention_impl="flash", include_mlp=full,
+                    shape = AttentionShape(batch, length, past + length, past_tokens=past, attention_impl=impl, include_mlp=full,
                                            partitions=partitions, linear_block=config["linear_block"])
                     for budget in ("max_compiled_stages", "max_estimated_bytes"):
                         if budget in config:
@@ -137,6 +148,8 @@ def main(argv):
     parser = argparse.ArgumentParser(prog="qwen-ratio design",description=__doc__)
     parser.add_argument("--config",type=Path,default=DEFAULT,help="JSON design experiment")
     parser.add_argument("--output-dir",type=Path,default=Path("results/qwen3.8-27b/phase4"))
+    parser.add_argument("--anchor-shares", type=float, nargs=3, metavar=("TC", "CUDA", "SFU"),
+                        help="override the reference budget assumption for throughput-density calibration")
     parser.add_argument("--divisions",type=int,help="coarse simplex subdivisions")
     parser.add_argument("--shortlist",type=int,help="number of spread picks per scenario along the analytical Pareto frontier")
     parser.add_argument("--refinements",type=int,help="local refinement levels")
@@ -152,7 +165,7 @@ def main(argv):
             print(json.dumps(verify(args.output_dir), indent=2))
             return
         config = json.loads(args.config.read_text(encoding="utf8"))
-        for key in ("divisions","shortlist","refinements","weights","slo_factors","max_compiled_stages","max_estimated_bytes"):
+        for key in ("divisions","shortlist","refinements","weights","slo_factors","max_compiled_stages","max_estimated_bytes","anchor_shares"):
             if getattr(args,key) is not None:
                 config[key] = getattr(args,key)
         results, scenarios = run_search(config)

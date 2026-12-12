@@ -30,13 +30,19 @@ class Qwen38ArchitectureTests(unittest.TestCase):
 
     def test_linear_state_dependencies_and_convolution(self):
         graph = self.graph(0)
-        work = sum(s.useful_work for s in graph if '/state_' in s.name or '/read_' in s.name)
-        self.assertEqual(work, 4 * 6 * 7 * 4 * 8)
+        # Per value head: 32 state entries, 8 output columns.
+        # State update: 32 decay MUL + 32 prediction dot terms +
+        # 8 SUB + 8 MUL + 32 outer-product FFMA. Readout: 32 dot terms.
+        self.assertEqual(graph.by_name['q0/delta/state_0'].useful_work, 6 * (32 + 32 + 8 + 8 + 32))
+        self.assertEqual(graph.by_name['q0/delta/read_0'].useful_work, 6 * 32)
+        self.assertEqual(graph.by_name['q0/delta/qk_l2'].useful_work, 2 * 2 * 2 * (4 + 1))
+        self.assertEqual(graph.by_name['q0/delta/qk_l2'].parallelism, 2 * 2 * 2)
+        self.assertEqual(graph.by_name['q0/delta/normalize_and_scale'].useful_work, 3 * 2 * 2 * 4)
         self.assertIn('q0/delta/state_1', graph.by_name['q2/delta/state_2'].deps)
         self.assertIn('q0/qkv_proj', graph.by_name['q2/delta/causal_conv'].deps)
         conv = graph.by_name['q0/delta/causal_conv']
-        self.assertEqual(conv.useful_work, 2 * (16 + 48) * (1 + 2))
-        self.assertEqual(conv.allocated_work, 2 * (16 + 48) * 2 * 4)
+        self.assertEqual(conv.useful_work, (16 + 48) * (1 + 2))
+        self.assertEqual(conv.allocated_work, (16 + 48) * 2 * 4)
         self.assertEqual(graph.by_name['q2/output_proj'].useful_work, 2 * 2 * 48 * 32)
 
     def test_linear_decode_reuses_state_independent_of_context(self):
@@ -50,6 +56,10 @@ class Qwen38ArchitectureTests(unittest.TestCase):
         graph = self.graph(3)
         self.assertEqual(graph.by_name['q0/q_proj'].useful_work, 2 * 2 * 32 * (2 * 4 * 8))
         self.assertEqual(graph.by_name['q0/q_norm.rsqrt'].useful_work, 2 * 4)
-        self.assertEqual(graph.by_name['q0/q_rope'].useful_work, 3 * 2 * 4 * 2)
+        self.assertEqual(graph.by_name['q0/q_norm.reduce'].useful_work, 2 * 4 * (8 + 1))
+        self.assertEqual(graph.by_name['q0/q_norm.scale'].useful_work, 2 * 2 * 4 * 8)
+        self.assertEqual(graph.by_name['q0/q_rope'].useful_work, 2 * 2 * 4 * 2)
+        self.assertEqual(graph.by_name['q0/attention_residual'].useful_work, 2 * 32)
+        self.assertEqual(graph.by_name['q0/silu_gate'].useful_work, 2 * 2 * 64)
         self.assertEqual(graph.by_name['q0/attn/output_gate.exp'].useful_work, 2 * 4 * 8)
         self.assertIn('q0/attn/gated_output', graph.by_name['q0/output_proj'].deps)

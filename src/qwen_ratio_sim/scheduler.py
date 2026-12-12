@@ -107,11 +107,13 @@ def analytical_lower_bound(graph: TaskGraph, resources: ResourceModel) -> tuple[
 
 
 def simulate(graph: TaskGraph, resources: ResourceModel, priority: str = "fifo", *,
-             issue_available_at: float = 0.0, phase_tokens=None, timeslice_ticks=None) -> SimulationResult:
+             issue_available_at: float = 0.0, phase_tokens=None, timeslice_ticks=None, phase_population=None) -> SimulationResult:
     """Schedule a ready DAG with per-pool Prefill/Decode arbitration.
 
     phase_tokens gives each stage's (prefill rows, decode rows). The fallback
-    uses cohort prefixes for separate requests. Rotating policies arbitrate
+    uses cohort prefixes for separate requests. For weighted scheduling,
+    phase_population counts distinct active input rows per phase in this batch.
+    Direct callers with repeated row ownership should supply this count. Rotating policies arbitrate
     at quantum boundaries while both phases are ready. Only preemptive mode
     can interrupt an incomplete wave; it resumes the residual with the same lanes.
     """
@@ -127,7 +129,8 @@ def simulate(graph: TaskGraph, resources: ResourceModel, priority: str = "fifo",
         grants = 0
         for stage in graph:
             waves, tail = divmod(stage.parallelism, resources.slots[stage.resource])
-            grants += (waves + quantum - 1) // quantum + bool(tail) if stage.allocated_work else 1
+            if stage.allocated_work:
+                grants += (waves + quantum - 1) // quantum + bool(tail)
         if grants > resources.max_issue_events:
             raise ValueError(f"shared issue needs {grants} trace events (limit {resources.max_issue_events}); "
                              "increase max_waves_per_dispatch or --max-issue-events")
@@ -140,7 +143,7 @@ def simulate(graph: TaskGraph, resources: ResourceModel, priority: str = "fifo",
     available = dict(resources.slots)
     queues = {kind: [] for kind in ResourceKind}
     owners = token_owners(by_name, phase_tokens) if phase_tokens is not None or priority in ROTATING_POLICIES else {}
-    rotating = PhaseQueues(priority, owners, ResourceKind) if priority in ROTATING_POLICIES else None
+    rotating = PhaseQueues(priority, owners, ResourceKind, phase_population) if priority in ROTATING_POLICIES else None
     # Fraction of one already executed wave, retained only on a mid-wave interruption.
     progress = {}
     slice_active = priority == "preemptive"
@@ -164,6 +167,7 @@ def simulate(graph: TaskGraph, resources: ResourceModel, priority: str = "fifo",
     first_start = {}
     busy_slot_time = dict.fromkeys(ResourceKind, 0.0)
     sequence = 0
+    completed_dispatches = 0
     now = 0.0
 
     def release(names):
@@ -259,7 +263,14 @@ def simulate(graph: TaskGraph, resources: ResourceModel, priority: str = "fifo",
                     block = boundary * slice_duration / wave_time
                     if not slice_active:
                         block = round(block)
-                    waves = min(waves, pending_fraction + block)
+                    candidate = pending_fraction + block
+                    # A nearly complete wave must finish here, before the other phase's turn.
+                    # Keep genuine sub-wave progress near zero (no artificial grants).
+                    if slice_active:
+                        nearest = round(candidate)
+                        if nearest > pending_fraction and abs(candidate - nearest) <= 1e-12:
+                            candidate = nearest
+                    waves = min(waves, candidate)
             else:
                 queue = queues[kind]
                 if not interval and (resident_rank < ticket[0] or (queue and queue[0][0] < ticket[0])):
@@ -291,6 +302,7 @@ def simulate(graph: TaskGraph, resources: ResourceModel, priority: str = "fifo",
                                 stage.useful_work * fraction, stage.allocated_work * fraction)
             busy_slot_time[stage.resource] += (end - start) * slots
             events.append(event)
+            completed_dispatches += 1
             if left[name]:
                 push(stage.resource, ticket)
             else:
@@ -302,7 +314,7 @@ def simulate(graph: TaskGraph, resources: ResourceModel, priority: str = "fifo",
                     if counts[child] == 0:
                         ready.append(child)
         release(ready)
-        if rotating and resources.max_issue_events and len(events) > resources.max_issue_events:
+        if rotating and resources.max_issue_events and completed_dispatches > resources.max_issue_events:
             raise ValueError(f"rotation trace exceeds {resources.max_issue_events} events; "
                              "increase --timeslice-ticks, --max-waves-per-dispatch or --max-issue-events")
     if len(stage_results) != len(by_name):

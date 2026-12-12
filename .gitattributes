@@ -1,0 +1,2 @@
+# Python CSV archives use CRLF record terminators.
+*.csv whitespace=trailing-space,space-before-tab,cr-at-eol

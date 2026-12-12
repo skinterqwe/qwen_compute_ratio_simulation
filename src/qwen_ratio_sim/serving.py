@@ -10,7 +10,7 @@ from .model import ResourceKind, Stage, TaskGraph
 from .operators import BlockBuilder, MAX_STAGES, block_starts, ceildiv
 from .scheduler import simulate
 from .service_metrics import ServiceResources, phase_row_counts, request_metrics, template_instances
-from .token_metadata import TokenMetadata
+from .token_metadata import TokenMetadata, bucket_work
 
 
 @dataclass
@@ -99,7 +99,10 @@ def _batch_layer(model, resources, merged, chunks, layer_index, layout=None, met
         if metadata is not None:
             spans = [chunks[i][0] if shared.linear else sum(chunks[i]) for i in members]
             # Full attention bins context lengths; recurrence only sweeps new tokens.
-            group = metadata.group("attention", bucket_index, members, spans, max(spans) * len(members),
+            accounting = {} if shared.linear else bucket_work(chunks, members, merged.resolved_attention_impl,
+                                                               model.causal, q_block, kv_block)
+            allocated = sum(spans) if shared.linear else sum(accounting["physical_rows_per_request"])
+            group = metadata.group("attention", bucket_index, members, spans, allocated, **accounting,
                                    query_rows_per_request=[chunks[i][0] for i in members],
                                    row_unit="token" if shared.linear else "KV position")
         barrier = None
@@ -204,6 +207,9 @@ def _iteration(model, resources, base, chunks, readouts, layers, vocab, layout, 
     if layout is None:
         layout = BatchLayout.build(chunks, [None] * len(chunks), "all", 0)
     total = sum(length for length, _ in chunks)
+    population = None if phases is None else tuple(
+        sum(length for (length, _), owner in zip(chunks, phases) if owner == phase)
+        for phase in ("prefill", "decode"))
     merged = replace(base, batch=1, query_tokens=total, kv_tokens=total, past_tokens=0, include_mlp=True)
     interval = model.full_attention_interval or 1
     full_layers = layers // interval
@@ -217,7 +223,7 @@ def _iteration(model, resources, base, chunks, readouts, layers, vocab, layout, 
                 owners = TokenMetadata(resources, representative, chunks, phases)
             graph = _batch_layer(model, resources, merged, chunks, representative, layout, owners)
             counts = phase_row_counts(owners, phases) if owners is not None else None
-            layer = simulate(graph, resources, priority, phase_tokens=counts, timeslice_ticks=timeslice_ticks)
+            layer = simulate(graph, resources, priority, phase_tokens=counts, timeslice_ticks=timeslice_ticks, phase_population=population)
             if resources_used is not None:
                 record = resources_used.record(graph, layer, count, templates is not None)
                 if templates is not None:
@@ -232,7 +238,7 @@ def _iteration(model, resources, base, chunks, readouts, layers, vocab, layout, 
                 busy[k] += layer.busy_slot_time[k] * count
     if readouts:
         graph, owners = readout_graph(model, resources, merged, readouts, vocab, layout, emit, phases, priority)
-        result = simulate(graph, resources, priority, phase_tokens=owners, timeslice_ticks=timeslice_ticks)
+        result = simulate(graph, resources, priority, phase_tokens=owners, timeslice_ticks=timeslice_ticks, phase_population=population)
         if resources_used is not None:
             record = resources_used.record(graph, result, 1, templates is not None)
             if templates is not None:
@@ -328,8 +334,14 @@ def serve(model, resources, shape, layers, vocab, prompts, output_tokens, reques
         context_lengths = [sum(chunk) for chunk in chunks]
         full_layers = layers // (model.full_attention_interval or 1)
         buckets = layout.attention if full_layers else []
-        physical_kv = [max(context_lengths[i] for i in g) for g in buckets]
-        padding = sum(span * len(g) - sum(context_lengths[i] for i in g) for g, span in zip(buckets, physical_kv))
+        bucket_stats = [bucket_work(chunks, g, shape.resolved_attention_impl, model.causal,
+                                    shape.q_block or resources.tiles.attention_q,
+                                    shape.kv_block or resources.tiles.attention_kv) for g in buckets]
+        physical_kv = [s["physical_rows_per_request"] for s in bucket_stats]
+        padding = sum(sum(positions) - sum(context_lengths[i] for i in g)
+                      for g, positions in zip(buckets, physical_kv))
+        nominal_padding = sum(s["nominal_allocated_rows"] - sum(context_lengths[i] for i in g)
+                              for g, s in zip(buckets, bucket_stats))
         n_prefill = sum(req.consumed < req.prompt for req in active)
         timeline.append(dict(start=now, end=now + duration, prefill_requests=n_prefill,
                              decode_requests=len(active)-n_prefill, linear_rows=sum(x for x,_ in chunks),
@@ -341,7 +353,13 @@ def serve(model, resources, shape, layers, vocab, prompts, output_tokens, reques
                              readout_group_rows=readout_rows,
                              readout_block_rows=[block_lengths(rows) for rows in readout_rows],
                              attention_bucket_requests=[[active[i].index for i in g] for g in buckets],
-                             attention_bucket_kv=physical_kv, attention_kv_padding_tokens=padding,
+                             attention_bucket_kv=[s["bucket_span"] for s in bucket_stats],
+                             attention_executed_kv_rows=physical_kv,
+                             attention_kv_padding_tokens=padding, attention_nominal_kv_padding_tokens=nominal_padding,
+                             attention_executed_pairs_per_head=sum(s["executed_query_key_pairs_per_head"]
+                                                                   for s in bucket_stats),
+                             attention_bucket_padding_pairs_per_head=sum(s["bucket_padding_pairs_per_head"]
+                                                                         for s in bucket_stats),
                              readout_rows=sum(emit), request_ids=",".join(str(r.index) for r in active)))
         now += duration
         for k in busy:

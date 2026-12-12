@@ -4,7 +4,7 @@
 
 单算子、token 块流水和 Prefill/Decode 竞争均有可执行的 DES 和回归测试。默认模型预设为 Qwen3.8-27B。它包含 48 个 Gated DeltaNet/linear attention 层和 16 个 full attention 层，代表层由 `layer_index=0` 与 `layer_index=3` 选择。混合基准逐层展开，共享资源的时序由调度器决定。独跑基线及迭代式 continuous batching 在同构层屏障处使用精确层折叠。服务实验支持跨请求 GEMM、chunked Prefill、开环/闭环到达，搜索支持 SLO、归一化目标和 Pareto 导出。[复现命令与假设](README.md)
 
-A100/H100 预设提供峰值参考。Qwen3.8 linear attention 当前采用 FP32 状态更新的逐 token recurrence 近似，full attention 使用模型配置的 head、KV head 和 rotary dimension。共享发射间隔和驻留上限可选配。芯片面积、功耗、发射时序和真实访存开销仍需硬件校准。[峰值配比图](reports/qwen38_peak_ratios.png)
+A100/H100 预设提供峰值参考。Qwen3.8 linear attention 当前采用 FP32 状态更新的逐 token recurrence 近似，full attention 使用模型配置的 head、KV head 和 rotary dimension。共享发射间隔和驻留上限可选配。Phase 5 另提供基于公开设备数据的有限带宽与发射计时模型；面积和功耗密度仍需独立校准。[峰值配比图](reports/qwen38_peak_ratios.png)
 
 ## 1. 目标与问题定义
 
@@ -30,8 +30,8 @@ $$
 
 | 资源 | 工作量单位 | `κ_i` 的含义 |
 |---|---|---|
-| Tensor Core | FP16、BF16 或 FP8 FMA/FLOP | 单位预算下的矩阵计算吞吐 |
-| CUDA Core | 标量或向量 FP/整数操作 | 单位预算下的通用计算吞吐 |
+| Tensor Core | FP16、BF16 或 FP8 矩阵 FLOP，每个 FMA 计两个 FLOP | 单位预算下的矩阵计算吞吐 |
+| CUDA Core | 标量指令结果，MUL、ADD、FFMA 各计一个结果，按向量宽度填充 | 单位预算下的通用计算吞吐 |
 | SFU | exp、reciprocal、rsqrt、sin/cos 等指令操作 | 单位预算下的特殊函数吞吐 |
 
 `κ_i` 可以使用目标 GPU 的实测微基准或公开峰值吞吐作为锚点。FP16、BF16、FP8 等 dtype 需要分别配置，因为它们会改变 Tensor Core 吞吐而通常不同比例地改变 CUDA Core 和 SFU 吞吐。
@@ -84,7 +84,7 @@ $$
 
 ## 2. Phase 0 模型和资源参数化
 
-**已完成。** 模型预设、工作负载和资源参数均可通过 CLI 或参数文件复现。验收覆盖资源映射、三种 full attention 实现、按请求/阶段合并、KV 分桶填充、可选共享发射与驻留限制。回归测试覆盖共享约束下的跨池派发时刻，以及 serving 合并组内 token 分块的工作量、填充和依赖。默认配置重跑 Qwen3.8-27B 八个场景，626 行扫描数据逐行匹配归档。[参数与验收口径](README.md#phase-0-参数与验收) · [示例配置](configs/phase0.args)
+**已完成。** 模型预设、工作负载和资源参数均可通过 CLI 或参数文件复现。验收覆盖资源映射、三种 full attention 实现、按请求/阶段合并、KV 分桶填充、可选共享发射与驻留限制。回归测试覆盖共享约束下的跨池派发时刻，以及 serving 合并组内 token 分块的工作量、填充和依赖。默认配置覆盖 Qwen3.8-27B 的八个场景；修订 FFMA 计费后重新生成归档。[参数与验收口径](README.md#phase-0-参数与验收) · [示例配置](configs/phase0.args)
 
 ### 2.1 Qwen 模型参数
 
@@ -580,25 +580,27 @@ $$
 - Split-K 结果在 partition 数变化时具有可解释的归约开销
 - 结果可以生成单算子、token 级和请求级三类报告
 
-## 9. 计划目录结构
+### 8.3 Phase 5 硬件校准验收
 
-后续实现可以采用以下目录结构。
+**已完成。** 单设备物理模式使用 H100 SXM5 80 GB 与 A100 SXM4 80 GB 的吞吐参考、有限 HBM、共享发射与驻留估计、启动及可配置同步开销。Qwen3.8-27B 的 Prefill、缓存 Decode、连续合批运行完整文本主干。校验包括形状与 tile、权重及缓存字节、核组依赖、计算与访存重叠、64 层折叠和独立测量误差。另保留原计算上界作为对照。具体精度缺口（特别是 H100 FP8 的长上下文 Decode 高估）见[实测对照与复现说明](README.md#phase-5-硬件校准与有限-hbm)。
+
+## 9. 工程目录与入口
 
 ```text
 qwen_compute_ratio_simulation/
 ├── PLAN.md
+├── README.md
 ├── pyproject.toml
-├── configs/
-│   ├── qwen_model.yaml
-│   ├── resource_model.yaml
-│   └── workloads.yaml
-├── operator_catalog/
-├── simulator/
-├── scenarios/
-├── results/
-├── reports/
-├── tests/
-└── cli/
+├── configs/phase0.args
+├── src/qwen_ratio_sim/
+│   ├── cli.py, design.py, physical.py
+│   ├── model.py, operators.py, catalog.py
+│   ├── scheduler.py, queue_policy.py, serving.py
+│   ├── design_search.py, design_workload.py, calibration.py, traffic.py, physical_timing.py
+│   └── configs/    模型、硬件、校准与实验 JSON
+├── reports/       实验脚本与绘图
+├── results/       扫描数据、核验记录与历史基准
+└── tests/         单元测试与端到端回归
 ```
 
-统一 CLI 需要支持配置选择、解析粗扫、DES 精算、结果导出和收敛性测试。
+`qwen-ratio` 运行仿真，`qwen-ratio design` 搜索跨负载配比，`qwen-ratio physical` 运行物理校准实验。绘图依赖可用 `pip install '.[plots]'` 安装。

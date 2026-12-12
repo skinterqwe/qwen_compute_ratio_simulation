@@ -1,3 +1,11 @@
+"""Compute work per resource pool.
+
+TC uses matrix FLOPs (two per FMA). CUDA counts scalar arithmetic results: a
+multiply-accumulate issues one FFMA. Dot products use a scalar accumulator
+(one multiply then FFMA for each remaining term). These are algorithmic
+instruction counts; implementation-specific shuffle and address work is
+outside this model.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
@@ -86,8 +94,8 @@ class BlockBuilder:
         return self.add(name, TC, useful, allocated, jobs, deps, gemm_metadata=geometry)
 
     def norm(self, name, rows, width, deps):
-        # Square, reduction, mean and epsilon; then normalize and apply learned weight.
-        red = self.vector(name + ".reduce", CUDA, rows * (2 * width + 1), deps, independent=rows)
+        # W instructions for sum(x*x), then one FFMA for sum*(1/W) + epsilon.
+        red = self.vector(name + ".reduce", CUDA, rows * (width + 1), deps, independent=rows)
         inv = self.vector(name + ".rsqrt", self.function_units["rsqrt"], rows, [red])
         return self.vector(name + ".scale", CUDA, 2 * rows * width, [inv])
 
@@ -152,7 +160,8 @@ class BlockBuilder:
             deps = [output[part]]
             if model.qk_norm:
                 deps = [self.norm(part + "_norm", rows * heads[part], model.head_dim, deps)]
-            output[part] = self.vector(part + "_rope", CUDA, 3 * rows * heads[part] * model.rotary_width, deps + angle)
+            # Each rotated coordinate is one product plus one signed FFMA.
+            output[part] = self.vector(part + "_rope", CUDA, 2 * rows * heads[part] * model.rotary_width, deps + angle)
         return output
 
     def score(self, length, keys, pairs, copies, deps):
@@ -219,13 +228,15 @@ class BlockBuilder:
         useful_taps = sum(min(taps, self.shape.past_tokens + t + 1) for t in range(start, start + length))
         parts = ("qkv",) if self.packed_qkv else ("q", "k", "v")
         conv_inputs = [node for part in parts for node in sources(part, start - taps + 1)]
-        conv = self.vector("causal_conv", CUDA, 2 * batch * conv_width * useful_taps,
-                           conv_inputs, 2 * rows * conv_width * taps)
+        # One scalar multiply-accumulate per channel and tap (including issued padding).
+        conv = self.vector("causal_conv", CUDA, batch * conv_width * useful_taps,
+                           conv_inputs, rows * conv_width * taps)
         conv_gate = self.sigmoid("conv_silu", rows * conv_width, [conv])
         channels = self.vector("conv_activation", CUDA, rows * conv_width, [conv, conv_gate])
         # Normalize each unique Q and K before sharing them among the value heads.
         qk_rows = 2 * rows * kh
-        squares = self.vector("qk_l2", CUDA, 2 * qk_rows * k, [channels])
+        # K instructions for the sum of squares followed by an epsilon add.
+        squares = self.vector("qk_l2", CUDA, qk_rows * (k + 1), [channels], independent=qk_rows)
         inv = self.vector("qk_rsqrt", self.function_units["rsqrt"], qk_rows, [squares])
         qk = self.vector("normalize_and_scale", CUDA, 3 * rows * kh * k, [inv, channels])
         gates = rows * vh
@@ -250,10 +261,11 @@ class BlockBuilder:
             deps = [channels, qk, beta, decay]
             if self.previous_delta_state is not None:
                 deps.append(self.previous_delta_state)
-            # Decay S, predict k^T S, form beta*(v-pred), update S += outer(k,delta).
-            self.previous_delta_state = self.vector(f"state_{t}", CUDA, 5 * matrix + columns,
+            # Per matrix entry: one decay MUL, one k^T S dot term, one rank-one FFMA.
+            # Per output column: v - pred and beta * residual are separate instructions.
+            self.previous_delta_state = self.vector(f"state_{t}", CUDA, 3 * matrix + 2 * columns,
                                                     deps, independent=columns)
-            outputs.append(self.vector(f"read_{t}", CUDA, 2 * matrix - columns,
+            outputs.append(self.vector(f"read_{t}", CUDA, matrix,
                                        [self.previous_delta_state], independent=columns))
             if self.tile_tags is not None:
                 self.tile_tags[self.previous_delta_state] = {"position": t, "state": "recurrent_state"}
@@ -331,9 +343,10 @@ class BlockBuilder:
                 if mx is not None:
                     delta = self.vector("max_delta", CUDA, live * copies, [mx, new_max], rows)
                     alpha = self.vector("alpha", self.function_units["exp"], live * copies, [delta], rows)
-                    total = self.vector("sum_update", CUDA, 2 * live * copies, [alpha, total, local_sum], 2 * rows)
+                    # One FFMA for alpha * old + local for each accumulator.
+                    total = self.vector("sum_update", CUDA, live * copies, [alpha, total, local_sum], rows)
                     if not materialize_probabilities:
-                        output = self.vector("output_update", CUDA, 2 * live * copies * width, [alpha, output, pv], 2 * rows * width)
+                        output = self.vector("output_update", CUDA, live * copies * width, [alpha, output, pv], rows * width)
                 else:
                     total = local_sum
                     if not materialize_probabilities:
@@ -351,12 +364,16 @@ class BlockBuilder:
         self.prefix = f"q{start}/attn/"
         if len(states) > 1:
             begin = len(self.stages)
-            merge_max = self.vector("merge_max", CUDA, active_partition_rows - rows, [s[0] for s in states], rows * (partitions - 1))
+            # Each scalar max/sum reduces one row; output columns reduce independently.
+            merge_max = self.vector("merge_max", CUDA, active_partition_rows - rows, [s[0] for s in states],
+                                    rows * (partitions - 1), independent=rows)
             diff = self.vector("merge_delta", CUDA, active_partition_rows, [merge_max], rows * partitions)
             weights = self.vector("merge_exp", self.function_units["exp"], active_partition_rows, [diff], rows * partitions)
-            total = self.vector("merge_sum", CUDA, 2 * active_partition_rows - rows, [weights] + [s[1] for s in states], rows * (2 * partitions - 1))
-            output = self.vector("merge_output", CUDA, width * (2 * active_partition_rows - rows),
-                                 [weights] + [s[2] for s in states], rows * width * (2 * partitions - 1))
+            # Each partition contributes one weighted dot-product term per row/coordinate.
+            total = self.vector("merge_sum", CUDA, active_partition_rows, [weights] + [s[1] for s in states],
+                                rows * partitions, independent=rows)
+            output = self.vector("merge_output", CUDA, width * active_partition_rows,
+                                 [weights] + [s[2] for s in states], rows * width * partitions, independent=rows * width)
             if self.tile_tags is not None:
                 for stage in self.stages[begin:]:
                     self.tile_tags[stage.name] = {"merge": True, "partitions": partitions}

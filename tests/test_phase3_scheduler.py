@@ -92,3 +92,44 @@ class PhaseThreeQueueTests(unittest.TestCase):
                 self.simulate("timeslice", timeslice_ticks=quantum)
         with self.assertRaisesRegex(ValueError, "phase_tokens"):
             simulate(self.graph,self.hw,"fair",phase_tokens={"P": (-2,1)})
+
+
+class ReviewedQueueBoundaries(unittest.TestCase):
+    def setUp(self):
+        self.hw = ResourceModel(total_budget=3., budget_shares=dict.fromkeys(ResourceKind, 1/3),
+                                slots=dict.fromkeys(ResourceKind, 1), max_waves_per_dispatch=1)
+
+    def test_fractional_slices_complete_on_final_real_grant(self):
+        for n in (6, 7, 10, 13, 14, 15):
+            for issue in (0., 1.):
+                with self.subTest(n=n, issue=issue):
+                    graph = TaskGraph(tuple(Stage(phase+"/task", TC, n, n) for phase in ("prefill", "decode")))
+                    hw = replace(self.hw, issue_interval=issue)
+                    r = simulate(graph, hw, "preemptive", timeslice_ticks=1.)
+                    self.assertEqual(len(r.dispatches), 2*n)
+                    self.assertAlmostEqual(r.stage("prefill/task").end, 2*n-1)
+                    self.assertAlmostEqual(r.makespan, 2*n)
+                    self.assertTrue(all(math.isclose(e.allocated_work, 1.) for e in r.dispatches))
+
+    def test_zero_work_barriers_do_not_consume_grant_budget(self):
+        graph = TaskGraph((Stage("first",TC,0,0),Stage("only",TC,1,1,("first",)),Stage("last",TC,0,0,("only",))))
+        hw = replace(self.hw, issue_interval=3., max_issue_events=1)
+        for priority in ("fifo","preemptive"):
+            r = simulate(graph,hw,priority,timeslice_ticks=1.)
+            self.assertEqual(r.makespan, 1.)
+            self.assertEqual(sum(bool(e.slots) for e in r.dispatches),1)
+
+    def test_weighted_work_is_invariant_to_partitioning_four_prefill_rows(self):
+        for split in (False, True):
+            p = ((Stage("p1",TC,10,10,parallelism=10),Stage("p2",TC,10,10,parallelism=10)) if split
+                 else (Stage("p",TC,20,20,parallelism=20),))
+            graph = TaskGraph((*p,Stage("d",TC,20,20,parallelism=20)))
+            owners = {s.name:(2 if split else 4,0) for s in p}
+            owners["d"] = (0,1)
+            for pop in (None,(4,1)):
+                r = simulate(graph,self.hw,"weighted",phase_tokens=owners,phase_population=pop)
+                finish = max(r.stage(s.name).end for s in p)
+                if not split:
+                    expected = finish
+                self.assertEqual(finish,expected)
+                self.assertEqual(r.makespan,40)

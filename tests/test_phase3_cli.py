@@ -20,6 +20,14 @@ def invoke(args):
 
 
 class PhaseThreeInterfaceTests(unittest.TestCase):
+    def test_layer_overrides_and_scope_errors(self):
+        for scope in ("mixed", "serving", "attention", "tokens"):
+            with self.subTest(scope=scope), self.assertRaisesRegex(ValueError, "within the selected model"):
+                invoke(["--scope", scope, "--model", "qwen3.8-27b", "--layers", "65"])
+        for options in (["--max-ttft", "100"], ["--weights", "1", "1", "1"]):
+            with self.assertRaisesRegex(ValueError, "mixed or serving"):
+                invoke(["--scope", "qkv", *options])
+
     def test_weighted_rows_track_actual_tail_across_layers_and_steps(self):
         owners = {}
         model = ModelConfig(16,2,1,8,32,num_layers=1)

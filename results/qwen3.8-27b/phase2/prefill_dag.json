@@ -2,6 +2,11 @@
   "settings": {
     "model": "qwen3.8-27b",
     "hardware": "h100",
+    "anchor_shares": {
+      "tc": 0.3333333333333333,
+      "cuda": 0.3333333333333333,
+      "sfu": 0.3333333333333333
+    },
     "total_budget": 1.0,
     "special_unit": [],
     "cuda_vector": 1,
@@ -79,6 +84,11 @@
     "chunk_size": 64,
     "arrival": "closed",
     "arrival_rate": 1e-09,
+    "arrival_qps": null,
+    "ticks_per_second": null,
+    "batching": null,
+    "timeslice_ticks": null,
+    "phase3_metrics": false,
     "seed": 1,
     "priority": "fifo",
     "sample_ratio": [
@@ -113,9 +123,9 @@
     "mlp_in_graph": false
   },
   "point": {
-    "makespan": 79153164.0,
+    "makespan": 79091724.0,
     "throughput_bound": 78938112.0,
-    "span": 36243510.0,
+    "span": 36212790.0,
     "lower_bound": 78938112.0,
     "throughput_bottlenecks": "tc",
     "limiting_bounds": "throughput",
@@ -124,36 +134,36 @@
     "tc_slot_count": 8,
     "tc_useful_work": 6723862528.0,
     "tc_allocated_work": 6736052224.0,
-    "tc_busy": 0.99728309028809,
-    "tc_effective": 0.9954783866883704,
+    "tc_busy": 0.998057799321709,
+    "tc_effective": 0.9962516937928929,
     "tc_peak_slots": 8,
     "tc_busy_slot_ticks": 631504896.0,
     "tc_service_bound": 78938112.0,
-    "tc_wait_ticks": 196411248.0,
-    "tc_initial_wait_ticks": 196411248.0,
+    "tc_wait_ticks": 196426608.0,
+    "tc_initial_wait_ticks": 196426608.0,
     "tc_redispatch_wait_ticks": 0.0,
     "tc_tile_efficiency": 0.9981903798256538,
     "tc_padding_ratio": 0.0018096201743461604,
     "cuda_capacity": 2.6666666666666665,
     "cuda_slot_count": 8,
-    "cuda_useful_work": 2745248.0,
-    "cuda_allocated_work": 2792864.0,
-    "cuda_busy": 0.013231612573314188,
-    "cuda_effective": 0.013006024623349231,
+    "cuda_useful_work": 2294688.0,
+    "cuda_allocated_work": 2342304.0,
+    "cuda_busy": 0.011105637297778463,
+    "cuda_effective": 0.010879874106676445,
     "cuda_peak_slots": 8,
-    "cuda_busy_slot_ticks": 8378592.0,
-    "cuda_service_bound": 1047324.0,
-    "cuda_wait_ticks": 403404.0,
-    "cuda_initial_wait_ticks": 403404.0,
+    "cuda_busy_slot_ticks": 7026912.0,
+    "cuda_service_bound": 878364.0,
+    "cuda_wait_ticks": 268236.0,
+    "cuda_initial_wait_ticks": 268236.0,
     "cuda_redispatch_wait_ticks": 0.0,
-    "cuda_tile_efficiency": 0.9829508346987179,
-    "cuda_padding_ratio": 0.017049165301282088,
+    "cuda_tile_efficiency": 0.9796712980040165,
+    "cuda_padding_ratio": 0.020328701995983467,
     "sfu_capacity": 0.3333333333333333,
     "sfu_slot_count": 4,
     "sfu_useful_work": 407584.0,
     "sfu_allocated_work": 419488.0,
-    "sfu_busy": 0.01589909911876675,
-    "sfu_effective": 0.015447923218836836,
+    "sfu_busy": 0.015911449850302923,
+    "sfu_effective": 0.015459923468098886,
     "sfu_peak_slots": 4,
     "sfu_busy_slot_ticks": 5033856.0,
     "sfu_service_bound": 1258464.0,
@@ -163,20 +173,20 @@
     "sfu_tile_efficiency": 0.9716225493935464,
     "sfu_padding_ratio": 0.02837745060645358,
     "token_count": 32,
-    "token_mean_ticks": 73254924.0,
-    "token_first_ticks": 67356684.0,
-    "token_last_ticks": 79153164.0,
-    "token_p95_ticks": 79153164.0,
-    "serial_stage_ticks": 81243900.0,
-    "serial_speedup": 1.026413801980171,
-    "pipeline_efficiency": 0.99728309028809,
-    "overlap_tc_cuda": 0.01051470286140425,
-    "overlap_tc_sfu": 0.01589788628032608,
-    "overlap_cuda_sfu": 0.0025918357477156566,
-    "overlap_2plus": 0.023823179070896015,
-    "overlap_3": 0.002590622909274985,
-    "cross_token_operator_overlap": 0.0017076765244659075,
-    "cross_token_kernel_overlap": 0.004446265723502854,
+    "token_mean_ticks": 73193484.0,
+    "token_first_ticks": 67295244.0,
+    "token_last_ticks": 79091724.0,
+    "token_p95_ticks": 79091724.0,
+    "serial_stage_ticks": 81074940.0,
+    "serial_speedup": 1.0250748864697905,
+    "pipeline_efficiency": 0.998057799321709,
+    "overlap_tc_cuda": 0.00916343661948752,
+    "overlap_tc_sfu": 0.0159102360697056,
+    "overlap_cuda_sfu": 0.002360803261792599,
+    "overlap_2plus": 0.022715296988595167,
+    "overlap_3": 0.0023595894811952764,
+    "cross_token_operator_overlap": 0.0017090030810303237,
+    "cross_token_kernel_overlap": 0.00444971966978492,
     "merge_stage_count": 0,
     "merge_execution_ticks": 0.0,
     "merge_active_ticks": 0.0,
@@ -185,8 +195,8 @@
     "merge_cuda_allocated_work": 0.0,
     "merge_sfu_allocated_work": 0.0,
     "completion_chain": "q16/input_norm.reduce -> q16/input_norm.rsqrt -> q16/input_norm.scale -> q16/k_proj -> q16/k_norm.reduce -> q16/k_norm.rsqrt -> q16/k_norm.scale -> q16/k_rope -> request0/q16/kv0/qk_matmul -> request0/q16/kv0/scale_mask -> request0/q16/kv0/max -> request0/q16/kv0/subtract -> request0/q16/kv0/exp -> request0/q16/kv0/pv_matmul -> request0/q16/attn/normalize_output -> request0/q16/attn/gated_output -> q16/output_proj -> q16/attention_residual",
-    "operator_barrier_ticks": 80767452.0,
-    "operator_pipeline_speedup": 1.0203944847991169,
+    "operator_barrier_ticks": 80598492.0,
+    "operator_pipeline_speedup": 1.019050893365278,
     "ratio_base": "sfu",
     "capacity_tc": 85.33333333333333,
     "ratio_tc": 256.0,
@@ -202,9 +212,9 @@
     "near_best_makespan": true
   },
   "metrics": {
-    "makespan": 79153164.0,
+    "makespan": 79091724.0,
     "throughput_bound": 78938112.0,
-    "span": 36243510.0,
+    "span": 36212790.0,
     "lower_bound": 78938112.0,
     "throughput_bottlenecks": [
       "tc"
@@ -251,13 +261,13 @@
         "slot_count": 8,
         "useful_work": 6723862528.0,
         "allocated_work": 6736052224.0,
-        "average_occupancy": 0.99728309028809,
-        "effective_utilization": 0.9954783866883704,
+        "average_occupancy": 0.998057799321709,
+        "effective_utilization": 0.9962516937928929,
         "peak_slots": 8,
         "busy_slot_ticks": 631504896.0,
         "service_bound": 78938112.0,
-        "wait_ticks": 196411248.0,
-        "initial_wait_ticks": 196411248.0,
+        "wait_ticks": 196426608.0,
+        "initial_wait_ticks": 196426608.0,
         "redispatch_wait_ticks": 0.0,
         "tile_efficiency": 0.9981903798256538,
         "padding_ratio": 0.0018096201743461604
@@ -265,26 +275,26 @@
       "cuda": {
         "capacity": 2.6666666666666665,
         "slot_count": 8,
-        "useful_work": 2745248.0,
-        "allocated_work": 2792864.0,
-        "average_occupancy": 0.013231612573314188,
-        "effective_utilization": 0.013006024623349231,
+        "useful_work": 2294688.0,
+        "allocated_work": 2342304.0,
+        "average_occupancy": 0.011105637297778463,
+        "effective_utilization": 0.010879874106676445,
         "peak_slots": 8,
-        "busy_slot_ticks": 8378592.0,
-        "service_bound": 1047324.0,
-        "wait_ticks": 403404.0,
-        "initial_wait_ticks": 403404.0,
+        "busy_slot_ticks": 7026912.0,
+        "service_bound": 878364.0,
+        "wait_ticks": 268236.0,
+        "initial_wait_ticks": 268236.0,
         "redispatch_wait_ticks": 0.0,
-        "tile_efficiency": 0.9829508346987179,
-        "padding_ratio": 0.017049165301282088
+        "tile_efficiency": 0.9796712980040165,
+        "padding_ratio": 0.020328701995983467
       },
       "sfu": {
         "capacity": 0.3333333333333333,
         "slot_count": 4,
         "useful_work": 407584.0,
         "allocated_work": 419488.0,
-        "average_occupancy": 0.01589909911876675,
-        "effective_utilization": 0.015447923218836836,
+        "average_occupancy": 0.015911449850302923,
+        "effective_utilization": 0.015459923468098886,
         "peak_slots": 4,
         "busy_slot_ticks": 5033856.0,
         "service_bound": 1258464.0,
@@ -304,11 +314,11 @@
         "resource": "cuda",
         "ready_at": 0.0,
         "start": 0.0,
-        "end": 61446.0,
-        "useful_work": 163856,
-        "allocated_work": 163856,
+        "end": 30726.0,
+        "useful_work": 81936,
+        "allocated_work": 81936,
         "parallelism": 16,
-        "execution_ticks": 61446.0,
+        "execution_ticks": 30726.0,
         "initial_wait_ticks": 0.0,
         "redispatch_wait_ticks": 0.0,
         "wait_ticks": 0.0
@@ -321,9 +331,9 @@
           "q0/input_norm.reduce"
         ],
         "resource": "sfu",
-        "ready_at": 61446.0,
-        "start": 61446.0,
-        "end": 61494.0,
+        "ready_at": 30726.0,
+        "start": 30726.0,
+        "end": 30774.0,
         "useful_work": 16,
         "allocated_work": 16,
         "parallelism": 16,
@@ -339,15 +349,15 @@
         "deps": [],
         "resource": "cuda",
         "ready_at": 0.0,
-        "start": 61446.0,
-        "end": 122892.0,
-        "useful_work": 163856,
-        "allocated_work": 163856,
+        "start": 30726.0,
+        "end": 61452.0,
+        "useful_work": 81936,
+        "allocated_work": 81936,
         "parallelism": 16,
-        "execution_ticks": 61446.0,
-        "initial_wait_ticks": 61446.0,
+        "execution_ticks": 30726.0,
+        "initial_wait_ticks": 30726.0,
         "redispatch_wait_ticks": 0.0,
-        "wait_ticks": 61446.0
+        "wait_ticks": 30726.0
       },
       {
         "name": "q0/input_norm.scale",
@@ -357,16 +367,16 @@
           "q0/input_norm.rsqrt"
         ],
         "resource": "cuda",
-        "ready_at": 61494.0,
-        "start": 122892.0,
-        "end": 184332.0,
+        "ready_at": 30774.0,
+        "start": 61452.0,
+        "end": 122892.0,
         "useful_work": 163840,
         "allocated_work": 163840,
         "parallelism": 163840,
         "execution_ticks": 61440.0,
-        "initial_wait_ticks": 61398.0,
+        "initial_wait_ticks": 30678.0,
         "redispatch_wait_ticks": 0.0,
-        "wait_ticks": 61398.0
+        "wait_ticks": 30678.0
       },
       {
         "name": "q16/input_norm.rsqrt",
@@ -376,9 +386,9 @@
           "q16/input_norm.reduce"
         ],
         "resource": "sfu",
-        "ready_at": 122892.0,
-        "start": 122892.0,
-        "end": 122940.0,
+        "ready_at": 61452.0,
+        "start": 61452.0,
+        "end": 61500.0,
         "useful_work": 16,
         "allocated_work": 16,
         "parallelism": 16,
@@ -395,9 +405,9 @@
           "q0/input_norm.scale"
         ],
         "resource": "tc",
-        "ready_at": 184332.0,
-        "start": 184332.0,
-        "end": 23777292.0,
+        "ready_at": 122892.0,
+        "start": 122892.0,
+        "end": 23715852.0,
         "useful_work": 2013265920,
         "allocated_work": 2013265920,
         "parallelism": 768,
@@ -414,9 +424,9 @@
           "q16/input_norm.rsqrt"
         ],
         "resource": "cuda",
-        "ready_at": 122940.0,
-        "start": 184332.0,
-        "end": 245772.0,
+        "ready_at": 61500.0,
+        "start": 122892.0,
+        "end": 184332.0,
         "useful_work": 163840,
         "allocated_work": 163840,
         "parallelism": 163840,
@@ -433,9 +443,9 @@
           "q0/input_norm.scale"
         ],
         "resource": "tc",
-        "ready_at": 184332.0,
-        "start": 23777292.0,
-        "end": 25743372.0,
+        "ready_at": 122892.0,
+        "start": 23715852.0,
+        "end": 25681932.0,
         "useful_work": 167772160,
         "allocated_work": 167772160,
         "parallelism": 64,
@@ -452,13 +462,13 @@
           "q0/q_proj"
         ],
         "resource": "cuda",
-        "ready_at": 23777292.0,
-        "start": 23777292.0,
-        "end": 23851164.0,
-        "useful_work": 196992,
-        "allocated_work": 196992,
+        "ready_at": 23715852.0,
+        "start": 23715852.0,
+        "end": 23752860.0,
+        "useful_work": 98688,
+        "allocated_work": 98688,
         "parallelism": 384,
-        "execution_ticks": 73872.0,
+        "execution_ticks": 37008.0,
         "initial_wait_ticks": 0.0,
         "redispatch_wait_ticks": 0.0,
         "wait_ticks": 0.0
@@ -471,9 +481,9 @@
           "q0/q_norm.reduce"
         ],
         "resource": "sfu",
-        "ready_at": 23851164.0,
-        "start": 23851164.0,
-        "end": 23852316.0,
+        "ready_at": 23752860.0,
+        "start": 23752860.0,
+        "end": 23754012.0,
         "useful_work": 384,
         "allocated_work": 384,
         "parallelism": 384,
@@ -490,16 +500,16 @@
           "q0/q_proj"
         ],
         "resource": "cuda",
-        "ready_at": 23777292.0,
-        "start": 23851164.0,
-        "end": 23888028.0,
+        "ready_at": 23715852.0,
+        "start": 23752860.0,
+        "end": 23789724.0,
         "useful_work": 98304,
         "allocated_work": 98304,
         "parallelism": 98304,
         "execution_ticks": 36864.0,
-        "initial_wait_ticks": 73872.0,
+        "initial_wait_ticks": 37008.0,
         "redispatch_wait_ticks": 0.0,
-        "wait_ticks": 73872.0
+        "wait_ticks": 37008.0
       },
       {
         "name": "q0/q_norm.scale",
@@ -509,9 +519,9 @@
           "q0/q_norm.rsqrt"
         ],
         "resource": "cuda",
-        "ready_at": 23852316.0,
-        "start": 23888028.0,
-        "end": 23961756.0,
+        "ready_at": 23754012.0,
+        "start": 23789724.0,
+        "end": 23863452.0,
         "useful_work": 196608,
         "allocated_work": 196608,
         "parallelism": 196608,
@@ -528,9 +538,9 @@
           "request0/q0/attn/output_gate.neg"
         ],
         "resource": "sfu",
-        "ready_at": 23888028.0,
-        "start": 23888028.0,
-        "end": 24182940.0,
+        "ready_at": 23789724.0,
+        "start": 23789724.0,
+        "end": 24084636.0,
         "useful_work": 98304,
         "allocated_work": 98304,
         "parallelism": 98304,
@@ -547,13 +557,13 @@
           "q0/q_norm.scale"
         ],
         "resource": "cuda",
-        "ready_at": 23961756.0,
-        "start": 23961756.0,
-        "end": 23989404.0,
-        "useful_work": 73728,
-        "allocated_work": 73728,
-        "parallelism": 73728,
-        "execution_ticks": 27648.0,
+        "ready_at": 23863452.0,
+        "start": 23863452.0,
+        "end": 23881884.0,
+        "useful_work": 49152,
+        "allocated_work": 49152,
+        "parallelism": 49152,
+        "execution_ticks": 18432.0,
         "initial_wait_ticks": 0.0,
         "redispatch_wait_ticks": 0.0,
         "wait_ticks": 0.0
@@ -566,9 +576,9 @@
           "request0/q0/attn/output_gate.exp"
         ],
         "resource": "cuda",
-        "ready_at": 24182940.0,
-        "start": 24182940.0,
-        "end": 24219804.0,
+        "ready_at": 24084636.0,
+        "start": 24084636.0,
+        "end": 24121500.0,
         "useful_work": 98304,
         "allocated_work": 98304,
         "parallelism": 98304,
@@ -585,9 +595,9 @@
           "request0/q0/attn/output_gate.plus_one"
         ],
         "resource": "sfu",
-        "ready_at": 24219804.0,
-        "start": 24219804.0,
-        "end": 24514716.0,
+        "ready_at": 24121500.0,
+        "start": 24121500.0,
+        "end": 24416412.0,
         "useful_work": 98304,
         "allocated_work": 98304,
         "parallelism": 98304,
@@ -604,13 +614,13 @@
           "q0/k_proj"
         ],
         "resource": "cuda",
-        "ready_at": 25743372.0,
-        "start": 25743372.0,
-        "end": 25755684.0,
-        "useful_work": 32832,
-        "allocated_work": 32832,
+        "ready_at": 25681932.0,
+        "start": 25681932.0,
+        "end": 25688100.0,
+        "useful_work": 16448,
+        "allocated_work": 16448,
         "parallelism": 64,
-        "execution_ticks": 12312.0,
+        "execution_ticks": 6168.0,
         "initial_wait_ticks": 0.0,
         "redispatch_wait_ticks": 0.0,
         "wait_ticks": 0.0
@@ -623,9 +633,9 @@
           "q0/input_norm.scale"
         ],
         "resource": "tc",
-        "ready_at": 184332.0,
-        "start": 25743372.0,
-        "end": 27709452.0,
+        "ready_at": 122892.0,
+        "start": 25681932.0,
+        "end": 27648012.0,
         "useful_work": 167772160,
         "allocated_work": 167772160,
         "parallelism": 64,
@@ -642,9 +652,9 @@
           "q0/k_norm.reduce"
         ],
         "resource": "sfu",
-        "ready_at": 25755684.0,
-        "start": 25755684.0,
-        "end": 25755876.0,
+        "ready_at": 25688100.0,
+        "start": 25688100.0,
+        "end": 25688292.0,
         "useful_work": 64,
         "allocated_work": 64,
         "parallelism": 64,
@@ -661,9 +671,9 @@
           "q0/k_norm.rsqrt"
         ],
         "resource": "cuda",
-        "ready_at": 25755876.0,
-        "start": 25755876.0,
-        "end": 25768164.0,
+        "ready_at": 25688292.0,
+        "start": 25688292.0,
+        "end": 25700580.0,
         "useful_work": 32768,
         "allocated_work": 32768,
         "parallelism": 32768,
@@ -680,13 +690,13 @@
           "q0/k_norm.scale"
         ],
         "resource": "cuda",
-        "ready_at": 25768164.0,
-        "start": 25768164.0,
-        "end": 25772772.0,
-        "useful_work": 12288,
-        "allocated_work": 12288,
-        "parallelism": 12288,
-        "execution_ticks": 4608.0,
+        "ready_at": 25700580.0,
+        "start": 25700580.0,
+        "end": 25703652.0,
+        "useful_work": 8192,
+        "allocated_work": 8192,
+        "parallelism": 8192,
+        "execution_ticks": 3072.0,
         "initial_wait_ticks": 0.0,
         "redispatch_wait_ticks": 0.0,
         "wait_ticks": 0.0
@@ -699,9 +709,9 @@
           "q16/input_norm.scale"
         ],
         "resource": "tc",
-        "ready_at": 245772.0,
-        "start": 27709452.0,
-        "end": 51302412.0,
+        "ready_at": 184332.0,
+        "start": 27648012.0,
+        "end": 51240972.0,
         "useful_work": 2013265920,
         "allocated_work": 2013265920,
         "parallelism": 768,
@@ -718,9 +728,9 @@
           "q16/input_norm.scale"
         ],
         "resource": "tc",
-        "ready_at": 245772.0,
-        "start": 51302412.0,
-        "end": 53268492.0,
+        "ready_at": 184332.0,
+        "start": 51240972.0,
+        "end": 53207052.0,
         "useful_work": 167772160,
         "allocated_work": 167772160,
         "parallelism": 64,
@@ -737,13 +747,13 @@
           "q16/q_proj"
         ],
         "resource": "cuda",
-        "ready_at": 51302412.0,
-        "start": 51302412.0,
-        "end": 51376284.0,
-        "useful_work": 196992,
-        "allocated_work": 196992,
+        "ready_at": 51240972.0,
+        "start": 51240972.0,
+        "end": 51277980.0,
+        "useful_work": 98688,
+        "allocated_work": 98688,
         "parallelism": 384,
-        "execution_ticks": 73872.0,
+        "execution_ticks": 37008.0,
         "initial_wait_ticks": 0.0,
         "redispatch_wait_ticks": 0.0,
         "wait_ticks": 0.0
@@ -756,9 +766,9 @@
           "q16/q_norm.reduce"
         ],
         "resource": "sfu",
-        "ready_at": 51376284.0,
-        "start": 51376284.0,
-        "end": 51377436.0,
+        "ready_at": 51277980.0,
+        "start": 51277980.0,
+        "end": 51279132.0,
         "useful_work": 384,
         "allocated_work": 384,
         "parallelism": 384,
@@ -775,16 +785,16 @@
           "q16/q_proj"
         ],
         "resource": "cuda",
-        "ready_at": 51302412.0,
-        "start": 51376284.0,
-        "end": 51413148.0,
+        "ready_at": 51240972.0,
+        "start": 51277980.0,
+        "end": 51314844.0,
         "useful_work": 98304,
         "allocated_work": 98304,
         "parallelism": 98304,
         "execution_ticks": 36864.0,
-        "initial_wait_ticks": 73872.0,
+        "initial_wait_ticks": 37008.0,
         "redispatch_wait_ticks": 0.0,
-        "wait_ticks": 73872.0
+        "wait_ticks": 37008.0
       },
       {
         "name": "q16/q_norm.scale",
@@ -794,9 +804,9 @@
           "q16/q_norm.rsqrt"
         ],
         "resource": "cuda",
-        "ready_at": 51377436.0,
-        "start": 51413148.0,
-        "end": 51486876.0,
+        "ready_at": 51279132.0,
+        "start": 51314844.0,
+        "end": 51388572.0,
         "useful_work": 196608,
         "allocated_work": 196608,
         "parallelism": 196608,
@@ -813,9 +823,9 @@
           "request0/q16/attn/output_gate.neg"
         ],
         "resource": "sfu",
-        "ready_at": 51413148.0,
-        "start": 51413148.0,
-        "end": 51708060.0,
+        "ready_at": 51314844.0,
+        "start": 51314844.0,
+        "end": 51609756.0,
         "useful_work": 98304,
         "allocated_work": 98304,
         "parallelism": 98304,
@@ -832,13 +842,13 @@
           "q16/q_norm.scale"
         ],
         "resource": "cuda",
-        "ready_at": 51486876.0,
-        "start": 51486876.0,
-        "end": 51514524.0,
-        "useful_work": 73728,
-        "allocated_work": 73728,
-        "parallelism": 73728,
-        "execution_ticks": 27648.0,
+        "ready_at": 51388572.0,
+        "start": 51388572.0,
+        "end": 51407004.0,
+        "useful_work": 49152,
+        "allocated_work": 49152,
+        "parallelism": 49152,
+        "execution_ticks": 18432.0,
         "initial_wait_ticks": 0.0,
         "redispatch_wait_ticks": 0.0,
         "wait_ticks": 0.0
@@ -851,9 +861,9 @@
           "request0/q16/attn/output_gate.exp"
         ],
         "resource": "cuda",
-        "ready_at": 51708060.0,
-        "start": 51708060.0,
-        "end": 51744924.0,
+        "ready_at": 51609756.0,
+        "start": 51609756.0,
+        "end": 51646620.0,
         "useful_work": 98304,
         "allocated_work": 98304,
         "parallelism": 98304,
@@ -870,9 +880,9 @@
           "request0/q16/attn/output_gate.plus_one"
         ],
         "resource": "sfu",
-        "ready_at": 51744924.0,
-        "start": 51744924.0,
-        "end": 52039836.0,
+        "ready_at": 51646620.0,
+        "start": 51646620.0,
+        "end": 51941532.0,
         "useful_work": 98304,
         "allocated_work": 98304,
         "parallelism": 98304,
@@ -889,13 +899,13 @@
           "q16/k_proj"
         ],
         "resource": "cuda",
-        "ready_at": 53268492.0,
-        "start": 53268492.0,
-        "end": 53280804.0,
-        "useful_work": 32832,
-        "allocated_work": 32832,
+        "ready_at": 53207052.0,
+        "start": 53207052.0,
+        "end": 53213220.0,
+        "useful_work": 16448,
+        "allocated_work": 16448,
         "parallelism": 64,
-        "execution_ticks": 12312.0,
+        "execution_ticks": 6168.0,
         "initial_wait_ticks": 0.0,
         "redispatch_wait_ticks": 0.0,
         "wait_ticks": 0.0
@@ -908,9 +918,9 @@
           "q16/input_norm.scale"
         ],
         "resource": "tc",
-        "ready_at": 245772.0,
-        "start": 53268492.0,
-        "end": 55234572.0,
+        "ready_at": 184332.0,
+        "start": 53207052.0,
+        "end": 55173132.0,
         "useful_work": 167772160,
         "allocated_work": 167772160,
         "parallelism": 64,
@@ -927,9 +937,9 @@
           "q16/k_norm.reduce"
         ],
         "resource": "sfu",
-        "ready_at": 53280804.0,
-        "start": 53280804.0,
-        "end": 53280996.0,
+        "ready_at": 53213220.0,
+        "start": 53213220.0,
+        "end": 53213412.0,
         "useful_work": 64,
         "allocated_work": 64,
         "parallelism": 64,
@@ -946,9 +956,9 @@
           "q16/k_norm.rsqrt"
         ],
         "resource": "cuda",
-        "ready_at": 53280996.0,
-        "start": 53280996.0,
-        "end": 53293284.0,
+        "ready_at": 53213412.0,
+        "start": 53213412.0,
+        "end": 53225700.0,
         "useful_work": 32768,
         "allocated_work": 32768,
         "parallelism": 32768,
@@ -965,13 +975,13 @@
           "q16/k_norm.scale"
         ],
         "resource": "cuda",
-        "ready_at": 53293284.0,
-        "start": 53293284.0,
-        "end": 53297892.0,
-        "useful_work": 12288,
-        "allocated_work": 12288,
-        "parallelism": 12288,
-        "execution_ticks": 4608.0,
+        "ready_at": 53225700.0,
+        "start": 53225700.0,
+        "end": 53228772.0,
+        "useful_work": 8192,
+        "allocated_work": 8192,
+        "parallelism": 8192,
+        "execution_ticks": 3072.0,
         "initial_wait_ticks": 0.0,
         "redispatch_wait_ticks": 0.0,
         "wait_ticks": 0.0
@@ -986,16 +996,16 @@
           "q16/k_rope"
         ],
         "resource": "tc",
-        "ready_at": 53297892.0,
-        "start": 55234572.0,
-        "end": 55308300.0,
+        "ready_at": 53228772.0,
+        "start": 55173132.0,
+        "end": 55246860.0,
         "useful_work": 1671168,
         "allocated_work": 6291456,
         "parallelism": 48,
         "execution_ticks": 73728.0,
-        "initial_wait_ticks": 1936680.0,
+        "initial_wait_ticks": 1944360.0,
         "redispatch_wait_ticks": 0.0,
-        "wait_ticks": 1936680.0
+        "wait_ticks": 1944360.0
       },
       {
         "name": "request0/q0/kv0/scale_mask",
@@ -1005,9 +1015,9 @@
           "request0/q0/kv0/qk_matmul"
         ],
         "resource": "cuda",
-        "ready_at": 55308300.0,
-        "start": 55308300.0,
-        "end": 55312908.0,
+        "ready_at": 55246860.0,
+        "start": 55246860.0,
+        "end": 55251468.0,
         "useful_work": 3264,
         "allocated_work": 12288,
         "parallelism": 12288,
@@ -1026,16 +1036,16 @@
           "q16/k_rope"
         ],
         "resource": "tc",
-        "ready_at": 53297892.0,
-        "start": 55308300.0,
-        "end": 55382028.0,
+        "ready_at": 53228772.0,
+        "start": 55246860.0,
+        "end": 55320588.0,
         "useful_work": 4816896,
         "allocated_work": 6291456,
         "parallelism": 48,
         "execution_ticks": 73728.0,
-        "initial_wait_ticks": 2010408.0,
+        "initial_wait_ticks": 2018088.0,
         "redispatch_wait_ticks": 0.0,
-        "wait_ticks": 2010408.0
+        "wait_ticks": 2018088.0
       },
       {
         "name": "request0/q0/kv0/max",
@@ -1045,9 +1055,9 @@
           "request0/q0/kv0/scale_mask"
         ],
         "resource": "cuda",
-        "ready_at": 55312908.0,
-        "start": 55312908.0,
-        "end": 55317372.0,
+        "ready_at": 55251468.0,
+        "start": 55251468.0,
+        "end": 55255932.0,
         "useful_work": 2880,
         "allocated_work": 11904,
         "parallelism": 384,
@@ -1064,9 +1074,9 @@
           "request0/q0/kv0/max"
         ],
         "resource": "cuda",
-        "ready_at": 55317372.0,
-        "start": 55317372.0,
-        "end": 55321980.0,
+        "ready_at": 55255932.0,
+        "start": 55255932.0,
+        "end": 55260540.0,
         "useful_work": 3264,
         "allocated_work": 12288,
         "parallelism": 12288,
@@ -1083,9 +1093,9 @@
           "request0/q0/kv0/subtract"
         ],
         "resource": "sfu",
-        "ready_at": 55321980.0,
-        "start": 55321980.0,
-        "end": 55358844.0,
+        "ready_at": 55260540.0,
+        "start": 55260540.0,
+        "end": 55297404.0,
         "useful_work": 3264,
         "allocated_work": 12288,
         "parallelism": 12288,
@@ -1102,9 +1112,9 @@
           "request0/q0/kv0/exp"
         ],
         "resource": "cuda",
-        "ready_at": 55358844.0,
-        "start": 55358844.0,
-        "end": 55363308.0,
+        "ready_at": 55297404.0,
+        "start": 55297404.0,
+        "end": 55301868.0,
         "useful_work": 2880,
         "allocated_work": 11904,
         "parallelism": 384,
@@ -1121,9 +1131,9 @@
           "request0/q0/kv0/sum"
         ],
         "resource": "sfu",
-        "ready_at": 55363308.0,
-        "start": 55363308.0,
-        "end": 55364460.0,
+        "ready_at": 55301868.0,
+        "start": 55301868.0,
+        "end": 55303020.0,
         "useful_work": 384,
         "allocated_work": 384,
         "parallelism": 384,
@@ -1142,9 +1152,9 @@
           "q16/v_proj"
         ],
         "resource": "tc",
-        "ready_at": 55358844.0,
-        "start": 55382028.0,
-        "end": 55455756.0,
+        "ready_at": 55297404.0,
+        "start": 55320588.0,
+        "end": 55394316.0,
         "useful_work": 1671168,
         "allocated_work": 6291456,
         "parallelism": 384,
@@ -1161,9 +1171,9 @@
           "request0/q16/kv0/qk_matmul"
         ],
         "resource": "cuda",
-        "ready_at": 55382028.0,
-        "start": 55382028.0,
-        "end": 55386636.0,
+        "ready_at": 55320588.0,
+        "start": 55320588.0,
+        "end": 55325196.0,
         "useful_work": 9408,
         "allocated_work": 12288,
         "parallelism": 12288,
@@ -1180,9 +1190,9 @@
           "request0/q16/kv0/scale_mask"
         ],
         "resource": "cuda",
-        "ready_at": 55386636.0,
-        "start": 55386636.0,
-        "end": 55391100.0,
+        "ready_at": 55325196.0,
+        "start": 55325196.0,
+        "end": 55329660.0,
         "useful_work": 9024,
         "allocated_work": 11904,
         "parallelism": 384,
@@ -1199,9 +1209,9 @@
           "request0/q16/kv0/max"
         ],
         "resource": "cuda",
-        "ready_at": 55391100.0,
-        "start": 55391100.0,
-        "end": 55395708.0,
+        "ready_at": 55329660.0,
+        "start": 55329660.0,
+        "end": 55334268.0,
         "useful_work": 9408,
         "allocated_work": 12288,
         "parallelism": 12288,
@@ -1218,9 +1228,9 @@
           "request0/q16/kv0/subtract"
         ],
         "resource": "sfu",
-        "ready_at": 55395708.0,
-        "start": 55395708.0,
-        "end": 55432572.0,
+        "ready_at": 55334268.0,
+        "start": 55334268.0,
+        "end": 55371132.0,
         "useful_work": 9408,
         "allocated_work": 12288,
         "parallelism": 12288,
@@ -1237,9 +1247,9 @@
           "request0/q16/kv0/exp"
         ],
         "resource": "cuda",
-        "ready_at": 55432572.0,
-        "start": 55432572.0,
-        "end": 55437036.0,
+        "ready_at": 55371132.0,
+        "start": 55371132.0,
+        "end": 55375596.0,
         "useful_work": 9024,
         "allocated_work": 11904,
         "parallelism": 384,
@@ -1256,9 +1266,9 @@
           "request0/q16/kv0/sum"
         ],
         "resource": "sfu",
-        "ready_at": 55437036.0,
-        "start": 55437036.0,
-        "end": 55438188.0,
+        "ready_at": 55375596.0,
+        "start": 55375596.0,
+        "end": 55376748.0,
         "useful_work": 384,
         "allocated_work": 384,
         "parallelism": 384,
@@ -1276,9 +1286,9 @@
           "request0/q0/kv0/pv_matmul"
         ],
         "resource": "cuda",
-        "ready_at": 55455756.0,
-        "start": 55455756.0,
-        "end": 55492620.0,
+        "ready_at": 55394316.0,
+        "start": 55394316.0,
+        "end": 55431180.0,
         "useful_work": 98304,
         "allocated_work": 98304,
         "parallelism": 98304,
@@ -1297,9 +1307,9 @@
           "q16/v_proj"
         ],
         "resource": "tc",
-        "ready_at": 55432572.0,
-        "start": 55455756.0,
-        "end": 55529484.0,
+        "ready_at": 55371132.0,
+        "start": 55394316.0,
+        "end": 55468044.0,
         "useful_work": 4816896,
         "allocated_work": 6291456,
         "parallelism": 384,
@@ -1317,9 +1327,9 @@
           "request0/q0/attn/output_gate.rcp"
         ],
         "resource": "cuda",
-        "ready_at": 55492620.0,
-        "start": 55492620.0,
-        "end": 55529484.0,
+        "ready_at": 55431180.0,
+        "start": 55431180.0,
+        "end": 55468044.0,
         "useful_work": 98304,
         "allocated_work": 98304,
         "parallelism": 98304,
@@ -1336,9 +1346,9 @@
           "request0/q0/attn/gated_output"
         ],
         "resource": "tc",
-        "ready_at": 55529484.0,
-        "start": 55529484.0,
-        "end": 67325964.0,
+        "ready_at": 55468044.0,
+        "start": 55468044.0,
+        "end": 67264524.0,
         "useful_work": 1006632960,
         "allocated_work": 1006632960,
         "parallelism": 320,
@@ -1356,9 +1366,9 @@
           "request0/q16/kv0/pv_matmul"
         ],
         "resource": "cuda",
-        "ready_at": 55529484.0,
-        "start": 55529484.0,
-        "end": 55566348.0,
+        "ready_at": 55468044.0,
+        "start": 55468044.0,
+        "end": 55504908.0,
         "useful_work": 98304,
         "allocated_work": 98304,
         "parallelism": 98304,
@@ -1376,9 +1386,9 @@
           "request0/q16/attn/output_gate.rcp"
         ],
         "resource": "cuda",
-        "ready_at": 55566348.0,
-        "start": 55566348.0,
-        "end": 55603212.0,
+        "ready_at": 55504908.0,
+        "start": 55504908.0,
+        "end": 55541772.0,
         "useful_work": 98304,
         "allocated_work": 98304,
         "parallelism": 98304,
@@ -1395,9 +1405,9 @@
           "q0/output_proj"
         ],
         "resource": "cuda",
-        "ready_at": 67325964.0,
-        "start": 67325964.0,
-        "end": 67356684.0,
+        "ready_at": 67264524.0,
+        "start": 67264524.0,
+        "end": 67295244.0,
         "useful_work": 81920,
         "allocated_work": 81920,
         "parallelism": 81920,
@@ -1414,9 +1424,9 @@
           "request0/q16/attn/gated_output"
         ],
         "resource": "tc",
-        "ready_at": 55603212.0,
-        "start": 67325964.0,
-        "end": 79122444.0,
+        "ready_at": 55541772.0,
+        "start": 67264524.0,
+        "end": 79061004.0,
         "useful_work": 1006632960,
         "allocated_work": 1006632960,
         "parallelism": 320,
@@ -1433,9 +1443,9 @@
           "q16/output_proj"
         ],
         "resource": "cuda",
-        "ready_at": 79122444.0,
-        "start": 79122444.0,
-        "end": 79153164.0,
+        "ready_at": 79061004.0,
+        "start": 79061004.0,
+        "end": 79091724.0,
         "useful_work": 81920,
         "allocated_work": 81920,
         "parallelism": 81920,
@@ -1452,18 +1462,18 @@
         "queued_at": 0.0,
         "wait_ticks": 0.0,
         "start": 0.0,
-        "end": 61446.0,
+        "end": 30726.0,
         "slots": 8,
-        "useful_work": 163856.0,
-        "allocated_work": 163856.0
+        "useful_work": 81936.0,
+        "allocated_work": 81936.0
       },
       {
         "stage": "q0/input_norm.rsqrt",
         "resource": "sfu",
-        "queued_at": 61446.0,
+        "queued_at": 30726.0,
         "wait_ticks": 0.0,
-        "start": 61446.0,
-        "end": 61494.0,
+        "start": 30726.0,
+        "end": 30774.0,
         "slots": 4,
         "useful_work": 16.0,
         "allocated_work": 16.0
@@ -1472,20 +1482,20 @@
         "stage": "q16/input_norm.reduce",
         "resource": "cuda",
         "queued_at": 0.0,
-        "wait_ticks": 61446.0,
-        "start": 61446.0,
-        "end": 122892.0,
+        "wait_ticks": 30726.0,
+        "start": 30726.0,
+        "end": 61452.0,
         "slots": 8,
-        "useful_work": 163856.0,
-        "allocated_work": 163856.0
+        "useful_work": 81936.0,
+        "allocated_work": 81936.0
       },
       {
         "stage": "q0/input_norm.scale",
         "resource": "cuda",
-        "queued_at": 61494.0,
-        "wait_ticks": 61398.0,
-        "start": 122892.0,
-        "end": 184332.0,
+        "queued_at": 30774.0,
+        "wait_ticks": 30678.0,
+        "start": 61452.0,
+        "end": 122892.0,
         "slots": 8,
         "useful_work": 163840.0,
         "allocated_work": 163840.0
@@ -1493,10 +1503,10 @@
       {
         "stage": "q16/input_norm.rsqrt",
         "resource": "sfu",
-        "queued_at": 122892.0,
+        "queued_at": 61452.0,
         "wait_ticks": 0.0,
-        "start": 122892.0,
-        "end": 122940.0,
+        "start": 61452.0,
+        "end": 61500.0,
         "slots": 4,
         "useful_work": 16.0,
         "allocated_work": 16.0
@@ -1504,10 +1514,10 @@
       {
         "stage": "q0/q_proj",
         "resource": "tc",
-        "queued_at": 184332.0,
+        "queued_at": 122892.0,
         "wait_ticks": 0.0,
-        "start": 184332.0,
-        "end": 23777292.0,
+        "start": 122892.0,
+        "end": 23715852.0,
         "slots": 8,
         "useful_work": 2013265920.0,
         "allocated_work": 2013265920.0
@@ -1515,10 +1525,10 @@
       {
         "stage": "q16/input_norm.scale",
         "resource": "cuda",
-        "queued_at": 122940.0,
+        "queued_at": 61500.0,
         "wait_ticks": 61392.0,
-        "start": 184332.0,
-        "end": 245772.0,
+        "start": 122892.0,
+        "end": 184332.0,
         "slots": 8,
         "useful_work": 163840.0,
         "allocated_work": 163840.0
@@ -1526,10 +1536,10 @@
       {
         "stage": "q0/k_proj",
         "resource": "tc",
-        "queued_at": 184332.0,
+        "queued_at": 122892.0,
         "wait_ticks": 23592960.0,
-        "start": 23777292.0,
-        "end": 25743372.0,
+        "start": 23715852.0,
+        "end": 25681932.0,
         "slots": 8,
         "useful_work": 167772160.0,
         "allocated_work": 167772160.0
@@ -1537,21 +1547,21 @@
       {
         "stage": "q0/q_norm.reduce",
         "resource": "cuda",
-        "queued_at": 23777292.0,
+        "queued_at": 23715852.0,
         "wait_ticks": 0.0,
-        "start": 23777292.0,
-        "end": 23851164.0,
+        "start": 23715852.0,
+        "end": 23752860.0,
         "slots": 8,
-        "useful_work": 196992.0,
-        "allocated_work": 196992.0
+        "useful_work": 98688.0,
+        "allocated_work": 98688.0
       },
       {
         "stage": "q0/q_norm.rsqrt",
         "resource": "sfu",
-        "queued_at": 23851164.0,
+        "queued_at": 23752860.0,
         "wait_ticks": 0.0,
-        "start": 23851164.0,
-        "end": 23852316.0,
+        "start": 23752860.0,
+        "end": 23754012.0,
         "slots": 4,
         "useful_work": 384.0,
         "allocated_work": 384.0
@@ -1559,10 +1569,10 @@
       {
         "stage": "request0/q0/attn/output_gate.neg",
         "resource": "cuda",
-        "queued_at": 23777292.0,
-        "wait_ticks": 73872.0,
-        "start": 23851164.0,
-        "end": 23888028.0,
+        "queued_at": 23715852.0,
+        "wait_ticks": 37008.0,
+        "start": 23752860.0,
+        "end": 23789724.0,
         "slots": 8,
         "useful_work": 98304.0,
         "allocated_work": 98304.0
@@ -1570,10 +1580,10 @@
       {
         "stage": "q0/q_norm.scale",
         "resource": "cuda",
-        "queued_at": 23852316.0,
+        "queued_at": 23754012.0,
         "wait_ticks": 35712.0,
-        "start": 23888028.0,
-        "end": 23961756.0,
+        "start": 23789724.0,
+        "end": 23863452.0,
         "slots": 8,
         "useful_work": 196608.0,
         "allocated_work": 196608.0
@@ -1581,10 +1591,10 @@
       {
         "stage": "request0/q0/attn/output_gate.exp",
         "resource": "sfu",
-        "queued_at": 23888028.0,
+        "queued_at": 23789724.0,
         "wait_ticks": 0.0,
-        "start": 23888028.0,
-        "end": 24182940.0,
+        "start": 23789724.0,
+        "end": 24084636.0,
         "slots": 4,
         "useful_work": 98304.0,
         "allocated_work": 98304.0
@@ -1592,21 +1602,21 @@
       {
         "stage": "q0/q_rope",
         "resource": "cuda",
-        "queued_at": 23961756.0,
+        "queued_at": 23863452.0,
         "wait_ticks": 0.0,
-        "start": 23961756.0,
-        "end": 23989404.0,
+        "start": 23863452.0,
+        "end": 23881884.0,
         "slots": 8,
-        "useful_work": 73728.0,
-        "allocated_work": 73728.0
+        "useful_work": 49152.0,
+        "allocated_work": 49152.0
       },
       {
         "stage": "request0/q0/attn/output_gate.plus_one",
         "resource": "cuda",
-        "queued_at": 24182940.0,
+        "queued_at": 24084636.0,
         "wait_ticks": 0.0,
-        "start": 24182940.0,
-        "end": 24219804.0,
+        "start": 24084636.0,
+        "end": 24121500.0,
         "slots": 8,
         "useful_work": 98304.0,
         "allocated_work": 98304.0
@@ -1614,10 +1624,10 @@
       {
         "stage": "request0/q0/attn/output_gate.rcp",
         "resource": "sfu",
-        "queued_at": 24219804.0,
+        "queued_at": 24121500.0,
         "wait_ticks": 0.0,
-        "start": 24219804.0,
-        "end": 24514716.0,
+        "start": 24121500.0,
+        "end": 24416412.0,
         "slots": 4,
         "useful_work": 98304.0,
         "allocated_work": 98304.0
@@ -1625,21 +1635,21 @@
       {
         "stage": "q0/k_norm.reduce",
         "resource": "cuda",
-        "queued_at": 25743372.0,
+        "queued_at": 25681932.0,
         "wait_ticks": 0.0,
-        "start": 25743372.0,
-        "end": 25755684.0,
+        "start": 25681932.0,
+        "end": 25688100.0,
         "slots": 8,
-        "useful_work": 32832.0,
-        "allocated_work": 32832.0
+        "useful_work": 16448.0,
+        "allocated_work": 16448.0
       },
       {
         "stage": "q0/v_proj",
         "resource": "tc",
-        "queued_at": 184332.0,
+        "queued_at": 122892.0,
         "wait_ticks": 25559040.0,
-        "start": 25743372.0,
-        "end": 27709452.0,
+        "start": 25681932.0,
+        "end": 27648012.0,
         "slots": 8,
         "useful_work": 167772160.0,
         "allocated_work": 167772160.0
@@ -1647,10 +1657,10 @@
       {
         "stage": "q0/k_norm.rsqrt",
         "resource": "sfu",
-        "queued_at": 25755684.0,
+        "queued_at": 25688100.0,
         "wait_ticks": 0.0,
-        "start": 25755684.0,
-        "end": 25755876.0,
+        "start": 25688100.0,
+        "end": 25688292.0,
         "slots": 4,
         "useful_work": 64.0,
         "allocated_work": 64.0
@@ -1658,10 +1668,10 @@
       {
         "stage": "q0/k_norm.scale",
         "resource": "cuda",
-        "queued_at": 25755876.0,
+        "queued_at": 25688292.0,
         "wait_ticks": 0.0,
-        "start": 25755876.0,
-        "end": 25768164.0,
+        "start": 25688292.0,
+        "end": 25700580.0,
         "slots": 8,
         "useful_work": 32768.0,
         "allocated_work": 32768.0
@@ -1669,21 +1679,21 @@
       {
         "stage": "q0/k_rope",
         "resource": "cuda",
-        "queued_at": 25768164.0,
+        "queued_at": 25700580.0,
         "wait_ticks": 0.0,
-        "start": 25768164.0,
-        "end": 25772772.0,
+        "start": 25700580.0,
+        "end": 25703652.0,
         "slots": 8,
-        "useful_work": 12288.0,
-        "allocated_work": 12288.0
+        "useful_work": 8192.0,
+        "allocated_work": 8192.0
       },
       {
         "stage": "q16/q_proj",
         "resource": "tc",
-        "queued_at": 245772.0,
+        "queued_at": 184332.0,
         "wait_ticks": 27463680.0,
-        "start": 27709452.0,
-        "end": 51302412.0,
+        "start": 27648012.0,
+        "end": 51240972.0,
         "slots": 8,
         "useful_work": 2013265920.0,
         "allocated_work": 2013265920.0
@@ -1691,10 +1701,10 @@
       {
         "stage": "q16/k_proj",
         "resource": "tc",
-        "queued_at": 245772.0,
+        "queued_at": 184332.0,
         "wait_ticks": 51056640.0,
-        "start": 51302412.0,
-        "end": 53268492.0,
+        "start": 51240972.0,
+        "end": 53207052.0,
         "slots": 8,
         "useful_work": 167772160.0,
         "allocated_work": 167772160.0
@@ -1702,21 +1712,21 @@
       {
         "stage": "q16/q_norm.reduce",
         "resource": "cuda",
-        "queued_at": 51302412.0,
+        "queued_at": 51240972.0,
         "wait_ticks": 0.0,
-        "start": 51302412.0,
-        "end": 51376284.0,
+        "start": 51240972.0,
+        "end": 51277980.0,
         "slots": 8,
-        "useful_work": 196992.0,
-        "allocated_work": 196992.0
+        "useful_work": 98688.0,
+        "allocated_work": 98688.0
       },
       {
         "stage": "q16/q_norm.rsqrt",
         "resource": "sfu",
-        "queued_at": 51376284.0,
+        "queued_at": 51277980.0,
         "wait_ticks": 0.0,
-        "start": 51376284.0,
-        "end": 51377436.0,
+        "start": 51277980.0,
+        "end": 51279132.0,
         "slots": 4,
         "useful_work": 384.0,
         "allocated_work": 384.0
@@ -1724,10 +1734,10 @@
       {
         "stage": "request0/q16/attn/output_gate.neg",
         "resource": "cuda",
-        "queued_at": 51302412.0,
-        "wait_ticks": 73872.0,
-        "start": 51376284.0,
-        "end": 51413148.0,
+        "queued_at": 51240972.0,
+        "wait_ticks": 37008.0,
+        "start": 51277980.0,
+        "end": 51314844.0,
         "slots": 8,
         "useful_work": 98304.0,
         "allocated_work": 98304.0
@@ -1735,10 +1745,10 @@
       {
         "stage": "q16/q_norm.scale",
         "resource": "cuda",
-        "queued_at": 51377436.0,
+        "queued_at": 51279132.0,
         "wait_ticks": 35712.0,
-        "start": 51413148.0,
-        "end": 51486876.0,
+        "start": 51314844.0,
+        "end": 51388572.0,
         "slots": 8,
         "useful_work": 196608.0,
         "allocated_work": 196608.0
@@ -1746,10 +1756,10 @@
       {
         "stage": "request0/q16/attn/output_gate.exp",
         "resource": "sfu",
-        "queued_at": 51413148.0,
+        "queued_at": 51314844.0,
         "wait_ticks": 0.0,
-        "start": 51413148.0,
-        "end": 51708060.0,
+        "start": 51314844.0,
+        "end": 51609756.0,
         "slots": 4,
         "useful_work": 98304.0,
         "allocated_work": 98304.0
@@ -1757,21 +1767,21 @@
       {
         "stage": "q16/q_rope",
         "resource": "cuda",
-        "queued_at": 51486876.0,
+        "queued_at": 51388572.0,
         "wait_ticks": 0.0,
-        "start": 51486876.0,
-        "end": 51514524.0,
+        "start": 51388572.0,
+        "end": 51407004.0,
         "slots": 8,
-        "useful_work": 73728.0,
-        "allocated_work": 73728.0
+        "useful_work": 49152.0,
+        "allocated_work": 49152.0
       },
       {
         "stage": "request0/q16/attn/output_gate.plus_one",
         "resource": "cuda",
-        "queued_at": 51708060.0,
+        "queued_at": 51609756.0,
         "wait_ticks": 0.0,
-        "start": 51708060.0,
-        "end": 51744924.0,
+        "start": 51609756.0,
+        "end": 51646620.0,
         "slots": 8,
         "useful_work": 98304.0,
         "allocated_work": 98304.0
@@ -1779,10 +1789,10 @@
       {
         "stage": "request0/q16/attn/output_gate.rcp",
         "resource": "sfu",
-        "queued_at": 51744924.0,
+        "queued_at": 51646620.0,
         "wait_ticks": 0.0,
-        "start": 51744924.0,
-        "end": 52039836.0,
+        "start": 51646620.0,
+        "end": 51941532.0,
         "slots": 4,
         "useful_work": 98304.0,
         "allocated_work": 98304.0
@@ -1790,21 +1800,21 @@
       {
         "stage": "q16/k_norm.reduce",
         "resource": "cuda",
-        "queued_at": 53268492.0,
+        "queued_at": 53207052.0,
         "wait_ticks": 0.0,
-        "start": 53268492.0,
-        "end": 53280804.0,
+        "start": 53207052.0,
+        "end": 53213220.0,
         "slots": 8,
-        "useful_work": 32832.0,
-        "allocated_work": 32832.0
+        "useful_work": 16448.0,
+        "allocated_work": 16448.0
       },
       {
         "stage": "q16/v_proj",
         "resource": "tc",
-        "queued_at": 245772.0,
+        "queued_at": 184332.0,
         "wait_ticks": 53022720.0,
-        "start": 53268492.0,
-        "end": 55234572.0,
+        "start": 53207052.0,
+        "end": 55173132.0,
         "slots": 8,
         "useful_work": 167772160.0,
         "allocated_work": 167772160.0
@@ -1812,10 +1822,10 @@
       {
         "stage": "q16/k_norm.rsqrt",
         "resource": "sfu",
-        "queued_at": 53280804.0,
+        "queued_at": 53213220.0,
         "wait_ticks": 0.0,
-        "start": 53280804.0,
-        "end": 53280996.0,
+        "start": 53213220.0,
+        "end": 53213412.0,
         "slots": 4,
         "useful_work": 64.0,
         "allocated_work": 64.0
@@ -1823,10 +1833,10 @@
       {
         "stage": "q16/k_norm.scale",
         "resource": "cuda",
-        "queued_at": 53280996.0,
+        "queued_at": 53213412.0,
         "wait_ticks": 0.0,
-        "start": 53280996.0,
-        "end": 53293284.0,
+        "start": 53213412.0,
+        "end": 53225700.0,
         "slots": 8,
         "useful_work": 32768.0,
         "allocated_work": 32768.0
@@ -1834,21 +1844,21 @@
       {
         "stage": "q16/k_rope",
         "resource": "cuda",
-        "queued_at": 53293284.0,
+        "queued_at": 53225700.0,
         "wait_ticks": 0.0,
-        "start": 53293284.0,
-        "end": 53297892.0,
+        "start": 53225700.0,
+        "end": 53228772.0,
         "slots": 8,
-        "useful_work": 12288.0,
-        "allocated_work": 12288.0
+        "useful_work": 8192.0,
+        "allocated_work": 8192.0
       },
       {
         "stage": "request0/q0/kv0/qk_matmul",
         "resource": "tc",
-        "queued_at": 53297892.0,
-        "wait_ticks": 1936680.0,
-        "start": 55234572.0,
-        "end": 55308300.0,
+        "queued_at": 53228772.0,
+        "wait_ticks": 1944360.0,
+        "start": 55173132.0,
+        "end": 55246860.0,
         "slots": 8,
         "useful_work": 1671168.0,
         "allocated_work": 6291456.0
@@ -1856,10 +1866,10 @@
       {
         "stage": "request0/q0/kv0/scale_mask",
         "resource": "cuda",
-        "queued_at": 55308300.0,
+        "queued_at": 55246860.0,
         "wait_ticks": 0.0,
-        "start": 55308300.0,
-        "end": 55312908.0,
+        "start": 55246860.0,
+        "end": 55251468.0,
         "slots": 8,
         "useful_work": 3264.0,
         "allocated_work": 12288.0
@@ -1867,10 +1877,10 @@
       {
         "stage": "request0/q16/kv0/qk_matmul",
         "resource": "tc",
-        "queued_at": 53297892.0,
-        "wait_ticks": 2010408.0,
-        "start": 55308300.0,
-        "end": 55382028.0,
+        "queued_at": 53228772.0,
+        "wait_ticks": 2018088.0,
+        "start": 55246860.0,
+        "end": 55320588.0,
         "slots": 8,
         "useful_work": 4816896.0,
         "allocated_work": 6291456.0
@@ -1878,10 +1888,10 @@
       {
         "stage": "request0/q0/kv0/max",
         "resource": "cuda",
-        "queued_at": 55312908.0,
+        "queued_at": 55251468.0,
         "wait_ticks": 0.0,
-        "start": 55312908.0,
-        "end": 55317372.0,
+        "start": 55251468.0,
+        "end": 55255932.0,
         "slots": 8,
         "useful_work": 2880.0,
         "allocated_work": 11904.0
@@ -1889,10 +1899,10 @@
       {
         "stage": "request0/q0/kv0/subtract",
         "resource": "cuda",
-        "queued_at": 55317372.0,
+        "queued_at": 55255932.0,
         "wait_ticks": 0.0,
-        "start": 55317372.0,
-        "end": 55321980.0,
+        "start": 55255932.0,
+        "end": 55260540.0,
         "slots": 8,
         "useful_work": 3264.0,
         "allocated_work": 12288.0
@@ -1900,10 +1910,10 @@
       {
         "stage": "request0/q0/kv0/exp",
         "resource": "sfu",
-        "queued_at": 55321980.0,
+        "queued_at": 55260540.0,
         "wait_ticks": 0.0,
-        "start": 55321980.0,
-        "end": 55358844.0,
+        "start": 55260540.0,
+        "end": 55297404.0,
         "slots": 4,
         "useful_work": 3264.0,
         "allocated_work": 12288.0
@@ -1911,10 +1921,10 @@
       {
         "stage": "request0/q0/kv0/sum",
         "resource": "cuda",
-        "queued_at": 55358844.0,
+        "queued_at": 55297404.0,
         "wait_ticks": 0.0,
-        "start": 55358844.0,
-        "end": 55363308.0,
+        "start": 55297404.0,
+        "end": 55301868.0,
         "slots": 8,
         "useful_work": 2880.0,
         "allocated_work": 11904.0
@@ -1922,10 +1932,10 @@
       {
         "stage": "request0/q0/attn/reciprocal",
         "resource": "sfu",
-        "queued_at": 55363308.0,
+        "queued_at": 55301868.0,
         "wait_ticks": 0.0,
-        "start": 55363308.0,
-        "end": 55364460.0,
+        "start": 55301868.0,
+        "end": 55303020.0,
         "slots": 4,
         "useful_work": 384.0,
         "allocated_work": 384.0
@@ -1933,10 +1943,10 @@
       {
         "stage": "request0/q0/kv0/pv_matmul",
         "resource": "tc",
-        "queued_at": 55358844.0,
+        "queued_at": 55297404.0,
         "wait_ticks": 23184.0,
-        "start": 55382028.0,
-        "end": 55455756.0,
+        "start": 55320588.0,
+        "end": 55394316.0,
         "slots": 8,
         "useful_work": 1671168.0,
         "allocated_work": 6291456.0
@@ -1944,10 +1954,10 @@
       {
         "stage": "request0/q16/kv0/scale_mask",
         "resource": "cuda",
-        "queued_at": 55382028.0,
+        "queued_at": 55320588.0,
         "wait_ticks": 0.0,
-        "start": 55382028.0,
-        "end": 55386636.0,
+        "start": 55320588.0,
+        "end": 55325196.0,
         "slots": 8,
         "useful_work": 9408.0,
         "allocated_work": 12288.0
@@ -1955,10 +1965,10 @@
       {
         "stage": "request0/q16/kv0/max",
         "resource": "cuda",
-        "queued_at": 55386636.0,
+        "queued_at": 55325196.0,
         "wait_ticks": 0.0,
-        "start": 55386636.0,
-        "end": 55391100.0,
+        "start": 55325196.0,
+        "end": 55329660.0,
         "slots": 8,
         "useful_work": 9024.0,
         "allocated_work": 11904.0
@@ -1966,10 +1976,10 @@
       {
         "stage": "request0/q16/kv0/subtract",
         "resource": "cuda",
-        "queued_at": 55391100.0,
+        "queued_at": 55329660.0,
         "wait_ticks": 0.0,
-        "start": 55391100.0,
-        "end": 55395708.0,
+        "start": 55329660.0,
+        "end": 55334268.0,
         "slots": 8,
         "useful_work": 9408.0,
         "allocated_work": 12288.0
@@ -1977,10 +1987,10 @@
       {
         "stage": "request0/q16/kv0/exp",
         "resource": "sfu",
-        "queued_at": 55395708.0,
+        "queued_at": 55334268.0,
         "wait_ticks": 0.0,
-        "start": 55395708.0,
-        "end": 55432572.0,
+        "start": 55334268.0,
+        "end": 55371132.0,
         "slots": 4,
         "useful_work": 9408.0,
         "allocated_work": 12288.0
@@ -1988,10 +1998,10 @@
       {
         "stage": "request0/q16/kv0/sum",
         "resource": "cuda",
-        "queued_at": 55432572.0,
+        "queued_at": 55371132.0,
         "wait_ticks": 0.0,
-        "start": 55432572.0,
-        "end": 55437036.0,
+        "start": 55371132.0,
+        "end": 55375596.0,
         "slots": 8,
         "useful_work": 9024.0,
         "allocated_work": 11904.0
@@ -1999,10 +2009,10 @@
       {
         "stage": "request0/q16/attn/reciprocal",
         "resource": "sfu",
-        "queued_at": 55437036.0,
+        "queued_at": 55375596.0,
         "wait_ticks": 0.0,
-        "start": 55437036.0,
-        "end": 55438188.0,
+        "start": 55375596.0,
+        "end": 55376748.0,
         "slots": 4,
         "useful_work": 384.0,
         "allocated_work": 384.0
@@ -2010,10 +2020,10 @@
       {
         "stage": "request0/q0/attn/normalize_output",
         "resource": "cuda",
-        "queued_at": 55455756.0,
+        "queued_at": 55394316.0,
         "wait_ticks": 0.0,
-        "start": 55455756.0,
-        "end": 55492620.0,
+        "start": 55394316.0,
+        "end": 55431180.0,
         "slots": 8,
         "useful_work": 98304.0,
         "allocated_work": 98304.0
@@ -2021,10 +2031,10 @@
       {
         "stage": "request0/q16/kv0/pv_matmul",
         "resource": "tc",
-        "queued_at": 55432572.0,
+        "queued_at": 55371132.0,
         "wait_ticks": 23184.0,
-        "start": 55455756.0,
-        "end": 55529484.0,
+        "start": 55394316.0,
+        "end": 55468044.0,
         "slots": 8,
         "useful_work": 4816896.0,
         "allocated_work": 6291456.0
@@ -2032,10 +2042,10 @@
       {
         "stage": "request0/q0/attn/gated_output",
         "resource": "cuda",
-        "queued_at": 55492620.0,
+        "queued_at": 55431180.0,
         "wait_ticks": 0.0,
-        "start": 55492620.0,
-        "end": 55529484.0,
+        "start": 55431180.0,
+        "end": 55468044.0,
         "slots": 8,
         "useful_work": 98304.0,
         "allocated_work": 98304.0
@@ -2043,10 +2053,10 @@
       {
         "stage": "q0/output_proj",
         "resource": "tc",
-        "queued_at": 55529484.0,
+        "queued_at": 55468044.0,
         "wait_ticks": 0.0,
-        "start": 55529484.0,
-        "end": 67325964.0,
+        "start": 55468044.0,
+        "end": 67264524.0,
         "slots": 8,
         "useful_work": 1006632960.0,
         "allocated_work": 1006632960.0
@@ -2054,10 +2064,10 @@
       {
         "stage": "request0/q16/attn/normalize_output",
         "resource": "cuda",
-        "queued_at": 55529484.0,
+        "queued_at": 55468044.0,
         "wait_ticks": 0.0,
-        "start": 55529484.0,
-        "end": 55566348.0,
+        "start": 55468044.0,
+        "end": 55504908.0,
         "slots": 8,
         "useful_work": 98304.0,
         "allocated_work": 98304.0
@@ -2065,10 +2075,10 @@
       {
         "stage": "request0/q16/attn/gated_output",
         "resource": "cuda",
-        "queued_at": 55566348.0,
+        "queued_at": 55504908.0,
         "wait_ticks": 0.0,
-        "start": 55566348.0,
-        "end": 55603212.0,
+        "start": 55504908.0,
+        "end": 55541772.0,
         "slots": 8,
         "useful_work": 98304.0,
         "allocated_work": 98304.0
@@ -2076,10 +2086,10 @@
       {
         "stage": "q0/attention_residual",
         "resource": "cuda",
-        "queued_at": 67325964.0,
+        "queued_at": 67264524.0,
         "wait_ticks": 0.0,
-        "start": 67325964.0,
-        "end": 67356684.0,
+        "start": 67264524.0,
+        "end": 67295244.0,
         "slots": 8,
         "useful_work": 81920.0,
         "allocated_work": 81920.0
@@ -2087,10 +2097,10 @@
       {
         "stage": "q16/output_proj",
         "resource": "tc",
-        "queued_at": 55603212.0,
+        "queued_at": 55541772.0,
         "wait_ticks": 11722752.0,
-        "start": 67325964.0,
-        "end": 79122444.0,
+        "start": 67264524.0,
+        "end": 79061004.0,
         "slots": 8,
         "useful_work": 1006632960.0,
         "allocated_work": 1006632960.0
@@ -2098,10 +2108,10 @@
       {
         "stage": "q16/attention_residual",
         "resource": "cuda",
-        "queued_at": 79122444.0,
+        "queued_at": 79061004.0,
         "wait_ticks": 0.0,
-        "start": 79122444.0,
-        "end": 79153164.0,
+        "start": 79061004.0,
+        "end": 79091724.0,
         "slots": 8,
         "useful_work": 81920.0,
         "allocated_work": 81920.0
@@ -2110,7 +2120,7 @@
     "slot_intervals": [
       {
         "start": 0.0,
-        "end": 61446.0,
+        "end": 30726.0,
         "active_slots": {
           "tc": 0,
           "cuda": 8,
@@ -2118,8 +2128,8 @@
         }
       },
       {
-        "start": 61446.0,
-        "end": 61494.0,
+        "start": 30726.0,
+        "end": 30774.0,
         "active_slots": {
           "tc": 0,
           "cuda": 8,
@@ -2127,7 +2137,25 @@
         }
       },
       {
-        "start": 61494.0,
+        "start": 30774.0,
+        "end": 61452.0,
+        "active_slots": {
+          "tc": 0,
+          "cuda": 8,
+          "sfu": 0
+        }
+      },
+      {
+        "start": 61452.0,
+        "end": 61500.0,
+        "active_slots": {
+          "tc": 0,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 61500.0,
         "end": 122892.0,
         "active_slots": {
           "tc": 0,
@@ -2137,34 +2165,16 @@
       },
       {
         "start": 122892.0,
-        "end": 122940.0,
-        "active_slots": {
-          "tc": 0,
-          "cuda": 8,
-          "sfu": 4
-        }
-      },
-      {
-        "start": 122940.0,
         "end": 184332.0,
         "active_slots": {
-          "tc": 0,
+          "tc": 8,
           "cuda": 8,
           "sfu": 0
         }
       },
       {
         "start": 184332.0,
-        "end": 245772.0,
-        "active_slots": {
-          "tc": 8,
-          "cuda": 8,
-          "sfu": 0
-        }
-      },
-      {
-        "start": 245772.0,
-        "end": 23777292.0,
+        "end": 23715852.0,
         "active_slots": {
           "tc": 8,
           "cuda": 0,
@@ -2172,8 +2182,8 @@
         }
       },
       {
-        "start": 23777292.0,
-        "end": 23851164.0,
+        "start": 23715852.0,
+        "end": 23752860.0,
         "active_slots": {
           "tc": 8,
           "cuda": 8,
@@ -2181,8 +2191,8 @@
         }
       },
       {
-        "start": 23851164.0,
-        "end": 23852316.0,
+        "start": 23752860.0,
+        "end": 23754012.0,
         "active_slots": {
           "tc": 8,
           "cuda": 8,
@@ -2190,8 +2200,8 @@
         }
       },
       {
-        "start": 23852316.0,
-        "end": 23888028.0,
+        "start": 23754012.0,
+        "end": 23789724.0,
         "active_slots": {
           "tc": 8,
           "cuda": 8,
@@ -2199,98 +2209,8 @@
         }
       },
       {
-        "start": 23888028.0,
-        "end": 23989404.0,
-        "active_slots": {
-          "tc": 8,
-          "cuda": 8,
-          "sfu": 4
-        }
-      },
-      {
-        "start": 23989404.0,
-        "end": 24182940.0,
-        "active_slots": {
-          "tc": 8,
-          "cuda": 0,
-          "sfu": 4
-        }
-      },
-      {
-        "start": 24182940.0,
-        "end": 24219804.0,
-        "active_slots": {
-          "tc": 8,
-          "cuda": 8,
-          "sfu": 0
-        }
-      },
-      {
-        "start": 24219804.0,
-        "end": 24514716.0,
-        "active_slots": {
-          "tc": 8,
-          "cuda": 0,
-          "sfu": 4
-        }
-      },
-      {
-        "start": 24514716.0,
-        "end": 25743372.0,
-        "active_slots": {
-          "tc": 8,
-          "cuda": 0,
-          "sfu": 0
-        }
-      },
-      {
-        "start": 25743372.0,
-        "end": 25755684.0,
-        "active_slots": {
-          "tc": 8,
-          "cuda": 8,
-          "sfu": 0
-        }
-      },
-      {
-        "start": 25755684.0,
-        "end": 25755876.0,
-        "active_slots": {
-          "tc": 8,
-          "cuda": 0,
-          "sfu": 4
-        }
-      },
-      {
-        "start": 25755876.0,
-        "end": 25772772.0,
-        "active_slots": {
-          "tc": 8,
-          "cuda": 8,
-          "sfu": 0
-        }
-      },
-      {
-        "start": 25772772.0,
-        "end": 51302412.0,
-        "active_slots": {
-          "tc": 8,
-          "cuda": 0,
-          "sfu": 0
-        }
-      },
-      {
-        "start": 51302412.0,
-        "end": 51376284.0,
-        "active_slots": {
-          "tc": 8,
-          "cuda": 8,
-          "sfu": 0
-        }
-      },
-      {
-        "start": 51376284.0,
-        "end": 51377436.0,
+        "start": 23789724.0,
+        "end": 23881884.0,
         "active_slots": {
           "tc": 8,
           "cuda": 8,
@@ -2298,26 +2218,8 @@
         }
       },
       {
-        "start": 51377436.0,
-        "end": 51413148.0,
-        "active_slots": {
-          "tc": 8,
-          "cuda": 8,
-          "sfu": 0
-        }
-      },
-      {
-        "start": 51413148.0,
-        "end": 51514524.0,
-        "active_slots": {
-          "tc": 8,
-          "cuda": 8,
-          "sfu": 4
-        }
-      },
-      {
-        "start": 51514524.0,
-        "end": 51708060.0,
+        "start": 23881884.0,
+        "end": 24084636.0,
         "active_slots": {
           "tc": 8,
           "cuda": 0,
@@ -2325,8 +2227,8 @@
         }
       },
       {
-        "start": 51708060.0,
-        "end": 51744924.0,
+        "start": 24084636.0,
+        "end": 24121500.0,
         "active_slots": {
           "tc": 8,
           "cuda": 8,
@@ -2334,8 +2236,8 @@
         }
       },
       {
-        "start": 51744924.0,
-        "end": 52039836.0,
+        "start": 24121500.0,
+        "end": 24416412.0,
         "active_slots": {
           "tc": 8,
           "cuda": 0,
@@ -2343,8 +2245,8 @@
         }
       },
       {
-        "start": 52039836.0,
-        "end": 53268492.0,
+        "start": 24416412.0,
+        "end": 25681932.0,
         "active_slots": {
           "tc": 8,
           "cuda": 0,
@@ -2352,8 +2254,8 @@
         }
       },
       {
-        "start": 53268492.0,
-        "end": 53280804.0,
+        "start": 25681932.0,
+        "end": 25688100.0,
         "active_slots": {
           "tc": 8,
           "cuda": 8,
@@ -2361,8 +2263,8 @@
         }
       },
       {
-        "start": 53280804.0,
-        "end": 53280996.0,
+        "start": 25688100.0,
+        "end": 25688292.0,
         "active_slots": {
           "tc": 8,
           "cuda": 0,
@@ -2370,8 +2272,8 @@
         }
       },
       {
-        "start": 53280996.0,
-        "end": 53297892.0,
+        "start": 25688292.0,
+        "end": 25703652.0,
         "active_slots": {
           "tc": 8,
           "cuda": 8,
@@ -2379,8 +2281,8 @@
         }
       },
       {
-        "start": 53297892.0,
-        "end": 55308300.0,
+        "start": 25703652.0,
+        "end": 51240972.0,
         "active_slots": {
           "tc": 8,
           "cuda": 0,
@@ -2388,8 +2290,8 @@
         }
       },
       {
-        "start": 55308300.0,
-        "end": 55321980.0,
+        "start": 51240972.0,
+        "end": 51277980.0,
         "active_slots": {
           "tc": 8,
           "cuda": 8,
@@ -2397,8 +2299,35 @@
         }
       },
       {
-        "start": 55321980.0,
-        "end": 55358844.0,
+        "start": 51277980.0,
+        "end": 51279132.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 51279132.0,
+        "end": 51314844.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 0
+        }
+      },
+      {
+        "start": 51314844.0,
+        "end": 51407004.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 51407004.0,
+        "end": 51609756.0,
         "active_slots": {
           "tc": 8,
           "cuda": 0,
@@ -2406,8 +2335,8 @@
         }
       },
       {
-        "start": 55358844.0,
-        "end": 55363308.0,
+        "start": 51609756.0,
+        "end": 51646620.0,
         "active_slots": {
           "tc": 8,
           "cuda": 8,
@@ -2415,8 +2344,8 @@
         }
       },
       {
-        "start": 55363308.0,
-        "end": 55364460.0,
+        "start": 51646620.0,
+        "end": 51941532.0,
         "active_slots": {
           "tc": 8,
           "cuda": 0,
@@ -2424,8 +2353,8 @@
         }
       },
       {
-        "start": 55364460.0,
-        "end": 55382028.0,
+        "start": 51941532.0,
+        "end": 53207052.0,
         "active_slots": {
           "tc": 8,
           "cuda": 0,
@@ -2433,8 +2362,8 @@
         }
       },
       {
-        "start": 55382028.0,
-        "end": 55395708.0,
+        "start": 53207052.0,
+        "end": 53213220.0,
         "active_slots": {
           "tc": 8,
           "cuda": 8,
@@ -2442,8 +2371,8 @@
         }
       },
       {
-        "start": 55395708.0,
-        "end": 55432572.0,
+        "start": 53213220.0,
+        "end": 53213412.0,
         "active_slots": {
           "tc": 8,
           "cuda": 0,
@@ -2451,8 +2380,8 @@
         }
       },
       {
-        "start": 55432572.0,
-        "end": 55437036.0,
+        "start": 53213412.0,
+        "end": 53228772.0,
         "active_slots": {
           "tc": 8,
           "cuda": 8,
@@ -2460,8 +2389,26 @@
         }
       },
       {
-        "start": 55437036.0,
-        "end": 55438188.0,
+        "start": 53228772.0,
+        "end": 55246860.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 0
+        }
+      },
+      {
+        "start": 55246860.0,
+        "end": 55260540.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 0
+        }
+      },
+      {
+        "start": 55260540.0,
+        "end": 55297404.0,
         "active_slots": {
           "tc": 8,
           "cuda": 0,
@@ -2469,17 +2416,8 @@
         }
       },
       {
-        "start": 55438188.0,
-        "end": 55455756.0,
-        "active_slots": {
-          "tc": 8,
-          "cuda": 0,
-          "sfu": 0
-        }
-      },
-      {
-        "start": 55455756.0,
-        "end": 55603212.0,
+        "start": 55297404.0,
+        "end": 55301868.0,
         "active_slots": {
           "tc": 8,
           "cuda": 8,
@@ -2487,8 +2425,17 @@
         }
       },
       {
-        "start": 55603212.0,
-        "end": 67325964.0,
+        "start": 55301868.0,
+        "end": 55303020.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 55303020.0,
+        "end": 55320588.0,
         "active_slots": {
           "tc": 8,
           "cuda": 0,
@@ -2496,8 +2443,8 @@
         }
       },
       {
-        "start": 67325964.0,
-        "end": 67356684.0,
+        "start": 55320588.0,
+        "end": 55334268.0,
         "active_slots": {
           "tc": 8,
           "cuda": 8,
@@ -2505,8 +2452,35 @@
         }
       },
       {
-        "start": 67356684.0,
-        "end": 79122444.0,
+        "start": 55334268.0,
+        "end": 55371132.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 55371132.0,
+        "end": 55375596.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 0
+        }
+      },
+      {
+        "start": 55375596.0,
+        "end": 55376748.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 55376748.0,
+        "end": 55394316.0,
         "active_slots": {
           "tc": 8,
           "cuda": 0,
@@ -2514,8 +2488,44 @@
         }
       },
       {
-        "start": 79122444.0,
-        "end": 79153164.0,
+        "start": 55394316.0,
+        "end": 55541772.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 0
+        }
+      },
+      {
+        "start": 55541772.0,
+        "end": 67264524.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 0
+        }
+      },
+      {
+        "start": 67264524.0,
+        "end": 67295244.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 0
+        }
+      },
+      {
+        "start": 67295244.0,
+        "end": 79061004.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 0
+        }
+      },
+      {
+        "start": 79061004.0,
+        "end": 79091724.0,
         "active_slots": {
           "tc": 0,
           "cuda": 8,
@@ -2539,7 +2549,7 @@
           "packed_start": 0,
           "packed_rows": 16,
           "vector_width": 1,
-          "allocated_vectors": 163856
+          "allocated_vectors": 81936
         },
         "is_split_k_merge": false,
         "operator": "input_norm",
@@ -2548,8 +2558,8 @@
         "deps": [],
         "parallelism": 16,
         "slots_per_full_wave": 8,
-        "useful_work": 163856,
-        "allocated_work": 163856
+        "useful_work": 81936,
+        "allocated_work": 81936
       },
       "q0/input_norm.rsqrt": {
         "layer": 3,
@@ -2780,7 +2790,7 @@
           "packed_start": 0,
           "packed_rows": 16,
           "vector_width": 1,
-          "allocated_vectors": 196992
+          "allocated_vectors": 98688
         },
         "is_split_k_merge": false,
         "operator": "rope_norm",
@@ -2791,8 +2801,8 @@
         ],
         "parallelism": 384,
         "slots_per_full_wave": 8,
-        "useful_work": 196992,
-        "allocated_work": 196992
+        "useful_work": 98688,
+        "allocated_work": 98688
       },
       "q0/q_norm.rsqrt": {
         "layer": 3,
@@ -2867,7 +2877,7 @@
           "packed_start": 0,
           "packed_rows": 16,
           "vector_width": 1,
-          "allocated_vectors": 73728
+          "allocated_vectors": 49152
         },
         "is_split_k_merge": false,
         "operator": "rope_norm",
@@ -2876,10 +2886,10 @@
         "deps": [
           "q0/q_norm.scale"
         ],
-        "parallelism": 73728,
+        "parallelism": 49152,
         "slots_per_full_wave": 8,
-        "useful_work": 73728,
-        "allocated_work": 73728
+        "useful_work": 49152,
+        "allocated_work": 49152
       },
       "q0/k_norm.reduce": {
         "layer": 3,
@@ -2896,7 +2906,7 @@
           "packed_start": 0,
           "packed_rows": 16,
           "vector_width": 1,
-          "allocated_vectors": 32832
+          "allocated_vectors": 16448
         },
         "is_split_k_merge": false,
         "operator": "rope_norm",
@@ -2907,8 +2917,8 @@
         ],
         "parallelism": 64,
         "slots_per_full_wave": 8,
-        "useful_work": 32832,
-        "allocated_work": 32832
+        "useful_work": 16448,
+        "allocated_work": 16448
       },
       "q0/k_norm.rsqrt": {
         "layer": 3,
@@ -2983,7 +2993,7 @@
           "packed_start": 0,
           "packed_rows": 16,
           "vector_width": 1,
-          "allocated_vectors": 12288
+          "allocated_vectors": 8192
         },
         "is_split_k_merge": false,
         "operator": "rope_norm",
@@ -2992,10 +3002,10 @@
         "deps": [
           "q0/k_norm.scale"
         ],
-        "parallelism": 12288,
+        "parallelism": 8192,
         "slots_per_full_wave": 8,
-        "useful_work": 12288,
-        "allocated_work": 12288
+        "useful_work": 8192,
+        "allocated_work": 8192
       },
       "q16/input_norm.reduce": {
         "layer": 3,
@@ -3012,7 +3022,7 @@
           "packed_start": 16,
           "packed_rows": 16,
           "vector_width": 1,
-          "allocated_vectors": 163856
+          "allocated_vectors": 81936
         },
         "is_split_k_merge": false,
         "operator": "input_norm",
@@ -3021,8 +3031,8 @@
         "deps": [],
         "parallelism": 16,
         "slots_per_full_wave": 8,
-        "useful_work": 163856,
-        "allocated_work": 163856
+        "useful_work": 81936,
+        "allocated_work": 81936
       },
       "q16/input_norm.rsqrt": {
         "layer": 3,
@@ -3253,7 +3263,7 @@
           "packed_start": 16,
           "packed_rows": 16,
           "vector_width": 1,
-          "allocated_vectors": 196992
+          "allocated_vectors": 98688
         },
         "is_split_k_merge": false,
         "operator": "rope_norm",
@@ -3264,8 +3274,8 @@
         ],
         "parallelism": 384,
         "slots_per_full_wave": 8,
-        "useful_work": 196992,
-        "allocated_work": 196992
+        "useful_work": 98688,
+        "allocated_work": 98688
       },
       "q16/q_norm.rsqrt": {
         "layer": 3,
@@ -3340,7 +3350,7 @@
           "packed_start": 16,
           "packed_rows": 16,
           "vector_width": 1,
-          "allocated_vectors": 73728
+          "allocated_vectors": 49152
         },
         "is_split_k_merge": false,
         "operator": "rope_norm",
@@ -3349,10 +3359,10 @@
         "deps": [
           "q16/q_norm.scale"
         ],
-        "parallelism": 73728,
+        "parallelism": 49152,
         "slots_per_full_wave": 8,
-        "useful_work": 73728,
-        "allocated_work": 73728
+        "useful_work": 49152,
+        "allocated_work": 49152
       },
       "q16/k_norm.reduce": {
         "layer": 3,
@@ -3369,7 +3379,7 @@
           "packed_start": 16,
           "packed_rows": 16,
           "vector_width": 1,
-          "allocated_vectors": 32832
+          "allocated_vectors": 16448
         },
         "is_split_k_merge": false,
         "operator": "rope_norm",
@@ -3380,8 +3390,8 @@
         ],
         "parallelism": 64,
         "slots_per_full_wave": 8,
-        "useful_work": 32832,
-        "allocated_work": 32832
+        "useful_work": 16448,
+        "allocated_work": 16448
       },
       "q16/k_norm.rsqrt": {
         "layer": 3,
@@ -3456,7 +3466,7 @@
           "packed_start": 16,
           "packed_rows": 16,
           "vector_width": 1,
-          "allocated_vectors": 12288
+          "allocated_vectors": 8192
         },
         "is_split_k_merge": false,
         "operator": "rope_norm",
@@ -3465,10 +3475,10 @@
         "deps": [
           "q16/k_norm.scale"
         ],
-        "parallelism": 12288,
+        "parallelism": 8192,
         "slots_per_full_wave": 8,
-        "useful_work": 12288,
-        "allocated_work": 12288
+        "useful_work": 8192,
+        "allocated_work": 8192
       },
       "request0/q0/kv0/qk_matmul": {
         "layer": 3,
@@ -4768,7 +4778,8 @@
         "block_rows": [
           16,
           16
-        ]
+        ],
+        "row_unit": "token"
       },
       {
         "batch_group": "attention:0",
@@ -4782,6 +4793,17 @@
         "logical_rows": 32,
         "allocated_rows": 32,
         "padding_ratio": 0.0,
+        "bucket_span": 32,
+        "nominal_allocated_rows": 32,
+        "physical_rows_per_request": [
+          32
+        ],
+        "useful_query_key_pairs_per_head": 528,
+        "executed_query_key_pairs_per_head": 1024,
+        "bucket_padding_pairs_per_head": 0,
+        "query_rows_per_request": [
+          32
+        ],
         "row_unit": "KV position"
       }
     ],
@@ -4791,307 +4813,307 @@
         "token_index": 0,
         "terminal_node": "q0/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 67325964.0,
-        "output_ready": 67356684.0,
-        "latency": 67356684.0
+        "terminal_ready": 67264524.0,
+        "output_ready": 67295244.0,
+        "latency": 67295244.0
       },
       {
         "request_id": 0,
         "token_index": 1,
         "terminal_node": "q0/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 67325964.0,
-        "output_ready": 67356684.0,
-        "latency": 67356684.0
+        "terminal_ready": 67264524.0,
+        "output_ready": 67295244.0,
+        "latency": 67295244.0
       },
       {
         "request_id": 0,
         "token_index": 2,
         "terminal_node": "q0/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 67325964.0,
-        "output_ready": 67356684.0,
-        "latency": 67356684.0
+        "terminal_ready": 67264524.0,
+        "output_ready": 67295244.0,
+        "latency": 67295244.0
       },
       {
         "request_id": 0,
         "token_index": 3,
         "terminal_node": "q0/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 67325964.0,
-        "output_ready": 67356684.0,
-        "latency": 67356684.0
+        "terminal_ready": 67264524.0,
+        "output_ready": 67295244.0,
+        "latency": 67295244.0
       },
       {
         "request_id": 0,
         "token_index": 4,
         "terminal_node": "q0/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 67325964.0,
-        "output_ready": 67356684.0,
-        "latency": 67356684.0
+        "terminal_ready": 67264524.0,
+        "output_ready": 67295244.0,
+        "latency": 67295244.0
       },
       {
         "request_id": 0,
         "token_index": 5,
         "terminal_node": "q0/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 67325964.0,
-        "output_ready": 67356684.0,
-        "latency": 67356684.0
+        "terminal_ready": 67264524.0,
+        "output_ready": 67295244.0,
+        "latency": 67295244.0
       },
       {
         "request_id": 0,
         "token_index": 6,
         "terminal_node": "q0/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 67325964.0,
-        "output_ready": 67356684.0,
-        "latency": 67356684.0
+        "terminal_ready": 67264524.0,
+        "output_ready": 67295244.0,
+        "latency": 67295244.0
       },
       {
         "request_id": 0,
         "token_index": 7,
         "terminal_node": "q0/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 67325964.0,
-        "output_ready": 67356684.0,
-        "latency": 67356684.0
+        "terminal_ready": 67264524.0,
+        "output_ready": 67295244.0,
+        "latency": 67295244.0
       },
       {
         "request_id": 0,
         "token_index": 8,
         "terminal_node": "q0/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 67325964.0,
-        "output_ready": 67356684.0,
-        "latency": 67356684.0
+        "terminal_ready": 67264524.0,
+        "output_ready": 67295244.0,
+        "latency": 67295244.0
       },
       {
         "request_id": 0,
         "token_index": 9,
         "terminal_node": "q0/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 67325964.0,
-        "output_ready": 67356684.0,
-        "latency": 67356684.0
+        "terminal_ready": 67264524.0,
+        "output_ready": 67295244.0,
+        "latency": 67295244.0
       },
       {
         "request_id": 0,
         "token_index": 10,
         "terminal_node": "q0/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 67325964.0,
-        "output_ready": 67356684.0,
-        "latency": 67356684.0
+        "terminal_ready": 67264524.0,
+        "output_ready": 67295244.0,
+        "latency": 67295244.0
       },
       {
         "request_id": 0,
         "token_index": 11,
         "terminal_node": "q0/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 67325964.0,
-        "output_ready": 67356684.0,
-        "latency": 67356684.0
+        "terminal_ready": 67264524.0,
+        "output_ready": 67295244.0,
+        "latency": 67295244.0
       },
       {
         "request_id": 0,
         "token_index": 12,
         "terminal_node": "q0/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 67325964.0,
-        "output_ready": 67356684.0,
-        "latency": 67356684.0
+        "terminal_ready": 67264524.0,
+        "output_ready": 67295244.0,
+        "latency": 67295244.0
       },
       {
         "request_id": 0,
         "token_index": 13,
         "terminal_node": "q0/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 67325964.0,
-        "output_ready": 67356684.0,
-        "latency": 67356684.0
+        "terminal_ready": 67264524.0,
+        "output_ready": 67295244.0,
+        "latency": 67295244.0
       },
       {
         "request_id": 0,
         "token_index": 14,
         "terminal_node": "q0/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 67325964.0,
-        "output_ready": 67356684.0,
-        "latency": 67356684.0
+        "terminal_ready": 67264524.0,
+        "output_ready": 67295244.0,
+        "latency": 67295244.0
       },
       {
         "request_id": 0,
         "token_index": 15,
         "terminal_node": "q0/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 67325964.0,
-        "output_ready": 67356684.0,
-        "latency": 67356684.0
+        "terminal_ready": 67264524.0,
+        "output_ready": 67295244.0,
+        "latency": 67295244.0
       },
       {
         "request_id": 0,
         "token_index": 16,
         "terminal_node": "q16/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 79122444.0,
-        "output_ready": 79153164.0,
-        "latency": 79153164.0
+        "terminal_ready": 79061004.0,
+        "output_ready": 79091724.0,
+        "latency": 79091724.0
       },
       {
         "request_id": 0,
         "token_index": 17,
         "terminal_node": "q16/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 79122444.0,
-        "output_ready": 79153164.0,
-        "latency": 79153164.0
+        "terminal_ready": 79061004.0,
+        "output_ready": 79091724.0,
+        "latency": 79091724.0
       },
       {
         "request_id": 0,
         "token_index": 18,
         "terminal_node": "q16/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 79122444.0,
-        "output_ready": 79153164.0,
-        "latency": 79153164.0
+        "terminal_ready": 79061004.0,
+        "output_ready": 79091724.0,
+        "latency": 79091724.0
       },
       {
         "request_id": 0,
         "token_index": 19,
         "terminal_node": "q16/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 79122444.0,
-        "output_ready": 79153164.0,
-        "latency": 79153164.0
+        "terminal_ready": 79061004.0,
+        "output_ready": 79091724.0,
+        "latency": 79091724.0
       },
       {
         "request_id": 0,
         "token_index": 20,
         "terminal_node": "q16/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 79122444.0,
-        "output_ready": 79153164.0,
-        "latency": 79153164.0
+        "terminal_ready": 79061004.0,
+        "output_ready": 79091724.0,
+        "latency": 79091724.0
       },
       {
         "request_id": 0,
         "token_index": 21,
         "terminal_node": "q16/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 79122444.0,
-        "output_ready": 79153164.0,
-        "latency": 79153164.0
+        "terminal_ready": 79061004.0,
+        "output_ready": 79091724.0,
+        "latency": 79091724.0
       },
       {
         "request_id": 0,
         "token_index": 22,
         "terminal_node": "q16/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 79122444.0,
-        "output_ready": 79153164.0,
-        "latency": 79153164.0
+        "terminal_ready": 79061004.0,
+        "output_ready": 79091724.0,
+        "latency": 79091724.0
       },
       {
         "request_id": 0,
         "token_index": 23,
         "terminal_node": "q16/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 79122444.0,
-        "output_ready": 79153164.0,
-        "latency": 79153164.0
+        "terminal_ready": 79061004.0,
+        "output_ready": 79091724.0,
+        "latency": 79091724.0
       },
       {
         "request_id": 0,
         "token_index": 24,
         "terminal_node": "q16/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 79122444.0,
-        "output_ready": 79153164.0,
-        "latency": 79153164.0
+        "terminal_ready": 79061004.0,
+        "output_ready": 79091724.0,
+        "latency": 79091724.0
       },
       {
         "request_id": 0,
         "token_index": 25,
         "terminal_node": "q16/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 79122444.0,
-        "output_ready": 79153164.0,
-        "latency": 79153164.0
+        "terminal_ready": 79061004.0,
+        "output_ready": 79091724.0,
+        "latency": 79091724.0
       },
       {
         "request_id": 0,
         "token_index": 26,
         "terminal_node": "q16/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 79122444.0,
-        "output_ready": 79153164.0,
-        "latency": 79153164.0
+        "terminal_ready": 79061004.0,
+        "output_ready": 79091724.0,
+        "latency": 79091724.0
       },
       {
         "request_id": 0,
         "token_index": 27,
         "terminal_node": "q16/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 79122444.0,
-        "output_ready": 79153164.0,
-        "latency": 79153164.0
+        "terminal_ready": 79061004.0,
+        "output_ready": 79091724.0,
+        "latency": 79091724.0
       },
       {
         "request_id": 0,
         "token_index": 28,
         "terminal_node": "q16/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 79122444.0,
-        "output_ready": 79153164.0,
-        "latency": 79153164.0
+        "terminal_ready": 79061004.0,
+        "output_ready": 79091724.0,
+        "latency": 79091724.0
       },
       {
         "request_id": 0,
         "token_index": 29,
         "terminal_node": "q16/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 79122444.0,
-        "output_ready": 79153164.0,
-        "latency": 79153164.0
+        "terminal_ready": 79061004.0,
+        "output_ready": 79091724.0,
+        "latency": 79091724.0
       },
       {
         "request_id": 0,
         "token_index": 30,
         "terminal_node": "q16/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 79122444.0,
-        "output_ready": 79153164.0,
-        "latency": 79153164.0
+        "terminal_ready": 79061004.0,
+        "output_ready": 79091724.0,
+        "latency": 79091724.0
       },
       {
         "request_id": 0,
         "token_index": 31,
         "terminal_node": "q16/attention_residual",
         "input_ready": 0.0,
-        "terminal_ready": 79122444.0,
-        "output_ready": 79153164.0,
-        "latency": 79153164.0
+        "terminal_ready": 79061004.0,
+        "output_ready": 79091724.0,
+        "latency": 79091724.0
       }
     ],
     "token_stats": {
       "token_count": 32,
-      "token_mean_ticks": 73254924.0,
-      "token_first_ticks": 67356684.0,
-      "token_last_ticks": 79153164.0,
-      "token_p95_ticks": 79153164.0
+      "token_mean_ticks": 73193484.0,
+      "token_first_ticks": 67295244.0,
+      "token_last_ticks": 79091724.0,
+      "token_p95_ticks": 79091724.0
     },
     "operators": {
       "rmsnorm": {
         "stage_count": 6,
         "dispatch_count": 6,
-        "execution_ticks": 245868.0,
-        "wait_ticks": 184236.0,
-        "initial_wait_ticks": 184236.0,
+        "execution_ticks": 184428.0,
+        "wait_ticks": 122796.0,
+        "initial_wait_ticks": 122796.0,
         "redispatch_wait_ticks": 0.0,
         "first_dispatch": 0.0,
-        "last_completion": 245772.0
+        "last_completion": 184332.0
       },
       "q_proj": {
         "stage_count": 2,
@@ -5100,8 +5122,8 @@
         "wait_ticks": 27463680.0,
         "initial_wait_ticks": 27463680.0,
         "redispatch_wait_ticks": 0.0,
-        "first_dispatch": 184332.0,
-        "last_completion": 51302412.0
+        "first_dispatch": 122892.0,
+        "last_completion": 51240972.0
       },
       "k_proj": {
         "stage_count": 2,
@@ -5110,38 +5132,38 @@
         "wait_ticks": 74649600.0,
         "initial_wait_ticks": 74649600.0,
         "redispatch_wait_ticks": 0.0,
-        "first_dispatch": 23777292.0,
-        "last_completion": 53268492.0
+        "first_dispatch": 23715852.0,
+        "last_completion": 53207052.0
       },
       "qk_norm": {
         "stage_count": 12,
         "dispatch_count": 12,
-        "execution_ticks": 347088.0,
+        "execution_ticks": 261072.0,
         "wait_ticks": 71424.0,
         "initial_wait_ticks": 71424.0,
         "redispatch_wait_ticks": 0.0,
-        "first_dispatch": 23777292.0,
-        "last_completion": 53293284.0
+        "first_dispatch": 23715852.0,
+        "last_completion": 53225700.0
       },
       "output_gate": {
         "stage_count": 10,
         "dispatch_count": 10,
         "execution_ticks": 1400832.0,
-        "wait_ticks": 147744.0,
-        "initial_wait_ticks": 147744.0,
+        "wait_ticks": 74016.0,
+        "initial_wait_ticks": 74016.0,
         "redispatch_wait_ticks": 0.0,
-        "first_dispatch": 23851164.0,
-        "last_completion": 55603212.0
+        "first_dispatch": 23752860.0,
+        "last_completion": 55541772.0
       },
       "rope": {
         "stage_count": 4,
         "dispatch_count": 4,
-        "execution_ticks": 64512.0,
+        "execution_ticks": 43008.0,
         "wait_ticks": 0.0,
         "initial_wait_ticks": 0.0,
         "redispatch_wait_ticks": 0.0,
-        "first_dispatch": 23961756.0,
-        "last_completion": 53297892.0
+        "first_dispatch": 23863452.0,
+        "last_completion": 53228772.0
       },
       "v_proj": {
         "stage_count": 2,
@@ -5150,18 +5172,18 @@
         "wait_ticks": 78581760.0,
         "initial_wait_ticks": 78581760.0,
         "redispatch_wait_ticks": 0.0,
-        "first_dispatch": 25743372.0,
-        "last_completion": 55234572.0
+        "first_dispatch": 25681932.0,
+        "last_completion": 55173132.0
       },
       "qk": {
         "stage_count": 2,
         "dispatch_count": 2,
         "execution_ticks": 147456.0,
-        "wait_ticks": 3947088.0,
-        "initial_wait_ticks": 3947088.0,
+        "wait_ticks": 3962448.0,
+        "initial_wait_ticks": 3962448.0,
         "redispatch_wait_ticks": 0.0,
-        "first_dispatch": 55234572.0,
-        "last_completion": 55382028.0
+        "first_dispatch": 55173132.0,
+        "last_completion": 55320588.0
       },
       "scale_mask": {
         "stage_count": 2,
@@ -5170,8 +5192,8 @@
         "wait_ticks": 0.0,
         "initial_wait_ticks": 0.0,
         "redispatch_wait_ticks": 0.0,
-        "first_dispatch": 55308300.0,
-        "last_completion": 55386636.0
+        "first_dispatch": 55246860.0,
+        "last_completion": 55325196.0
       },
       "softmax_max": {
         "stage_count": 2,
@@ -5180,8 +5202,8 @@
         "wait_ticks": 0.0,
         "initial_wait_ticks": 0.0,
         "redispatch_wait_ticks": 0.0,
-        "first_dispatch": 55312908.0,
-        "last_completion": 55391100.0
+        "first_dispatch": 55251468.0,
+        "last_completion": 55329660.0
       },
       "softmax_scale": {
         "stage_count": 4,
@@ -5190,8 +5212,8 @@
         "wait_ticks": 0.0,
         "initial_wait_ticks": 0.0,
         "redispatch_wait_ticks": 0.0,
-        "first_dispatch": 55317372.0,
-        "last_completion": 55566348.0
+        "first_dispatch": 55255932.0,
+        "last_completion": 55504908.0
       },
       "softmax_exp": {
         "stage_count": 2,
@@ -5200,8 +5222,8 @@
         "wait_ticks": 0.0,
         "initial_wait_ticks": 0.0,
         "redispatch_wait_ticks": 0.0,
-        "first_dispatch": 55321980.0,
-        "last_completion": 55432572.0
+        "first_dispatch": 55260540.0,
+        "last_completion": 55371132.0
       },
       "softmax_sum": {
         "stage_count": 2,
@@ -5210,8 +5232,8 @@
         "wait_ticks": 0.0,
         "initial_wait_ticks": 0.0,
         "redispatch_wait_ticks": 0.0,
-        "first_dispatch": 55358844.0,
-        "last_completion": 55437036.0
+        "first_dispatch": 55297404.0,
+        "last_completion": 55375596.0
       },
       "softmax_reciprocal": {
         "stage_count": 2,
@@ -5220,8 +5242,8 @@
         "wait_ticks": 0.0,
         "initial_wait_ticks": 0.0,
         "redispatch_wait_ticks": 0.0,
-        "first_dispatch": 55363308.0,
-        "last_completion": 55438188.0
+        "first_dispatch": 55301868.0,
+        "last_completion": 55376748.0
       },
       "pv": {
         "stage_count": 2,
@@ -5230,8 +5252,8 @@
         "wait_ticks": 46368.0,
         "initial_wait_ticks": 46368.0,
         "redispatch_wait_ticks": 0.0,
-        "first_dispatch": 55382028.0,
-        "last_completion": 55529484.0
+        "first_dispatch": 55320588.0,
+        "last_completion": 55468044.0
       },
       "output_proj": {
         "stage_count": 2,
@@ -5240,8 +5262,8 @@
         "wait_ticks": 11722752.0,
         "initial_wait_ticks": 11722752.0,
         "redispatch_wait_ticks": 0.0,
-        "first_dispatch": 55529484.0,
-        "last_completion": 79122444.0
+        "first_dispatch": 55468044.0,
+        "last_completion": 79061004.0
       },
       "residual": {
         "stage_count": 2,
@@ -5250,43 +5272,43 @@
         "wait_ticks": 0.0,
         "initial_wait_ticks": 0.0,
         "redispatch_wait_ticks": 0.0,
-        "first_dispatch": 67325964.0,
-        "last_completion": 79153164.0
+        "first_dispatch": 67264524.0,
+        "last_completion": 79091724.0
       }
     },
     "pool_overlap": {
       "ticks": {
-        "tc_cuda": 832272.0,
+        "tc_cuda": 724752.0,
         "tc_sfu": 1258368.0,
-        "cuda_sfu": 205152.0,
-        "2plus": 1885680.0,
-        "3": 205056.0,
+        "cuda_sfu": 186720.0,
+        "2plus": 1796592.0,
+        "3": 186624.0,
         "cross_token_operator": 135168.0,
         "cross_token_kernel": 351936.0,
         "split_k_merge": 0.0
       },
       "fractions": {
-        "tc_cuda": 0.01051470286140425,
-        "tc_sfu": 0.01589788628032608,
-        "cuda_sfu": 0.0025918357477156566,
-        "2plus": 0.023823179070896015,
-        "3": 0.002590622909274985,
-        "cross_token_operator": 0.0017076765244659075,
-        "cross_token_kernel": 0.004446265723502854,
+        "tc_cuda": 0.00916343661948752,
+        "tc_sfu": 0.0159102360697056,
+        "cuda_sfu": 0.002360803261792599,
+        "2plus": 0.022715296988595167,
+        "3": 0.0023595894811952764,
+        "cross_token_operator": 0.0017090030810303237,
+        "cross_token_kernel": 0.00444971966978492,
         "split_k_merge": 0.0
       },
       "examples": {
-        "cross_token_kernel": {
-          "start": 184332.0,
-          "end": 245772.0,
+        "cross_token_operator": {
+          "start": 122892.0,
+          "end": 184332.0,
           "stages": [
             "q0/q_proj",
             "q16/input_norm.scale"
           ]
         },
-        "cross_token_operator": {
-          "start": 184332.0,
-          "end": 245772.0,
+        "cross_token_kernel": {
+          "start": 122892.0,
+          "end": 184332.0,
           "stages": [
             "q0/q_proj",
             "q16/input_norm.scale"
@@ -5314,9 +5336,9 @@
       "wait_ticks": 0.0,
       "active_ticks": 0.0
     },
-    "serial_stage_ticks": 81243900.0,
-    "serial_speedup": 1.026413801980171,
-    "pipeline_efficiency": 0.99728309028809
+    "serial_stage_ticks": 81074940.0,
+    "serial_speedup": 1.0250748864697905,
+    "pipeline_efficiency": 0.998057799321709
   },
   "gemm": {
     "mma_tiles": 822272,

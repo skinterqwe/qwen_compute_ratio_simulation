@@ -4,7 +4,7 @@ from dataclasses import replace
 from qwen_ratio_sim import AttentionShape, ModelConfig, ResourceKind, ResourceModel, TileConfig, simulate
 from qwen_ratio_sim.operators import BlockBuilder
 from qwen_ratio_sim.model import TaskGraph
-from qwen_ratio_sim.serving import BatchLayout, _batch_layer, iteration, serve
+from qwen_ratio_sim.serving import BatchLayout, _batch_layer, build_token_graph, iteration, serve
 
 
 class BatchPolicyTests(unittest.TestCase):
@@ -82,6 +82,37 @@ class BatchPolicyTests(unittest.TestCase):
                     self.assertEqual(sum(s.useful_work for s in product), 2*8*2*useful_pairs)
                     self.assertEqual(sum(s.allocated_work for s in product), 2*8*2*padded_pairs)
                 self.assertGreater(simulate(graph, self.hw).makespan, 0)
+
+    def test_bucket_tail_counts_follow_actual_query_blocks(self):
+        # Contexts 2 and 5 share one bucket. Only the first KV tile of the
+        # shorter request executes in the streamed kernels (KV block is 4).
+        for impl, physical, pairs, extra in (("unfused", [5,5], 15, 6),
+                                             ("online", [4,5], 13, 4), ("flash", [4,5], 13, 4)):
+            shape = replace(self.shape, attention_impl=impl)
+            graph, metadata = build_token_graph(self.model,self.hw,shape,self.chunks,
+                                               ["prefill","decode"],0,context_bucket_size=8)
+            group = next(g for g in metadata["batch_groups"] if g["kind"]=="attention")
+            self.assertEqual(group["physical_rows_per_request"],physical)
+            self.assertEqual(group["allocated_rows"],sum(physical))
+            self.assertEqual(group["nominal_allocated_rows"],10)
+            self.assertEqual(group["bucket_padding_pairs_per_head"],extra)
+            self.assertEqual(group["useful_query_key_pairs_per_head"],8)
+            self.assertEqual(group["executed_query_key_pairs_per_head"],pairs)
+            qk = [s.gemm_metadata for s in graph if s.kernel=="qk"]
+            self.assertEqual(sum(q.shape_mnk[0]*q.shape_mnk[1] for q in qk),pairs)
+
+    def test_serving_reports_nominal_and_executed_padding_separately(self):
+        for impl in ("unfused","online","flash"):
+            shape = replace(self.shape,attention_impl=impl,kv_block=1)
+            trace,_ = serve(self.model,self.hw,shape,1,32,[1,4],3,2,2,2,"closed",1.,19,
+                            context_bucket_size=8)
+            mixed = next(it for it in trace if it["decode_requests"] and it["prefill_requests"])
+            self.assertGreater(mixed["attention_nominal_kv_padding_tokens"],0)
+            if impl == "unfused":
+                self.assertEqual(mixed["attention_kv_padding_tokens"], mixed["attention_nominal_kv_padding_tokens"])
+            else:
+                self.assertEqual(mixed["attention_kv_padding_tokens"],0)
+                self.assertEqual(mixed["attention_bucket_padding_pairs_per_head"],0)
 
     def test_recurrent_layer_bypasses_context_padding(self):
         model = replace(self.model, full_attention_interval=4, linear_num_key_heads=1,

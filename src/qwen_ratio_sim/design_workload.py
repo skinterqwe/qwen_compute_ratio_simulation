@@ -113,6 +113,20 @@ class DesignWorkload:
             elapsed += duration
             first += it.pending_first * duration
             later += it.pending_decode * duration
+        row = self.latency_metrics(elapsed, first, later, first_decode)
+        if not analytical:
+            for k in POOLS:
+                possible = hw.capacity(k) * elapsed
+                work = self.allocated[k]
+                row[k.value+"_useful_work"] = self.useful[k]
+                row[k.value+"_allocated_work"] = work
+                row[k.value+"_busy"] = busy[k] / (hw.slots[k] * elapsed)
+                row[k.value+"_effective"] = self.useful[k]/possible if possible else 0.
+                row[k.value+"_tile_efficiency"] = self.useful[k]/work if work else None
+        return row
+
+    def latency_metrics(self, elapsed, first, later, first_decode):
+        """Convert summed request windows to the common per-request metrics."""
         count = self.request_count
         intervals = self.output_tokens - count
         itl = later / intervals if intervals else None
@@ -127,15 +141,6 @@ class DesignWorkload:
                    output_tokens_per_tick=self.output_tokens/elapsed, iterations=len(self.iterations),
                    layers=self.layers, compiled_stages=self.compiled_stages, expanded_stages=self.expanded_stages,
                    timing_scope="full_model" if self.include_mlp else "attention_path")
-        if not analytical:
-            for k in POOLS:
-                possible = hw.capacity(k) * elapsed
-                work = self.allocated[k]
-                row[k.value+"_useful_work"] = self.useful[k]
-                row[k.value+"_allocated_work"] = work
-                row[k.value+"_busy"] = busy[k] / (hw.slots[k] * elapsed)
-                row[k.value+"_effective"] = self.useful[k]/possible if possible else 0.
-                row[k.value+"_tile_efficiency"] = self.useful[k]/work if work else None
         return row
 
 
@@ -219,7 +224,8 @@ def _scale_geometry(model, resources, shape, mode, prompts, outputs, count, chun
 
 def compile_workload(model, resources, shape, *, mode, prompts=(16,), output_tokens=3, request_count=4,
                      concurrency=2, chunk_size=16, context=128, vocab=248320, layers=None,
-                     linear_merge="phase", context_bucket_size=0, max_compiled_stages=None, max_estimated_bytes=None):
+                     linear_merge="phase", context_bucket_size=0, max_compiled_stages=None, max_estimated_bytes=None,
+                     physical_traffic=False):
     """Compile Prefill, cached Decode or closed continuous serving using one FIFO layer per type.
 
     For prefill/decode shape.batch is the number of simultaneous requests.
@@ -249,6 +255,17 @@ def compile_workload(model, resources, shape, *, mode, prompts=(16,), output_tok
     iterations = []
     templates = []
     layouts = {}
+    def record(graph, merged, chunks, layout, layer_index, readout=None):
+        template = _Template(graph)
+        if physical_traffic:
+            from .physical_timing import compile_kernels
+            from .traffic import traffic_for_template
+            traffic = traffic_for_template(model, merged, resources, chunks, layout, layer_index,
+                                          graph=graph, vocab=vocab if readout is not None else None,
+                                          emit=readout, dtype=model.dtype)
+            template.physical_kernels = compile_kernels(graph, traffic)
+        templates.append(template)
+
     while next_id < count or active:
         while next_id < count and len(active) < limit:
             active.append(next_id)
@@ -278,12 +295,12 @@ def compile_workload(model, resources, shape, *, mode, prompts=(16,), output_tok
                 if kind not in ids:
                     graph = _batch_layer(model, resources, merged, chunks, layer, layout)
                     ids[kind] = len(templates)
-                    templates.append(_Template(graph))
+                    record(graph, merged, chunks, layout, layer)
                 execution.append(ids[kind])
             if shape.include_mlp and any(emit):
                 graph, _ = readout_graph(model, resources, merged, sum(emit), vocab, layout, emit)
                 execution.append(len(templates))
-                templates.append(_Template(graph))
+                record(graph, merged, chunks, layout, None, emit)
             layouts[key] = tuple(execution)
         first = sum(produced[i] == 0 for i in active)
         iterations.append(_Iteration(layouts[key], first, len(active)-first))

@@ -26,7 +26,8 @@
         "block_rows": [
           16,
           16
-        ]
+        ],
+        "row_unit": "token"
       },
       {
         "batch_group": "attention:0",
@@ -40,6 +41,9 @@
         "logical_rows": 32,
         "allocated_rows": 32,
         "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          32
+        ],
         "row_unit": "token"
       }
     ]
@@ -101,7 +105,8 @@
           16,
           16,
           16
-        ]
+        ],
+        "row_unit": "token"
       },
       {
         "batch_group": "attention:0",
@@ -115,6 +120,9 @@
         "logical_rows": 512,
         "allocated_rows": 512,
         "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          512
+        ],
         "row_unit": "token"
       }
     ]
@@ -145,7 +153,8 @@
         "padding_ratio": 0.9375,
         "block_rows": [
           1
-        ]
+        ],
+        "row_unit": "token"
       },
       {
         "batch_group": "attention:0",
@@ -159,6 +168,9 @@
         "logical_rows": 1,
         "allocated_rows": 1,
         "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          1
+        ],
         "row_unit": "token"
       }
     ]
@@ -190,7 +202,8 @@
         "block_rows": [
           16,
           16
-        ]
+        ],
+        "row_unit": "token"
       },
       {
         "batch_group": "attention:0",
@@ -204,6 +217,17 @@
         "logical_rows": 32,
         "allocated_rows": 32,
         "padding_ratio": 0.0,
+        "bucket_span": 32,
+        "nominal_allocated_rows": 32,
+        "physical_rows_per_request": [
+          32
+        ],
+        "useful_query_key_pairs_per_head": 528,
+        "executed_query_key_pairs_per_head": 1024,
+        "bucket_padding_pairs_per_head": 0,
+        "query_rows_per_request": [
+          32
+        ],
         "row_unit": "KV position"
       }
     ]
@@ -265,7 +289,8 @@
           16,
           16,
           16
-        ]
+        ],
+        "row_unit": "token"
       },
       {
         "batch_group": "attention:0",
@@ -279,6 +304,17 @@
         "logical_rows": 512,
         "allocated_rows": 512,
         "padding_ratio": 0.0,
+        "bucket_span": 512,
+        "nominal_allocated_rows": 512,
+        "physical_rows_per_request": [
+          512
+        ],
+        "useful_query_key_pairs_per_head": 131328,
+        "executed_query_key_pairs_per_head": 147456,
+        "bucket_padding_pairs_per_head": 0,
+        "query_rows_per_request": [
+          512
+        ],
         "row_unit": "KV position"
       }
     ]
@@ -324,6 +360,14 @@
         "logical_rows": 129,
         "allocated_rows": 129,
         "padding_ratio": 0.0,
+        "bucket_span": 129,
+        "nominal_allocated_rows": 129,
+        "physical_rows_per_request": [
+          129
+        ],
+        "useful_query_key_pairs_per_head": 129,
+        "executed_query_key_pairs_per_head": 129,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           1
         ],
@@ -372,6 +416,14 @@
         "logical_rows": 4096,
         "allocated_rows": 4096,
         "padding_ratio": 0.0,
+        "bucket_span": 4096,
+        "nominal_allocated_rows": 4096,
+        "physical_rows_per_request": [
+          4096
+        ],
+        "useful_query_key_pairs_per_head": 4096,
+        "executed_query_key_pairs_per_head": 4096,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           1
         ],
@@ -420,6 +472,14 @@
         "logical_rows": 4096,
         "allocated_rows": 4096,
         "padding_ratio": 0.0,
+        "bucket_span": 4096,
+        "nominal_allocated_rows": 4096,
+        "physical_rows_per_request": [
+          4096
+        ],
+        "useful_query_key_pairs_per_head": 4096,
+        "executed_query_key_pairs_per_head": 4096,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           1
         ],
@@ -468,6 +528,14 @@
         "logical_rows": 4096,
         "allocated_rows": 4096,
         "padding_ratio": 0.0,
+        "bucket_span": 4096,
+        "nominal_allocated_rows": 4096,
+        "physical_rows_per_request": [
+          4096
+        ],
+        "useful_query_key_pairs_per_head": 4096,
+        "executed_query_key_pairs_per_head": 4096,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           1
         ],
@@ -516,6 +584,14 @@
         "logical_rows": 4096,
         "allocated_rows": 4096,
         "padding_ratio": 0.0,
+        "bucket_span": 4096,
+        "nominal_allocated_rows": 4096,
+        "physical_rows_per_request": [
+          4096
+        ],
+        "useful_query_key_pairs_per_head": 4096,
+        "executed_query_key_pairs_per_head": 4096,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           1
         ],
@@ -580,6 +656,14 @@
         "logical_rows": 65,
         "allocated_rows": 65,
         "padding_ratio": 0.0,
+        "bucket_span": 65,
+        "nominal_allocated_rows": 65,
+        "physical_rows_per_request": [
+          65
+        ],
+        "useful_query_key_pairs_per_head": 2145,
+        "executed_query_key_pairs_per_head": 4161,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           65
         ],
@@ -632,6 +716,14 @@
         "logical_rows": 65,
         "allocated_rows": 65,
         "padding_ratio": 0.0,
+        "bucket_span": 65,
+        "nominal_allocated_rows": 65,
+        "physical_rows_per_request": [
+          65
+        ],
+        "useful_query_key_pairs_per_head": 2145,
+        "executed_query_key_pairs_per_head": 4161,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           65
         ],
@@ -681,6 +773,14 @@
         "logical_rows": 65,
         "allocated_rows": 65,
         "padding_ratio": 0.0,
+        "bucket_span": 65,
+        "nominal_allocated_rows": 65,
+        "physical_rows_per_request": [
+          65
+        ],
+        "useful_query_key_pairs_per_head": 2145,
+        "executed_query_key_pairs_per_head": 4161,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           65
         ],
@@ -729,6 +829,14 @@
         "logical_rows": 8,
         "allocated_rows": 8,
         "padding_ratio": 0.0,
+        "bucket_span": 8,
+        "nominal_allocated_rows": 8,
+        "physical_rows_per_request": [
+          8
+        ],
+        "useful_query_key_pairs_per_head": 36,
+        "executed_query_key_pairs_per_head": 64,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           8
         ],
@@ -805,6 +913,14 @@
         "logical_rows": 8,
         "allocated_rows": 8,
         "padding_ratio": 0.0,
+        "bucket_span": 8,
+        "nominal_allocated_rows": 8,
+        "physical_rows_per_request": [
+          8
+        ],
+        "useful_query_key_pairs_per_head": 36,
+        "executed_query_key_pairs_per_head": 64,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           8
         ],
@@ -822,6 +938,14 @@
         "logical_rows": 8,
         "allocated_rows": 8,
         "padding_ratio": 0.0,
+        "bucket_span": 8,
+        "nominal_allocated_rows": 8,
+        "physical_rows_per_request": [
+          8
+        ],
+        "useful_query_key_pairs_per_head": 36,
+        "executed_query_key_pairs_per_head": 64,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           8
         ],
@@ -839,6 +963,14 @@
         "logical_rows": 8,
         "allocated_rows": 8,
         "padding_ratio": 0.0,
+        "bucket_span": 8,
+        "nominal_allocated_rows": 8,
+        "physical_rows_per_request": [
+          8
+        ],
+        "useful_query_key_pairs_per_head": 36,
+        "executed_query_key_pairs_per_head": 64,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           8
         ],
@@ -856,6 +988,14 @@
         "logical_rows": 8,
         "allocated_rows": 8,
         "padding_ratio": 0.0,
+        "bucket_span": 8,
+        "nominal_allocated_rows": 8,
+        "physical_rows_per_request": [
+          8
+        ],
+        "useful_query_key_pairs_per_head": 36,
+        "executed_query_key_pairs_per_head": 64,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           8
         ],
@@ -923,6 +1063,14 @@
         "logical_rows": 29,
         "allocated_rows": 29,
         "padding_ratio": 0.0,
+        "bucket_span": 29,
+        "nominal_allocated_rows": 29,
+        "physical_rows_per_request": [
+          29
+        ],
+        "useful_query_key_pairs_per_head": 435,
+        "executed_query_key_pairs_per_head": 841,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           29
         ],
@@ -940,6 +1088,14 @@
         "logical_rows": 65,
         "allocated_rows": 65,
         "padding_ratio": 0.0,
+        "bucket_span": 65,
+        "nominal_allocated_rows": 65,
+        "physical_rows_per_request": [
+          65
+        ],
+        "useful_query_key_pairs_per_head": 65,
+        "executed_query_key_pairs_per_head": 65,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           1
         ],
@@ -957,6 +1113,14 @@
         "logical_rows": 129,
         "allocated_rows": 129,
         "padding_ratio": 0.0,
+        "bucket_span": 129,
+        "nominal_allocated_rows": 129,
+        "physical_rows_per_request": [
+          129
+        ],
+        "useful_query_key_pairs_per_head": 129,
+        "executed_query_key_pairs_per_head": 129,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           1
         ],
@@ -1039,6 +1203,14 @@
         "logical_rows": 29,
         "allocated_rows": 29,
         "padding_ratio": 0.0,
+        "bucket_span": 29,
+        "nominal_allocated_rows": 29,
+        "physical_rows_per_request": [
+          29
+        ],
+        "useful_query_key_pairs_per_head": 435,
+        "executed_query_key_pairs_per_head": 841,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           29
         ],
@@ -1056,6 +1228,14 @@
         "logical_rows": 65,
         "allocated_rows": 65,
         "padding_ratio": 0.0,
+        "bucket_span": 65,
+        "nominal_allocated_rows": 65,
+        "physical_rows_per_request": [
+          65
+        ],
+        "useful_query_key_pairs_per_head": 65,
+        "executed_query_key_pairs_per_head": 65,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           1
         ],
@@ -1073,6 +1253,14 @@
         "logical_rows": 129,
         "allocated_rows": 129,
         "padding_ratio": 0.0,
+        "bucket_span": 129,
+        "nominal_allocated_rows": 129,
+        "physical_rows_per_request": [
+          129
+        ],
+        "useful_query_key_pairs_per_head": 129,
+        "executed_query_key_pairs_per_head": 129,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           1
         ],
@@ -1170,6 +1358,14 @@
         "logical_rows": 29,
         "allocated_rows": 29,
         "padding_ratio": 0.0,
+        "bucket_span": 29,
+        "nominal_allocated_rows": 29,
+        "physical_rows_per_request": [
+          29
+        ],
+        "useful_query_key_pairs_per_head": 435,
+        "executed_query_key_pairs_per_head": 841,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           29
         ],
@@ -1187,6 +1383,14 @@
         "logical_rows": 65,
         "allocated_rows": 65,
         "padding_ratio": 0.0,
+        "bucket_span": 65,
+        "nominal_allocated_rows": 65,
+        "physical_rows_per_request": [
+          65
+        ],
+        "useful_query_key_pairs_per_head": 65,
+        "executed_query_key_pairs_per_head": 65,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           1
         ],
@@ -1204,6 +1408,14 @@
         "logical_rows": 129,
         "allocated_rows": 129,
         "padding_ratio": 0.0,
+        "bucket_span": 129,
+        "nominal_allocated_rows": 129,
+        "physical_rows_per_request": [
+          129
+        ],
+        "useful_query_key_pairs_per_head": 129,
+        "executed_query_key_pairs_per_head": 129,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           1
         ],
@@ -1275,6 +1487,16 @@
         "logical_rows": 223,
         "allocated_rows": 387,
         "padding_ratio": 0.42377260981912146,
+        "bucket_span": 129,
+        "nominal_allocated_rows": 387,
+        "physical_rows_per_request": [
+          129,
+          129,
+          129
+        ],
+        "useful_query_key_pairs_per_head": 629,
+        "executed_query_key_pairs_per_head": 3999,
+        "bucket_padding_pairs_per_head": 2964,
         "query_rows_per_request": [
           29,
           1,
@@ -1344,6 +1566,14 @@
         "logical_rows": 29,
         "allocated_rows": 29,
         "padding_ratio": 0.0,
+        "bucket_span": 29,
+        "nominal_allocated_rows": 29,
+        "physical_rows_per_request": [
+          29
+        ],
+        "useful_query_key_pairs_per_head": 435,
+        "executed_query_key_pairs_per_head": 841,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           29
         ],
@@ -1361,6 +1591,14 @@
         "logical_rows": 65,
         "allocated_rows": 65,
         "padding_ratio": 0.0,
+        "bucket_span": 65,
+        "nominal_allocated_rows": 65,
+        "physical_rows_per_request": [
+          65
+        ],
+        "useful_query_key_pairs_per_head": 65,
+        "executed_query_key_pairs_per_head": 65,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           1
         ],
@@ -1378,6 +1616,14 @@
         "logical_rows": 129,
         "allocated_rows": 129,
         "padding_ratio": 0.0,
+        "bucket_span": 129,
+        "nominal_allocated_rows": 129,
+        "physical_rows_per_request": [
+          129
+        ],
+        "useful_query_key_pairs_per_head": 129,
+        "executed_query_key_pairs_per_head": 129,
+        "bucket_padding_pairs_per_head": 0,
         "query_rows_per_request": [
           1
         ],

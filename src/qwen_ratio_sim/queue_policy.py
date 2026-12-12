@@ -23,9 +23,19 @@ def token_owners(stages, supplied):
 class PhaseQueues:
     """FIFO within each class. Reconsider classes when a competitor becomes runnable."""
 
-    def __init__(self, policy, owners, kinds):
+    def __init__(self, policy, owners, kinds, phase_population=None):
         self.policy = policy
         self.owners = owners
+        # A raw DAG without batch metadata uses the sum of its declared stage
+        # rows as weights. Repartitioning those rows preserves the denominator.
+        # Serving/mixed use the distinct cohort totals supplied by the builder.
+        if phase_population is None:
+            phase_population = tuple(sum(rows[i] for rows in owners.values()) for i in (0,1))
+        if (not isinstance(phase_population, (tuple, list)) or len(phase_population) != 2
+                or any(type(n) is not int or n < 0 for n in phase_population)
+                or any(any(rows[i] > phase_population[i] for i in (0,1)) for rows in owners.values())):
+            raise ValueError("phase_population must cover every stage's Prefill and Decode rows")
+        self.phase_population = phase_population
         self.labels = {name: (p > 0, d > 0) for name, (p, d) in owners.items()}
         self.queues = {k: defaultdict(list) for k in kinds}
         self.service = {k: [0., 0.] for k in kinds}
@@ -69,7 +79,7 @@ class PhaseQueues:
             if count:
                 increment = slot_ticks * (count / total)
                 if self.policy == "weighted":
-                    increment /= count
+                    increment /= max(1, self.phase_population[i])
                 self.service[kind][i] += increment
 
     def competitors(self, kind, name):

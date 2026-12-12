@@ -9,6 +9,9 @@ description = "Compute-only simulation for Qwen Tensor Core, CUDA Core, and SFU 
 requires-python = ">=3.8"
 dependencies = []
 
+[project.optional-dependencies]
+plots = ["matplotlib>=3.7"]
+
 [project.scripts]
 qwen-ratio = "qwen_ratio_sim.cli:main"
 

@@ -62,7 +62,9 @@ class PhaseTwoGraphTests(unittest.TestCase):
                           for n in qks], [(0,2,2), (2,4,4), (4,5,6)])
         self.assertTrue(all(n["token_ranges"]==[(0,4,5)] for n in qks))
         self.assertEqual(sum(n["tile"]["gemm"]["useful_pairs"] for n in qks), 2 * 5)
-        self.assertEqual(m["batch_groups"][-1]["padding_ratio"], 2/14)
+        self.assertEqual(m["batch_groups"][-1]["padding_ratio"], 1/13)
+        self.assertEqual(m["batch_groups"][-1]["physical_rows_per_request"], [6, 7])
+        self.assertEqual(m["batch_groups"][-1]["nominal_allocated_rows"], 14)
         merge = nodes["request0/q0/attn/merge_output"]
         self.assertTrue(merge["is_split_k_merge"])
         self.assertEqual(merge["tile"]["partitions"], 3)

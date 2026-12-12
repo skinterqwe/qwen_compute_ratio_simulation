@@ -1,29 +1,78 @@
 # Qwen 算力配比仿真
 
-在固定预算下扫描 Tensor Core、CUDA Core、SFU 的份额，用带依赖的离散事件仿真（DES）测量计算延迟、槽位占用和跨池并行。容量与带宽无限，访存和启动延迟为零。时间单位为归一化 tick。仿真器支持 Python 3.8+，核心只用标准库。
+在固定预算下扫描 Tensor Core、CUDA Core、SFU 的份额，用带依赖的离散事件仿真（DES）测量计算延迟、槽位占用和跨池并行。Phase 0–4 的计算上界采用无限存储和归一化 tick。Phase 5 的物理模式使用有限 HBM 带宽、启动与同步开销，以纳秒计时。仿真器支持 Python 3.8+，核心只用标准库。
+
+## 如何使用“最快配比”
+
+**峰值吞吐比可以测量；将它换成芯片预算需要独立的成本先验。** 所有结论都附带三个条件：参考设备的 TC/CUDA/SFU 预算份额、实际执行的 kernel，以及矩阵分块与存储模型。三等分是用于复现实验的历史默认。公开资料中的每 SM 峰值本身不能识别各单元的面积或功耗；下表的 10% 和 5% SFU 份额均为假设值。
+
+在相同的 156 种 BF16 峰值比设计上，对两种完整服务负载分别重跑 DES，并在每种先验内最小化最大耗时损失。三种先验下重建的 H100 参考设备吞吐相同。这里的共用点取自同一组**峰值比**候选；Phase 4 的共用点取自另行加密的**预算网格**。
+
+| 假设的参考设备预算 TC / CUDA / SFU | 共同最快折中点 TC ∶ CUDA ∶ SFU | 两组负载的最大耗时增幅 |
+|---|---:|---:|
+| 各 1/3 | 4736 ∶ 23.78 ∶ 1 | 4.40% |
+| 45% / 45% / 10% | 4871 ∶ 26.91 ∶ 1 | 3.45% |
+| 47.5% / 47.5% / 5% | 4096 ∶ 22.63 ∶ 1 | 3.33% |
+
+- **价格和单位。** `--anchor-shares TC CUDA SFU` / JSON `anchor_shares` 指定参考设备的预算份额。给定参考峰值向量 P 和正份额 a，物理模型的密度为 Pᵢ/aᵢ；归一化计算模型采用同一换算并统一除以 3P_SFU。实际实验设计的份额另由 `--tc-share` 等参数设定。TC 的 FMA 计 2 FLOP；CUDA 用每元素标量指令结果计数，可收缩的一次 FFMA 计 1，独立的乘、加和归约按实际所建模的运算分别计费。实际编译出的指令序列仍需硬件计数器核对。[参考分配敏感性数据](results/qwen3.8-27b/anchor_sensitivity.csv) · [复现脚本](reports/anchor_sensitivity.py)
+- **Prefill kernel。** 以下结果采用 FP32 逐 token 的 Gated DeltaNet。chunkwise/WY 路径可以把块内矩阵运算映射至 Tensor Core，因而会改变 48 个线性注意力层的 TC/CUDA 工作分配；用于该执行路径的 Prefill 配比需要按其 kernel 重新建模。[Qwen 参考实现](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modeling_qwen3_5.py)
+- **Decode 填充。** 单请求单步投影的 M=1，按 TC M=16 发射时每个原生 tile 中最多有 1/16 的有效行。Phase 4 的短、长缓存 Decode 场景 TC 有效 tile 比例约 6.25%，Decode 较重服务约 10%。高 TC 忙碌占比包含这些填充操作。硬件设计须同时考虑实际 GEMV/打包映射与有限带宽下的结果。[逐点有效工作与占用](results/qwen3.8-27b/phase4/measured.csv) · [物理计时对照](results/qwen3.8-27b/phase5/controls.csv)
+
+## Phase 5 硬件校准与有限 HBM
+
+在 Qwen3.8-27B 全部 64 层上，加入权重、KV 和递归状态的 HBM 服务时间后，两种**小批量**混合服务负载都对带宽敏感。下表取同一设备上两种服务负载最大相对耗时损失最小的候选。每请求的输出长度、分块、并发和调度沿用 Phase 4 的 BF16 闭环实验。
+
+| 校准设备 | 共用候选的理论峰值 TC ∶ CUDA ∶ SFU | 模型预算份额 TC / CUDA / SFU | Prefill 较重 / Decode 较重的模拟总时间 | 两种负载均距最快点 1% 以内的 DES 候选 |
+|---|---:|---:|---:|---:|
+| H100 SXM5 80 GB | 260.27 ∶ 15.2 ∶ 1 | 27.5% / 47.5% / 25% | 414.58 / 423.30 ms | 218 / 220 |
+| A100 SXM4 80 GB | 192 ∶ 30 ∶ 1 | 15% / 75% / 10% | 683.97 / 696.63 ms | 107 / 137 |
+
+这些近优候选构成较宽的性能区间。例如，H100 共用候选只将物理模型的 Decode 较重服务时间压到 423.30 ms，该负载在三等分参考预算下同样约为 423.30 ms。将 HBM 带宽减半后，共用候选的延迟增至约 797 ms。单独处理 512-token Prefill 时，共用候选需要 49.83 ms，该场景自己的最快采样点需要 27.34 ms。负载改变时要重新读取相应场景的前沿。[配比与带宽图](reports/phase5_hardware.png) · [各负载及近优点数](results/qwen3.8-27b/phase5/summary.csv) · [两种服务负载的共用配比](results/qwen3.8-27b/phase5/common.csv)
+
+### 校准来源、单位和模型
+
+- **峰值和有效吞吐。** 物理入口的一个 tick 为 1 ns。理论峰值由 SKU 的 SM 数、时钟和各类指令的每时钟结果数换算；TC 的一次 FMA 计两个 FLOP。默认 BF16 大 GEMM 有效吞吐取 H100 710 TFLOP/s、A100 271 TFLOP/s，HBM 有效带宽分别取 3042 和 1750 GB/s，读写字节均计入。CUDA/SFU 默认以原生标量和特殊指令吞吐上限作代理。默认校准沿用三等分成本先验，以便与旧实验复核。设参考设备的先验份额为 A、候选预算份额为 R，资源 i 的候选吞吐为参考设备吞吐乘以 Rᵢ/Aᵢ。在 R=A 时会复现相同的设备理论与有效吞吐。先验取值影响预算坐标与设计最优点，实测峰值只能确定吞吐比。`peak_ratio_*` 是按规格换算的设计峰值比，`capacity_*` 与 `ratio_*` 是用于计时的有效速率与比值。两组比值在 CSV 中分别保存。[参数、出处及适用条件](src/qwen_ratio_sim/configs/calibration.json) · [Kempner 单 GPU 微基准](https://handbook.eng.kempnerinstitute.harvard.edu/technical_blog/choosing_gpu_partition.html#benchmark-results) · [CUDA 原生指令吞吐表](https://docs.nvidia.com/cuda/archive/12.4.1/cuda-c-programming-guide/index.html#arithmetic-instructions)
+- **访存。** 每个线性合批组在一次逻辑 kernel 启动中从 HBM 读取对应权重一次。GQA 的 Q heads 在一个 query block 内复用对应的 K/V；写入每个新位置一次。Flash 跳过完全遮罩的 KV 块，Split-K 计入部分结果的写回与合并读取。DeltaNet 为每个请求的 FP32 状态矩阵按 chunk 计读写。另统计激活、卷积历史、Softmax 临时量与 LM head。BF16 单步 Decode、4095-token 历史下，权重流约 51.25 GB，KV 读取 256 MiB 和写入 64 KiB，递归矩阵状态读写 288 MiB。假设输入权重及缓存可驻留于设备，未建模显存分页、主机卸载、跨 GPU 通信或多流并发。
+- **并行与调度。** 单流按计算依赖依次执行 kernel 组，组内以计算 DES 和 HBM 流水计时。每组耗时由计算时间、字节/带宽、启动、同步及额外发射等待构成，重叠时间为 `overlap × min(compute_ns, hbm_ns)`；默认 `overlap=1`。原生 tile 填充参与计算工作量，当前 kernel 组完成后，下一组才可使用同一 HBM 通道。共享发射间隔、逻辑驻留上限依据参考时钟和假定的 CTA 资源占用估算；8/8/4 个槽代表全片逻辑执行组。默认启动代理为 H100 2374.6 ns、A100 2260.5 ns，取自 null-kernel 主机 API 测量，H100 数据来自 PCIe 平台。相邻 kernel 的数据依赖已由顺序执行体现，默认增量同步开销为 0；每模板末端可显式计费，报告含 200 ns fence 对照。[公开启动测量表 V](https://arxiv.org/html/2504.11750v1) · [逐组字节与时间](results/qwen3.8-27b/phase5/kernel_timing.json) · [单因素对照](results/qwen3.8-27b/phase5/controls.csv)
+
+### 独立测量对照
+
+使用公开数据构建校准配置，本次工作环境没有可用的 CUDA 运行时。保留了未用于拟合的微基准和长上下文单请求 Decode 对照。H100 流式带宽相对独立测量低 1.52%，大矩阵 BF16 吞吐高 3.58%。在约 64K 历史下，A100 BF16 模拟 29.50 token/s，对照为 27.5（高 7.28%）；该测量未注明具体封装。H100 FP8 模拟 88.58 token/s，对照为 28.1（高 215%）。这项偏差限制了 FP8 绝对速度和细微配比差异的可信度。公开结果为 SGLang 平均 Decode 速率，模型取单个缓存步，且对 FP8 中间张量、缩放和 kernel 选择作了简化。[独立校验表](results/qwen3.8-27b/phase5/calibration_checks.csv) · [端到端误差与条件](results/qwen3.8-27b/phase5/decode_holdouts.csv) · [公开推理测量表 6、15](https://zellige.ai/research/basinkv)
+
+```bash
+export PYTHONPATH=src
+python3 -m qwen_ratio_sim.cli physical
+python3 -m qwen_ratio_sim.cli physical --check
+python3 reports/phase5_calibration.py --check
+python3 reports/plot_phase5.py
+```
+
+`--anchor-shares TC CUDA SFU` 可设三项严格为正且和为 1 的预算先验，例如 `--anchor-shares 0.60 0.36 0.04` 是可复跑的假设场景。物理实验配置中可另设 `reference` 来指定归一化目标的参考预算，`device_reference_ms` 对应真实设备速率，`reference_ms` 对应目标参考点。每个硬件模型的最优解和近优区都应连同先验一起读取。
+
+`--device h100|a100` 可选单个设备，`--dtype` 选择设备支持的精度，`--config` 更改负载、重叠比例和搜索网格。`--overrides FILE` 接受按设备名索引的测量记录，每条含 device、dtype、source 和需要替换的物理参数，例如 bandwidth_bytes_per_ns、reference_rates、launch_ns 或 sync_ns。峰值参考、来源、实际用于计时的参数及搜索条件均保存在 manifest。共用设计按完成时间选取，Pareto 表保留各场景的延迟与吞吐权衡。[运行配置](src/qwen_ratio_sim/configs/phase5.json) · [实际校准清单](results/qwen3.8-27b/phase5/manifest.json) · [Pareto 前沿](results/qwen3.8-27b/phase5/pareto.csv)
 
 ## Phase 4 跨负载算力配比搜索
 
-**以两种完整 BF16 服务负载的最大相对耗时损失最小为目标，共用峰值配比为 TC ∶ CUDA ∶ SFU = 5632 ∶ 40 ∶ 1。** 它对应约 78.57%、17.86%、3.57% 的模型预算。TC 按矩阵 FLOP 计，CUDA 和 SFU 分别按标量操作和特殊函数结果计。两种负载采用相同的 64 层模型、闭环 4 请求、并发 2、连续合批和 FIFO。表中损失相对每个场景自己的最快设计计算。
+**采用三等分先验与逐 token DeltaNet 时，Phase 4 有限候选中的 BF16 共用峰值配比为 TC ∶ CUDA ∶ SFU ≈ 5793 ∶ 32 ∶ 1。** 它对应约 81.90%、14.48%、3.62% 的模型预算。TC 按矩阵 FLOP 计，CUDA 和 SFU 分别按标量操作和特殊函数结果计。两种负载采用相同的 64 层模型、闭环 4 请求、并发 2、连续合批和 FIFO。表中损失相对每个场景自己的最快设计计算。
 
 | 完整 BF16 服务负载 | 场景最快峰值比 | 采用共同设计的耗时增幅 | 共同设计下的 TC / CUDA / SFU 忙碌占用 |
 |---|---:|---:|---:|
-| Prefill 较重，16/128-token prompt，每请求输出 3 个 token | 4871 ∶ 53.82 ∶ 1 | 5.90% | 67.7% / 38.3% / 22.0% |
-| Decode 较重，1/3-token prompt，每请求输出 8 个 token | 13777 ∶ 53.82 ∶ 1 | 4.95% | 93.9% / 7.4% / 4.2% |
+| Prefill 较重，16/128-token prompt，每请求输出 3 个 token | 4871 ∶ 38.05 ∶ 1 | 4.17% | 74.2% / 31.7% / 24.7% |
+| Decode 较重，1/3-token prompt，每请求输出 8 个 token | 12800 ∶ 40 ∶ 1 | 4.58% | 95.3% / 5.7% / 4.4% |
 
-搜索也实测了 Phase 3 的两个专用最快点及共用点。新增候选把这两种服务场景的最坏损失从 6.16% 降到 5.90%。[共同设计排序](results/qwen3.8-27b/phase4/robust.csv) · [各场景最快、加权目标及 SLO 选点](results/qwen3.8-27b/phase4/summary.csv)
+搜索也实测了 Phase 3 的两个专用最快点及共用点。同一折中点在此次更密的候选集上最大损失为 4.58%，分母采用各场景在本次候选中的最快耗时。[共同设计排序](results/qwen3.8-27b/phase4/robust.csv) · [各场景最快、加权目标及 SLO 选点](results/qwen3.8-27b/phase4/summary.csv)
 
 ### 搜索范围和指标
 
 - 6 种负载覆盖 16/512-token Prefill、128-token 历史上生成单个 token、4095-token 历史上的连续 Decode，以及两种连续批处理混合比例。每种负载均运行 BF16、FP16、FP8 与两种计算范围，共 36 个场景。完整模型包含 SwiGLU 和末端 LM head、argmax；Attention-only 模式的终点是第 64 层的 attention 残差。该模式输出速率以处理完的对应 token 位置计量。
 - 所有场景共用一组预算坐标。在 H100 参考假设下，单位预算吞吐 κ 对 BF16/FP16 取 256/8/1，对 FP8 取 512/8/1。示例将参考预算三等分，固定槽数和 tile，按精度更换 TC 峰值。相同预算在 FP8 下可得到双倍的 TC 峰值；BF16 与 FP16 在本模型中有相同计时。精度结果描述理想计算吞吐，量化、格式转换、精度质量和真实芯片面积需另行评估。[三元预算图及硬件参考位置](reports/phase4_budget.png) · [槽位占用与 tile 有效利用率](reports/phase4_utilization.png)
 - 先对预算单纯形做解析粗扫，再在各目标、Pareto 边界和服务折中点附近做两轮局部加密。相同层类型在层同步点折叠。Work–Span 给出每次迭代的耗时下界；固定的闭环入批序列使请求延迟窗口也可逐段求下界，从而得到输出吞吐上界。一个设计一旦入选，所有场景都在该预算点求 DES。FP16/BF16 同形状且有效峰值相同时复用同一次计算。
-- 默认目标 `J = TTFT/TTFT_ref + ITL/ITL_ref − Throughput/Throughput_ref`，基准为当前场景在三等分预算下的实测值。纯 Prefill 省去 ITL 项，缓存 Decode 省去 TTFT 项，单个 Decode 步使用从就绪到输出的 TPOT。对每个场景分别报告最快点、最低 J 点、满足绝对 SLO 的最高吞吐点及完整非支配集。示例多数延迟限值取参考延迟的 0.8 倍；BF16/FP16 的 Prefill 较重服务显式采用平均 TTFT ≤ 480 亿 tick、ITL ≤ 82 亿 tick。该 BF16 场景的约束内最快比是 **5248 ∶ 52 ∶ 1**，ITL 从无约束最快点的 82.11 亿降至 81.75 亿 tick，吞吐下降 0.71%。[Pareto 图](reports/phase4_pareto.png) · [前沿数据](results/qwen3.8-27b/phase4/pareto.csv)
-- 通过补测仍可能改善 SLO、最快点、加权目标、前沿或联合折中点的候选，对实际枚举的 237 个设计验证了最优性。每个场景有 191 个 DES 设计点；其余点的乐观界已经足以排除。结论限定在这组有限候选及已配置负载，连续预算空间还可继续加密。[各轮覆盖数](results/qwen3.8-27b/phase4/rounds.csv) · [全部解析点](results/qwen3.8-27b/phase4/analytic.csv) · [DES 数据](results/qwen3.8-27b/phase4/measured.csv)
+- 默认目标 `J = TTFT/TTFT_ref + ITL/ITL_ref − Throughput/Throughput_ref`，基准为当前场景在三等分预算下的实测值。纯 Prefill 省去 ITL 项，缓存 Decode 省去 TTFT 项，单个 Decode 步使用从就绪到输出的 TPOT。对每个场景分别报告最快点、最低 J 点、满足绝对 SLO 的最高吞吐点及完整非支配集。示例多数延迟限值取参考延迟的 0.8 倍；BF16/FP16 的 Prefill 较重服务显式采用平均 TTFT ≤ 480 亿 tick、ITL ≤ 82 亿 tick。修订后的 BF16 指令模型使无约束最快点 **4871 ∶ 38.05 ∶ 1** 同时满足两项示例约束（TTFT 406.01 亿、ITL 75.95 亿 tick）。[Pareto 图](reports/phase4_pareto.png) · [前沿数据](results/qwen3.8-27b/phase4/pareto.csv)
+- 通过补测仍可能改善 SLO、最快点、加权目标、前沿或联合折中点的候选，对实际枚举的 216 个设计验证了最优性。每个场景有 166 个 DES 设计点；其余点的乐观界已经足以排除。结论限定在这组有限候选及已配置负载，连续预算空间还可继续加密。[各轮覆盖数](results/qwen3.8-27b/phase4/rounds.csv) · [全部解析点](results/qwen3.8-27b/phase4/analytic.csv) · [DES 数据](results/qwen3.8-27b/phase4/measured.csv)
 
 ### 单因素敏感性和复现
 
-在独立的 22 个相同预算配比上做 38 组对照，共 836 次 DES，分别改变 κ、槽数、矩阵/Attention 分块、kernel 或 Split-K。固定预算 **77% / 19% / 4%** 时，TC 的 κ 减半使 Prefill 较重服务和长上下文 Decode 的耗时分别增加 **63.94%** 和 **95.51%**；SFU 的 κ 减半则分别增加 **16.93%** 和 **0.34%**。报告同时比较重新选点后的损失、前三名重合数和 Pareto 设计集合交并比。两项 64 层逐层执行对照复现层折叠计时。[逐点敏感性](results/qwen3.8-27b/phase4/sensitivity.csv) · [排名、前沿与收敛性](results/qwen3.8-27b/phase4/convergence.csv)
+在独立的 22 个相同预算配比上做 38 组对照，共 836 次 DES，分别改变 κ、槽数、矩阵/Attention 分块、kernel 或 Split-K。固定预算 **77% / 19% / 4%** 时，TC 的 κ 减半使 Prefill 较重服务和长上下文 Decode 的耗时分别增加 **76.80%** 和 **97.20%**；SFU 的 κ 减半则分别增加 **19.64%** 和 **0.34%**。报告同时比较重新选点后的损失、前三名重合数和 Pareto 设计集合交并比。TC M=8/32 对照让线性块宽跟随硬件 M；短 chunk 或单 token 的天然填充仍会使 tile 效应接近吞吐倍率变化。两项 64 层逐层执行对照复现层折叠计时。[逐点敏感性](results/qwen3.8-27b/phase4/sensitivity.csv) · [排名、前沿与收敛性](results/qwen3.8-27b/phase4/convergence.csv)
 
 ```bash
 export PYTHONPATH=src
@@ -38,19 +87,19 @@ python3 reports/plot_phase4.py
 
 ## Phase 3 全网 Prefill/Decode 服务实验
 
-**在两种服务负载共同实测的 110 种硬件设计中，TC ∶ CUDA ∶ SFU ≈ 5793 ∶ 45.25 ∶ 1 的最大相对耗时损失最小，为 6.16%。** 两组都包含 Qwen3.8-27B 全部 64 层、SwiGLU、末端归一化、LM head 和 greedy argmax。采用闭环、4 个请求、并发 2、连续合批、Prefill 与 Decode 分组拼接线性层、FIFO 资源队列。目标是在相同计算预算下完成全部输出。粗扫后取各组最快点和折中点附近的候选，在两个负载上使用完全相同的采样集合。
+**在两种服务负载共同实测的 105 种硬件设计中，TC ∶ CUDA ∶ SFU ≈ 5793 ∶ 32 ∶ 1 的最大相对耗时损失最小，为 4.55%。** 两组都包含 Qwen3.8-27B 全部 64 层、SwiGLU、末端归一化、LM head 和 greedy argmax。采用闭环、4 个请求、并发 2、连续合批、Prefill 与 Decode 分组拼接线性层、FIFO 资源队列。目标是在相同计算预算下完成全部输出。粗扫后取各组最快点和折中点附近的候选，在两个负载上使用完全相同的采样集合。
 
-| 服务负载 | Prompt 长度循环 | 每请求输出 / Prefill 块长 | 最快采样峰值比 | 共用 5793 ∶ 45.25 ∶ 1 的总耗时增幅 |
+| 服务负载 | Prompt 长度循环 | 每请求输出 / Prefill 块长 | 最快采样峰值比 | 共用 5793 ∶ 32 ∶ 1 的总耗时增幅 |
 |---|---|---:|---:|---:|
-| Prefill 较重 | 16、128 | 3 / 16 | 4871 ∶ 53.82 ∶ 1 | 4.63% |
-| Decode 较重 | 1、3 | 8 / 2 | 13777 ∶ 53.82 ∶ 1 | 6.16% |
+| Prefill 较重 | 16、128 | 3 / 16 | 4871 ∶ 38.05 ∶ 1 | 4.17% |
+| Decode 较重 | 1、3 | 8 / 2 | 13777 ∶ 45.25 ∶ 1 | 4.55% |
 
-在折中点上，对实际有两阶段共存的迭代做同形状独跑对照。Prefill 较重场景中，Prefill 和 Decode 所经历的混合迭代时长分别为各自独跑的 1.28 倍和 2.22 倍。这里以该阶段参与的请求数加权，同一迭代中的请求统一释放输出。独立双队列实验还记录了以整请求 TTFT、Decode 步长和 ITL 计的双向干扰。[配比与策略曲线](reports/phase3_tradeoffs.png) · [统一配比排序](results/qwen3.8-27b/phase3/shared_hardware.csv) · [每个候选的实测结果](results/qwen3.8-27b/phase3/hardware.csv) · [独立请求组对照](results/qwen3.8-27b/phase3/interference.csv)
+在折中点上，对实际有两阶段共存的迭代做同形状独跑对照。Prefill 较重场景中，Prefill 和 Decode 所经历的混合迭代时长分别为各自独跑的 1.30 倍和 2.12 倍。这里以该阶段参与的请求数加权，同一迭代中的请求统一释放输出。独立双队列实验还记录了以整请求 TTFT、Decode 步长和 ITL 计的双向干扰。[配比与策略曲线](reports/phase3_tradeoffs.png) · [统一配比排序](results/qwen3.8-27b/phase3/shared_hardware.csv) · [每个候选的实测结果](results/qwen3.8-27b/phase3/hardware.csv) · [独立请求组对照](results/qwen3.8-27b/phase3/interference.csv)
 
 ### 服务编排与资源队列
 
 - `--scope serving --batching continuous` 在每个迭代边界接纳已到达请求。`--batching static` 待上一批全部完成后，用当时已经到达的请求组新批。两种编排都支持 `--chunk-size`、`--linear-merge all/phase/request`、开环泊松到达和闭环固定客户数。请求的上下文和 KV/DeltaNet 状态独立。默认按 tick 输入到达率，`--arrival open --arrival-qps Q --ticks-per-second F` 使用用户给定时钟换算为 Q/F 个请求每 tick。
-- `--priority fifo/prefill/decode` 分别按就绪先后或指定阶段优先派发。涉及优先阶段的合并 GEMM 也可获得该优先级。`weighted` 按阶段所服务的 token 行数归一化资源池已用槽位时间，`fair` 直接按已用槽位时间调度。共享 GEMM 的槽位时间按两阶段的实际行数分摊。迭代式服务按代表层处理资源队列，每个层屏障后重新开始仲裁；独立队列 `mixed` 在整个展开的 DAG 上连续仲裁。
+- `--priority fifo/prefill/decode` 分别按就绪先后或指定阶段优先派发。涉及优先阶段的合并 GEMM 也可获得该优先级。`weighted` 按整批活跃的 Prefill/Decode token 数分别归一化各阶段的槽位时间；切小 GEMM 或 attention 块仍使用同一批的分母，`fair` 直接按已用槽位时间调度。共享 GEMM 的槽位时间按两阶段的实际行数分摊。迭代式 serving 有层间全批屏障，队列策略通过层内流水效率影响迭代时长，同一轮的 Decode 与 Prefill 输出均在迭代结束时释放。独立队列 `mixed` 在整个展开的 DAG 上仲裁，各请求可单独完成，适合考察“Decode 更早输出、Prefill 等待更久”的 TTFT/ITL 权衡。
 - `timeslice` 在竞争的任务类别之间轮转，在完整波次边界切换。`preemptive` 可在波次中途切换并恢复剩余服务，仿真按零上下文切换开销计。可指定 `--timeslice-ticks`，默认使用 `--max-waves-per-dispatch` 定义波次数。不同资源池独立运行，可选共享发射与驻留约束仍有效。报告中的主前沿使用 6 种非抢占策略，抢占实验另有对照数据。[策略采样](results/qwen3.8-27b/phase3/policies.csv) · [各策略及总体三目标前沿](results/qwen3.8-27b/phase3/pareto.csv) · [抢占对照](results/qwen3.8-27b/phase3/preemptive.csv)
 
 ### 请求指标与复现
@@ -61,7 +110,7 @@ python3 reports/plot_phase4.py
 
 ```bash
 export PYTHONPATH=src
-python3 -m qwen_ratio_sim.cli --scope serving --batching continuous --priority fair --prompts 16 128 --requests 4 --concurrency 2 --chunk-size 16 --decode-steps 3 --linear-merge phase --flash-attention --max-waves-per-dispatch 64 --sample-ratio 5792.61875148 45.254834 1 --request-report /tmp/qwen-requests.json
+python3 -m qwen_ratio_sim.cli --scope serving --batching continuous --priority fair --prompts 16 128 --requests 4 --concurrency 2 --chunk-size 16 --decode-steps 3 --linear-merge phase --flash-attention --max-waves-per-dispatch 64 --sample-ratio 5792.61875148 32 1 --request-report /tmp/qwen-requests.json
 python3 reports/phase3_requests.py
 python3 reports/phase3_requests.py --check
 python3 reports/plot_phase3.py
@@ -69,17 +118,17 @@ python3 reports/plot_phase3.py
 
 ## 独立请求组的峰值配比
 
-在两组 64 层混合请求中，**TC ∶ CUDA ∶ SFU = 4096 ∶ 40.32 ∶ 1** 是共同评估过的配比中最大相对耗时损失最小的一点。与各自的最快采样点相比，256-token Prefill + 3 步 Decode 的总耗时增加 0.28%，32-token Prefill + 2 步 Decode 增加 0.78%。两组均使用 128-token Decode 历史、每组一个请求、Decode 优先。[主场景逐点数据](results/qwen3.8-27b/mixed.csv) · [短场景逐点数据](results/qwen3.8-27b/mixed_short.csv)
+在两组 64 层混合请求中，**TC ∶ CUDA ∶ SFU = 5160.64 ∶ 32 ∶ 1** 是共同评估过的配比中最大相对耗时损失最小的一点。与各自的最快采样点相比，256-token Prefill + 3 步 Decode 的总耗时增加 0.31%，32-token Prefill + 2 步 Decode 增加 0.36%。两组均使用 128-token Decode 历史、每组一个请求、Decode 优先。[主场景逐点数据](results/qwen3.8-27b/mixed.csv) · [短场景逐点数据](results/qwen3.8-27b/mixed_short.csv)
 
 | 仿真范围 | 最短总时间对应的 TC ∶ CUDA ∶ SFU 峰值比 |
 |---|---:|
 | 单独 QKV 输入投影，两类层 | 1 ∶ 0 ∶ 0 |
-| 线性 Attention 核心，64-token Prefill | 0 ∶ 37.33 ∶ 1 |
+| 线性 Attention 核心，64-token Prefill | 0 ∶ 27.43 ∶ 1 |
 | 全 Attention 核心，64-token Prefill | 94.06 ∶ 3.17 ∶ 1 |
-| 线性层 Attention 路径含投影与残差 | 2389 ∶ 80.63 ∶ 1 |
-| 全注意力层 Attention 路径含投影与残差 | 3251 ∶ 6.86 ∶ 1 |
-| 64 层含 MLP，256-token Prefill + 3 步 Decode | 5161 ∶ 47.03 ∶ 1 |
-| 64 层含 MLP，32-token Prefill + 2 步 Decode | 4096 ∶ 34.56 ∶ 1 |
+| 线性层 Attention 路径含投影与残差 | 2389.05 ∶ 47.03 ∶ 1 |
+| 全注意力层 Attention 路径含投影与残差 | 3251 ∶ 5.88 ∶ 1 |
+| 64 层含 MLP，256-token Prefill + 3 步 Decode | 5160.64 ∶ 29.63 ∶ 1 |
+| 64 层含 MLP，32-token Prefill + 2 步 Decode | 4096 ∶ 27.43 ∶ 1 |
 
 ## Phase 2 跨 token 的单层流水
 
@@ -87,17 +136,17 @@ python3 reports/plot_phase3.py
 
 | 单层工作负载 | 线性层 Attention 路径最快峰值比 | 全注意力层 Attention 路径最快峰值比 |
 |---|---:|---:|
-| 32-token Prefill | 2048 ∶ 64 ∶ 1 | 2787 ∶ 6.86 ∶ 1 |
-| 512-token Prefill | 5574 ∶ 149.32 ∶ 1 | 4778 ∶ 9.33 ∶ 1 |
-| 单步 Decode，128-token 历史 | 8848 ∶ 59.26 ∶ 1 | 16384 ∶ 18.66 ∶ 1 |
+| 32-token Prefill | 2389 ∶ 47.03 ∶ 1 | 2787 ∶ 6.35 ∶ 1 |
+| 512-token Prefill | 5574 ∶ 87.09 ∶ 1 | 4424 ∶ 7.41 ∶ 1 |
+| 单步 Decode，128-token 历史 | 8848 ∶ 47.03 ∶ 1 | 16384 ∶ 14.81 ∶ 1 |
 
 表中每个配比都在固定预算下以本层完成时间最短为目标，三项依次是 TC 矩阵 FLOP、CUDA 标量操作和 SFU 特殊函数结果每 tick。上述六组均含输入 Norm、所有投影、Attention 和残差，MLP 关闭。采用 BF16、TC/CUDA/SFU 槽数 8/8/4、`q_block=16`、`kv_block=64`、线性块宽 16 和 FIFO。DeltaNet 使用逐 token 的 FP32 状态更新，Full Attention 使用 Flash。异长合批的专门对照另启用 MLP 和 unfused Attention，以测量 KV padding。
 
-**流水证据。** 在参考峰值比 256∶8∶1 的 32-token 全注意力层中，tick 184332 至 245772 之间，TC 正在做 token 0–15 的 Q 投影，CUDA 同时缩放 token 16–31 的 RMSNorm 输出。线性注意力层从 32 增至 512 个输入 token 时，粗粒度跨 token 算子重叠占比从 38.35% 增至 76.70%。512-token 场景若在各大算子组之间设全批屏障，总时间为原流水时间的 1.807 倍。[时间线与配比图](reports/phase2_pipeline.png)
+**流水证据。** 在参考峰值比 256∶8∶1 的 32-token 全注意力层中，tick 122892 至 184332 之间，TC 正在做 token 0–15 的 Q 投影，CUDA 同时缩放 token 16–31 的 RMSNorm 输出。线性注意力层从 32 增至 512 个输入 token 时，粗粒度跨 token 算子重叠占比从 33.09% 增至 45.06%。512-token 场景若在各大算子组之间设全批屏障，总时间为原流水时间的 1.478 倍。[时间线与配比图](reports/phase2_pipeline.png)
 
 **指标。** `cross_token_operator_overlap` 对同时在**互不相交的请求/token 集合**上执行的不同大算子组取时间并集。`cross_token_kernel_overlap` 细化到 Q 投影、softmax exp 等 kernel。两池重叠占比包含三池同时运行的窗口。`pipeline_efficiency` 是 Work–Span 下界除以 DES makespan。`operator_pipeline_speedup` 是有屏障的对照时间除以流水 DES 时间；屏障顺序为 input_norm、qkv、rope_norm、attention、output，以及启用时的 mlp，组内仍可并行。每个 kernel 的首次等待和重新派发等待按阶段累加。关键路径按数据依赖计算，完成链可追溯实际执行和等待。
 
-**Split-K。** 在 4095-token 历史的单步 Decode 中，参考硬件将分区数从 1 增至 4，整条全注意力路径的 span 从 36,033,120 降至 35,828,064 tick，DES 总时间从 58,241,679 增至 58,257,807 tick。4 分区的显式合并操作占用 16,542 tick 的时间并集，其中部分与其他工作重叠。归并列只累计额外的分区 max、exp、加权 sum/output；各方案都需要的逐行 reciprocal 与最终缩放计入整层工作量。
+**Split-K。** 在 4095-token 历史的单步 Decode 中，参考硬件将分区数从 1 增至 4，整条全注意力路径的 span 从 35,869,728 降至 35,768,352 tick，DES 总时间从 58,224,015 增至 58,233,231 tick。4 分区的显式合并操作占用 9,603 tick 的时间并集，其中部分与其他工作重叠。归并列只累计额外的分区 max、exp、加权 sum/output；各方案都需要的逐行 reciprocal 与最终缩放计入整层工作量。高槽位对照单独固定总吞吐与上下文，改变各池的逻辑槽数。TC/CUDA/SFU 均为 64 槽或均为 128 槽时，参考配置下的四分区仍比单分区略慢。在额外的并行度敏感性实验中，总峰值为 2048∶4∶1、KV 块宽 256、槽数 8/2048/512；四分区相对单分区将 Attention 核心加速 1.694 倍，含 MLP 的单层加速 1.091 倍。标量 merge_max、merge_sum 的并行上限是行数，merge_output 的上限是行数乘输出宽度。[64 组匹配对照](results/qwen3.8-27b/phase2/split_k_slots.csv)
 
 ```bash
 export PYTHONPATH=src
@@ -105,6 +154,7 @@ python3 -m qwen_ratio_sim.cli --scope tokens --layer-index 3 --flash-attention -
 python3 -m qwen_ratio_sim.cli --scope tokens --layer-index 3 --token-request prefill:29:0 --token-request decode:1:128 --linear-merge phase --context-bucket-size 64 --peak-grid 3 --csv /tmp/ratios.csv
 python3 reports/phase2_tokens.py
 python3 reports/phase2_tokens.py --check
+python3 reports/split_k_slots.py --check
 python3 reports/plot_phase2.py
 ```
 
@@ -120,8 +170,10 @@ Qwen3.8-27B 支持 35 个独立算子入口。实验把所选算子的输入视�
 |---|---:|---:|
 | 全注意力，unfused | 3,671,640 | 681,003 |
 | 全注意力，两遍 online softmax | 3,376,944 | 676,557 |
-| 全注意力，Flash | 2,929,896 | 672,768 |
+| 全注意力，Flash | 2,929,896 | 670,464 |
 | 全注意力层的独立 QKV，分离 / 融合 | 137,625,600 / 137,625,600 | 27,525,120 / 27,525,120 |
+
+**CUDA 计量单位。** 每个标量乘、加、减以及 FFMA 各计一个结果。矩阵 TC 仍按每个 FMA 两个 FLOP 计量。当前 CUDA 点积采用单累加器指令模型，点积首项为 MUL，后续每项为 FFMA。宽度 `W` 的 RMSNorm 每行用 `W+1` 条指令计算平方和、均值与 epsilon，归一化和施加权重另计 `2W` 条乘法。RoPE 每个旋转输出分量用一条 MUL 和一条 FFMA。深度卷积按每通道每个 tap 一条计算，边界填充只影响 allocated work。DeltaNet 的每行 Q/K L2 归约计 `K+1` 条指令，`rsqrt` 按配置归属资源池。令 `M=B·H_v·K·V`、`C=B·H_v·V`，每步状态更新计 `3M+2C` 条（衰减、预测、差值与门控、外积更新），读出计 `M` 条。Online/Flash 的块间重缩放每个累加器一条 FFMA，Split-K 的加权点积每个有效分区一条指令。实际 warp 归约、shuffle 和编译器生成的 SASS 需要实测校准。
 
 本次 Qwen 形状下，分离和融合投影的 TC 填充量相同。Qwen 全注意力中的 Q 投影还产生输出门，线性注意力采用 QKV 加独立 z/a/b 投影。融合按 token 块释放打包输出，分离投影按各自完成时刻释放输出；`--materialize-qkv-split` 可以对打包后的显式 CUDA 重排计费。默认拆包按视图建模。scale/mask 合并在一次逐分数的 scale 与谓词操作中建模。Gated DeltaNet 使用 FP32 逐 token 递推。
 
@@ -223,6 +275,6 @@ python3 -m qwen_ratio_sim.cli --scope serving --arrival open --arrival-rate 1e-9
 | A100 | 2048 | 无原生预设 | 64 | 16 | 128 / 4 / 1 |
 | H100 | 4096 | 8192 | 128 | 16 | 256 / 8 / 1 |
 
-从峰值换算到预算时，示例**假设参考预算三等分**，以 SFU 吞吐归一化模型时间。图中的硬件标记取各池参考峰值除以对应 κ 再归一化后的预算位置。公开峰值能提供吞吐比；真实面积或功耗密度还需各池的独立预算数据。默认槽数为 8 / 8 / 4。`--hardware synthetic` 复用旧实验的 BF16 系数 1024 / 16 / 1。[硬件配置](src/qwen_ratio_sim/configs/hardware.json)
+默认示例使用参考预算三等分。用 `--anchor-shares` 替换参考设备的成本先验时，归一化时间单位仍固定，使同一设备在其参考分配下保持相同容量。图中的硬件标记取各池参考峰值除以对应 κ 再归一化后的预算位置。公开峰值能提供吞吐比；真实面积或功耗密度还需各池的独立预算数据。默认槽数为 8 / 8 / 4。`--hardware synthetic` 复用旧实验的 BF16 系数 1024 / 16 / 1。[硬件配置](src/qwen_ratio_sim/configs/hardware.json)
 
 Qwen2.5-7B 的历史基准保存在 results 根目录。Qwen3.8-27B 的活动基准位于独立模型目录。[Qwen3.8-27B 扫描结果](results/qwen3.8-27b/mixed.csv)

@@ -121,9 +121,9 @@ def budget_figure(analytic, measured, hardware, out):
                       label="Fastest DES sample")]
     for device, marker in MARKERS.items():
         handles.append(Line2D([], [], marker=marker, ls="", color="#d32768", markerfacecolor="none",
-                              label=device.upper() + " peak-equivalent budget"))
+                              label=device.upper() + " equivalent at assumed costs"))
     fig.suptitle("Qwen3.8-27B   ·   Hardware budget allocation\n"
-                 "Each vertex allocates the full budget to that pool. Grid spacing is 25 percentage points.",
+                 "Markers map published peak ratios through the assumed densities. Grid spacing: 25% of budget.",
                  fontsize=13)
     fig.legend(handles=handles, loc="outside lower center", ncols=3, frameon=False, fontsize=9)
     bar = fig.colorbar(ScalarMappable(norm=norm, cmap="viridis_r"), ax=axes, shrink=.73,

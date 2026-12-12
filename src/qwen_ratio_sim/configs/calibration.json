@@ -1,0 +1,73 @@
+{
+  "sources": {
+    "hopper_spec": "https://www.nvidia.com/en-us/data-center/h100/",
+    "ampere_spec": "https://www.nvidia.com/en-us/data-center/a100/",
+    "boost_and_sm": "https://www.nice-o.or.jp/wp-content/uploads/2025/07/nvidia-h100-tensor-core-hopper-whitepaper.pdf#page=39",
+    "native_rates": "https://docs.nvidia.com/cuda/archive/12.4.1/cuda-c-programming-guide/index.html#arithmetic-instructions",
+    "hopper_residency": "https://docs.nvidia.com/cuda/hopper-tuning-guide/index.html#occupancy",
+    "ampere_residency": "https://docs.nvidia.com/cuda/ampere-tuning-guide/index.html#occupancy",
+    "kempner": "https://handbook.eng.kempnerinstitute.harvard.edu/technical_blog/choosing_gpu_partition.html#benchmark-results",
+    "ampere_copy": "https://www10.cs.fau.de/publications/theses/2024/Bachelor_MeyerGeorg.pdf#page=25",
+    "ampere_bf16": "https://github.com/stas00/ml-engineering/blob/master/compute/accelerator/README.md",
+    "cloud_lottery": "https://downloads.silicondata.com/documents/GPGPU26_SiliconData.pdf#page=4",
+    "launch": "https://arxiv.org/html/2504.11750v1",
+    "h100_independent_copy": "https://github.com/RightNow-AI/AutoMegaKernel/blob/main/EXPERIMENTS.md",
+    "gpu_perf": "https://github.com/huoshenlaile/gpu-perf#sample-data"
+  },
+  "assumptions": {
+    "rates": "Dense TC work counts two FLOPs per FMA. CUDA counts one FP32 scalar result per instruction, including FMA. SFU uses the single-precision native result throughput (approximate exp2/rcp/rsqrt/sin/cos) as a proxy for the mapped special-function mix.",
+    "scalar_clocks": "CUDA/SFU reference rates use SM count times scalar boost GHz times per-SM native results/cycle. These are architecture-derived ceilings. Boost clocks vary under load.",
+    "budget": "The anchor shares encode a cost prior. Each unit-budget throughput equals the reference achieved or inferred rate divided by that pool's assumed anchor share. The default equal shares reproduce the historical prior. No measured silicon area or unit power densities are available.",
+    "sync": "Dependencies order successive compute regions. Default extra same-stream synchronization penalty is zero. A sync_ns override models uncovered incremental handoff delay per explicit synchronization boundary.",
+    "issue": "One nominal scalar SM cycle per chip-wide abstract dispatch grant. This models synchronized SM groups and is a configurable mapping assumption. A grant can cover up to max_waves_per_dispatch waves.",
+    "resident": "One resident macro-dispatch represents a CTA across the active SM group. The per-SM occupancy cap is min(blocks/SM, warps/SM/(threads per CTA/32), shared memory per SM/shared memory per CTA, registers per SM/registers per CTA). Per-CTA resources are modeled kernel assumptions. Actual compiler register allocation and achieved occupancy depend on the kernel.",
+    "slots": "Eight TC slots, eight CUDA slots and four SFU slots represent whole-chip scheduling groups, as in the compute-only sweep. Each group receives an equal fraction of its pool throughput.",
+    "launch": "CPU null-kernel launch API durations, Table V. Use as a dispatch cost on logical launches only. Device execution duration and host synchronization measurements include different portions of the critical path."
+  },
+  "devices": {
+    "h100": {
+      "name": "NVIDIA H100 SXM5 80 GB",
+      "sm_count": 132, "scalar_clock_ghz": 1.98, "tensor_clock_ghz": 1.83,
+      "tc_dense_flop_per_sm_cycle": {"bf16":4096,"fp16":4096,"fp8":8192},
+      "cuda_results_per_sm_cycle":128, "sfu_results_per_sm_cycle":16,
+      "sustained_tc_tflops": {"bf16":710,"fp16":690,"fp8":1339},
+      "peak_bandwidth_gb_s":3350, "sustained_bandwidth_gb_s":3042,
+      "launch_ns":2374.6, "sync_ns":0,
+      "shared_kib_per_sm":228, "registers_per_sm":65536, "max_warps_per_sm":64, "max_blocks_per_sm":32,
+      "cta_threads":256, "cta_shared_kib":64, "registers_per_thread":64,
+      "slots":{"tc":8,"cuda":8,"sfu":4}, "max_waves_per_dispatch":65536,
+      "observations":{
+        "compute":"Kempner H100 80 GB. Three allocations, CUDA-event-timed square 16384 GEMM. BF16 710 ± 14 TFLOP/s; FP16 690, FP8 scaled GEMM 1339 TFLOP/s.",
+        "memory":"Kempner H100 mean 4 GiB D2D copy, sum of read and write bytes, decimal GB/s.",
+        "launch":"Intel Xeon Platinum 8468V plus H100 PCIe, Table IV/V. CPU-side 2374.6 ns is transferred to the SXM scenario as a host/software proxy.",
+        "sources":["hopper_spec","boost_and_sm","native_rates","hopper_residency","kempner","launch"]
+      },
+      "holdout":[
+        {"metric":"bandwidth_bytes_per_ns","observed":3089,"source":"h100_independent_copy","context":"Independent H100 80 GB HBM3 measured streaming roofline, 1980 MHz."},
+        {"metric":"tc_bf16_tflops","observed":685.49,"source":"gpu_perf","context":"Independent H100 SXM BF16 matmul. Script defaults are 16384-square and disabled TF32. Exact invocation, clock and software versions for the sample row are unspecified."},
+        {"metric":"tc_fp16_tflops","observed":719.80,"source":"cloud_lottery","context":"Best measured dense FP16 matmul among 452 H100 SXM GPUs, Table 2. Different GEMM and statistic from the fitted mean."}
+      ]
+    },
+    "a100": {
+      "name": "NVIDIA A100 SXM4 80 GB",
+      "sm_count":108, "scalar_clock_ghz":1.41, "tensor_clock_ghz":1.41,
+      "tc_dense_flop_per_sm_cycle":{"bf16":2048,"fp16":2048},
+      "cuda_results_per_sm_cycle":64,"sfu_results_per_sm_cycle":16,
+      "sustained_tc_tflops":{"bf16":271,"fp16":291.21},
+      "peak_bandwidth_gb_s":2039,"sustained_bandwidth_gb_s":1750,
+      "launch_ns":2260.5,"sync_ns":0,
+      "shared_kib_per_sm":164,"registers_per_sm":65536,"max_warps_per_sm":64,"max_blocks_per_sm":32,
+      "cta_threads":256,"cta_shared_kib":64,"registers_per_thread":64,
+      "slots":{"tc":8,"cuda":8,"sfu":4},"max_waves_per_dispatch":65536,
+      "observations":{
+        "compute":"BF16: ml-engineering A100 SXM, achieved maximum across shapes at 1024x10240x5120, torch 2.6.0+cu126; VRAM size for that measurement unspecified. FP16: observed SXM4 80 GB maximum over 2096 cards, cloud-lottery Table 2. These are separate observations.",
+        "memory":"Meyer Fig.7, A100 80 GB with 2.04 TB/s peak, measured BabelStream copy 1.75 TB/s, decimal read plus write bytes.",
+        "launch":"AMD EPYC 7313 plus A100 SXM4-80GB, CPU-side null-kernel launch, Table IV/V.",
+        "sources":["ampere_spec","boost_and_sm","native_rates","ampere_residency","ampere_bf16","cloud_lottery","ampere_copy","launch"]
+      },
+      "holdout":[
+        {"metric":"bandwidth_bytes_per_ns","observed":1758.82,"source":"cloud_lottery","context":"Independent maximum D2D copy over 2096 A100 SXM4 80 GB GPUs, Table 2; different copy kernel and statistic."}
+      ]
+    }
+  }
+}

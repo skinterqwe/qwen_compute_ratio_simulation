@@ -92,8 +92,8 @@ class SplitKTests(unittest.TestCase):
         stages = graph.by_name
         self.assertFalse(any(s.name.startswith("q0/kv4/") for s in graph))
         for kernel, useful, allocated in (("merge_max", 2, 4), ("merge_delta", 6, 8),
-                                          ("merge_exp", 6, 8), ("merge_sum", 8, 12),
-                                          ("merge_output", 16, 24)):
+                                          ("merge_exp", 6, 8), ("merge_sum", 6, 8),
+                                          ("merge_output", 12, 16)):
             node = stages["q0/attn/" + kernel]
             self.assertEqual((node.useful_work, node.allocated_work), (useful, allocated))
         pairs = gemm_work_report(graph)["attention_pairs"]
@@ -104,6 +104,26 @@ class SplitKTests(unittest.TestCase):
         # A one-block context cannot spawn any extra partitions.
         self.assertEqual(self.graph(kv_tokens=2, past_tokens=1, partitions=9),
                          self.graph(kv_tokens=2, past_tokens=1, partitions=1))
+
+    def test_partition_reductions_have_one_job_per_scalar_output(self):
+        # One query with a single head, five live partitions and a two-wide value.
+        stages = self.graph(partitions=5).by_name
+        self.assertEqual(stages["q0/attn/merge_max"].parallelism, 1)
+        self.assertEqual(stages["q0/attn/merge_sum"].parallelism, 1)
+        self.assertEqual(stages["q0/attn/merge_output"].parallelism, 2)
+        self.assertEqual(stages["q0/attn/merge_exp"].parallelism, 5)
+
+    def test_online_rescale_charges_one_fma_per_live_accumulator(self):
+        graph = self.graph(query_tokens=5, kv_tokens=5, past_tokens=0, q_block=4, partitions=1)
+        stages = graph.by_name
+        # Of the four queries only the last two can see KV positions 2..3.
+        # Their row sums each need one FFMA; the output vector has width two.
+        for name, useful, allocated in (("sum_update", 2, 4), ("output_update", 4, 8)):
+            stage = stages["q0/kv2/" + name]
+            self.assertEqual((stage.useful_work, stage.allocated_work), (useful, allocated))
+        for name in ("alpha", "max_delta", "running_max"):
+            stage = stages["q0/kv2/" + name]
+            self.assertEqual((stage.useful_work, stage.allocated_work), (2, 4))
 
     def test_shorter_span_can_have_longer_des_latency(self):
         model = ModelConfig(5120, 24, 4, 256, 17408, qk_norm=True, rotary_dim=64, full_attention_interval=4,

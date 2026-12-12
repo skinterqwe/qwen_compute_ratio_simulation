@@ -3,6 +3,37 @@ from .model import ResourceKind
 from .operators import ceildiv, gemm_work_report
 
 
+def executed_kv_stop(impl, visible, bucket_span, kv_block):
+    """Physical key endpoint for one query block, before native MMA tile rounding."""
+    if impl == "unfused":
+        return bucket_span
+    return min(bucket_span, ceildiv(visible, kv_block) * kv_block)
+
+
+def bucket_work(chunks, members, impl, causal, q_block, kv_block):
+    """Count distinct physical KV positions once per request, plus query-key pairs per head."""
+    contexts = [sum(chunks[i]) for i in members]
+    span = max(contexts)
+    physical = []
+    useful_pairs = scheduled_pairs = bucket_pairs = 0
+    for i, context in zip(members, contexts):
+        rows, past = chunks[i]
+        # The last query block reaches the end of the request (causal or full).
+        physical.append(executed_kv_stop(impl, context, span, kv_block))
+        useful_pairs += rows*past + rows*(rows+1)//2 if causal else rows*context
+        for q in range(0, rows, q_block):
+            n = min(rows - q, q_block)
+            visible = past + q + n if causal else context
+            stop = executed_kv_stop(impl, visible, span, kv_block)
+            scheduled_pairs += n * stop
+            bucket_pairs += n * max(0, stop - context)
+    return dict(bucket_span=span, nominal_allocated_rows=span * len(members),
+                physical_rows_per_request=physical,
+                useful_query_key_pairs_per_head=useful_pairs,
+                executed_query_key_pairs_per_head=scheduled_pairs,
+                bucket_padding_pairs_per_head=bucket_pairs)
+
+
 class TokenMetadata:
     def __init__(self, resources, layer, chunks, phases):
         self.resources = resources
