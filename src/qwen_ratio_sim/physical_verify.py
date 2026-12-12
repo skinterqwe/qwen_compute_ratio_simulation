@@ -185,7 +185,7 @@ def verify(directory):
             require(set(predictions)==enumerated and set(obs)==tested,"matched budgets")
             options = config["workloads"][name]
             mode = options["mode"]
-            request_count = options.get("request_count",4) if mode == "serving" else 1
+            request_count = options.get("request_count",4) if mode == "serving" else options.get("batch",1)
             output_count = request_count * (1 if mode == "prefill" else options.get("output_tokens",3))
             require(all(int(r["request_count"])==request_count and int(r["output_tokens"])==output_count
                         for r in obs.values()),"request throughput denominator")

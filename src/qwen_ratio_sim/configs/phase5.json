@@ -8,13 +8,14 @@
   "linear_block": 16,
   "query_block": 16,
   "kv_block": 64,
+  "linear_merge": "all",
   "seed_shares": [
     [0.7857142857142857,0.17857142857142858,0.03571428571428571],
     [0.7726815807150489,0.193170395196103,0.03414802408884814],
     [0.711182208308034,0.2514408810945542,0.03737691059741168],
     [0.8744458714923519,0.10930573394416043,0.016248394563487856]
   ],
-  "robust_names": ["service_prefill","service_decode"],
+  "robust_names": ["prefill_long","service_prefill","service_decode"],
   "workloads": {
     "prefill_short": {"mode":"prefill","query_tokens":16},
     "prefill_long": {"mode":"prefill","query_tokens":512},

@@ -2,7 +2,11 @@
 import argparse
 import csv
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
 
 from qwen_ratio_sim.design import model_from_config
 from qwen_ratio_sim.experiments import budget_for_rates
@@ -11,7 +15,6 @@ from qwen_ratio_sim.operators import build_attention_graph, gemm_work_report
 from qwen_ratio_sim.scheduler import analytical_lower_bound, simulate
 
 
-ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = ROOT / "results" / "qwen3.8-27b" / "phase2" / "split_k_slots.csv"
 
 

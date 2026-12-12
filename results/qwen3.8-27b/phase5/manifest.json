@@ -12,6 +12,7 @@
     "linear_block": 16,
     "query_block": 16,
     "kv_block": 64,
+    "linear_merge": "all",
     "seed_shares": [
       [
         0.7857142857142857,
@@ -35,6 +36,7 @@
       ]
     ],
     "robust_names": [
+      "prefill_long",
       "service_prefill",
       "service_decode"
     ],
@@ -339,11 +341,11 @@
     }
   },
   "counts": {
-    "analytic": 2820,
-    "measured": 2142,
+    "analytic": 2778,
+    "measured": 2082,
     "summary": 12,
-    "common": 357,
-    "pareto": 561,
+    "common": 347,
+    "pareto": 576,
     "controls": 120,
     "rounds": 12
   }

@@ -4,6 +4,8 @@ import json
 from collections import defaultdict
 from math import isclose
 
+from .budget import normalized_densities
+
 
 def verify(directory):
     manifest = json.loads((directory/"manifest.json").read_text())
@@ -93,7 +95,11 @@ def verify(directory):
             require(passes == (r["slo_feasible"]=="True"), "SLO flag")
             if passes:
                 feasible.append(r)
+            expected_kappa = normalized_densities(
+                manifest["hardware_catalog"][cfg["hardware"]], r["dtype"], cfg.get("anchor_shares")
+            )
             for k,share in zip(("tc","cuda","sfu"),p):
+                require(close(r["kappa_"+k], expected_kappa[k]), "throughput density " + k)
                 capacity = float(r["capacity_"+k])
                 require(close(capacity,share*float(r["kappa_"+k])*cfg["budget"]), "density conversion")
                 require(close(float(r[k+"_busy"])*duration*capacity, r[k+"_allocated_work"]), "resource conservation")

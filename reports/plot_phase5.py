@@ -80,7 +80,7 @@ def plot(directory, path):
     fig.suptitle("Qwen3.8-27B   ·   Hardware-calibrated BF16 inference",fontsize=16)
     handles = [Line2D([],[],marker="*",color="black",ls="",mfc="white",ms=11,label="Shared minimax"),
                Line2D([],[],marker="^",color="#cc563c",ls="",mfc="none",ms=8,label="Device peak reference"),
-               Line2D([],[],marker="o",color=".4",ls="",mfc="none",ms=7,label="Within 1% on both workloads"),
+               Line2D([],[],marker="o",color=".4",ls="",mfc="none",ms=7,label="Within 1% on shared workloads"),
                Line2D([],[],color="#3a3b41",ls=":",lw=1,label="Decode-heavy minimum (physical)")]
     handles.extend(Patch(facecolor=c,label=l) for c,l in zip(colors,labels))
     fig.legend(handles=handles,loc="outside lower center",ncols=4,frameon=False,fontsize=9)

@@ -94,10 +94,12 @@ def traffic_for_template(model, shape, resources, chunks, layout, layer_index, *
 
     shape is the folded, merged iteration shape; chunks give each request's
     actual (new rows, cached positions). For readout pass vocab and emit.
-    The chosen physical layout stores model operands at size(dtype), logits and
-    materialized scores in FP32 and token IDs in int64. Quantization metadata
-    and instruction fetch traffic are outside this tensor ledger. A Flash
-    launch shares its query tile across Split-K partitions.
+    The chosen physical layout stores model operands (including LM head,
+    norm/conv weights, and activations) at size(dtype), logits and
+    materialized scores in FP32 and token IDs in int64. Mixed-precision FP8
+    deployments (BF16 LM head/norms/activations, block-scale metadata) and
+    instruction fetch traffic are outside this uniform-width tensor ledger. A
+    Flash launch shares its query tile across Split-K partitions.
 
     syncs counts one explicit modeled fence at each template end. Stream
     dependencies within the template are enforced by ordered kernel completion.

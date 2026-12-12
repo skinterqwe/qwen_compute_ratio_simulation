@@ -20,20 +20,20 @@
 
 ## Phase 5 硬件校准与有限 HBM
 
-在 Qwen3.8-27B 全部 64 层上，加入权重、KV 和递归状态的 HBM 服务时间后，两种**小批量**混合服务负载都对带宽敏感。下表取同一设备上两种服务负载最大相对耗时损失最小的候选。每请求的输出长度、分块、并发和调度沿用 Phase 4 的 BF16 闭环实验。
+在 Qwen3.8-27B 全部 64 层上，加入权重、KV 和递归状态的 HBM 服务时间后，**小批量**混合服务负载受带宽主导，而长 prompt Prefill 仍受计算约束。默认物理配置将连续合批线性层设为 `linear_merge="all"`（混合迭代共享一次权重读取），并以 512-token Prefill 与两种服务负载联合最小化最大相对耗时损失，避免在 HBM 饱和平台上出现宽平局退化。当联合目标存在精确平局时，搜索优先按全场景最坏与平均相对耗时打破平局。
 
-| 校准设备 | 共用候选的理论峰值 TC ∶ CUDA ∶ SFU | 模型预算份额 TC / CUDA / SFU | Prefill 较重 / Decode 较重的模拟总时间 | 两种负载均距最快点 1% 以内的 DES 候选 |
+| 校准设备 | 共用候选的理论峰值 TC ∶ CUDA ∶ SFU | 模型预算份额 TC / CUDA / SFU | 512-token Prefill / Prefill 较重 / Decode 较重总时间 | 三项负载均距最快点 1% 以内的 DES 候选 |
 |---|---:|---:|---:|---:|
-| H100 SXM5 80 GB | 260.27 ∶ 15.2 ∶ 1 | 27.5% / 47.5% / 25% | 414.58 / 423.30 ms | 218 / 220 |
-| A100 SXM4 80 GB | 192 ∶ 30 ∶ 1 | 15% / 75% / 10% | 683.97 / 696.63 ms | 107 / 137 |
+| H100 SXM5 80 GB | 2050.59 ∶ 29.33 ∶ 1 | 65% / 27.5% / 7.5% | 27.34 / 308.81 / 350.06 ms | 3 / 201 |
+| A100 SXM4 80 GB | 1152 ∶ 13.33 ∶ 1 | 67.5% / 25% / 7.5% | 64.92 / 510.85 / 574.59 ms | 3 / 146 |
 
-这些近优候选构成较宽的性能区间。例如，H100 共用候选只将物理模型的 Decode 较重服务时间压到 423.30 ms，该负载在三等分参考预算下同样约为 423.30 ms。将 HBM 带宽减半后，共用候选的延迟增至约 797 ms。单独处理 512-token Prefill 时，共用候选需要 49.83 ms，该场景自己的最快采样点需要 27.34 ms。负载改变时要重新读取相应场景的前沿。[配比与带宽图](reports/phase5_hardware.png) · [各负载及近优点数](results/qwen3.8-27b/phase5/summary.csv) · [两种服务负载的共用配比](results/qwen3.8-27b/phase5/common.csv)
+小批量服务负载自身仍有很宽的带宽近优平台：H100 上 `service_decode` 的 201 个 DES 候选全部落在最快点 1% 以内（共用点 350.06 ms，三等分参考预算 350.04 ms；将 HBM 带宽减半后增至 656.94 ms）。纳入 512-token Prefill 后，共用候选在 H100 上把 512-token Prefill 从三等分参考的 43.08 ms 压到 27.34 ms（A100 从 108.14 ms 压到 64.92 ms），同时在全部 6 种负载上均保持在各自最快点的 1% 以内。若按 `linear_merge="phase"` 分开启动 Prefill/Decode 线性层，混合迭代会重复读取两遍模型权重并增加启动开销（H100 的 `service_prefill` 会从 308.81 ms 升至约 415 ms）。负载改变时要重新读取相应场景的前沿。[配比与带宽图](reports/phase5_hardware.png) · [各负载及近优点数](results/qwen3.8-27b/phase5/summary.csv) · [联合负载的共用配比](results/qwen3.8-27b/phase5/common.csv)
 
 ### 校准来源、单位和模型
 
 - **峰值和有效吞吐。** 物理入口的一个 tick 为 1 ns。理论峰值由 SKU 的 SM 数、时钟和各类指令的每时钟结果数换算；TC 的一次 FMA 计两个 FLOP。默认 BF16 大 GEMM 有效吞吐取 H100 710 TFLOP/s、A100 271 TFLOP/s，HBM 有效带宽分别取 3042 和 1750 GB/s，读写字节均计入。CUDA/SFU 默认以原生标量和特殊指令吞吐上限作代理。默认校准沿用三等分成本先验，以便与旧实验复核。设参考设备的先验份额为 A、候选预算份额为 R，资源 i 的候选吞吐为参考设备吞吐乘以 Rᵢ/Aᵢ。在 R=A 时会复现相同的设备理论与有效吞吐。先验取值影响预算坐标与设计最优点，实测峰值只能确定吞吐比。`peak_ratio_*` 是按规格换算的设计峰值比，`capacity_*` 与 `ratio_*` 是用于计时的有效速率与比值。两组比值在 CSV 中分别保存。[参数、出处及适用条件](src/qwen_ratio_sim/configs/calibration.json) · [Kempner 单 GPU 微基准](https://handbook.eng.kempnerinstitute.harvard.edu/technical_blog/choosing_gpu_partition.html#benchmark-results) · [CUDA 原生指令吞吐表](https://docs.nvidia.com/cuda/archive/12.4.1/cuda-c-programming-guide/index.html#arithmetic-instructions)
-- **访存。** 每个线性合批组在一次逻辑 kernel 启动中从 HBM 读取对应权重一次。GQA 的 Q heads 在一个 query block 内复用对应的 K/V；写入每个新位置一次。Flash 跳过完全遮罩的 KV 块，Split-K 计入部分结果的写回与合并读取。DeltaNet 为每个请求的 FP32 状态矩阵按 chunk 计读写。另统计激活、卷积历史、Softmax 临时量与 LM head。BF16 单步 Decode、4095-token 历史下，权重流约 51.25 GB，KV 读取 256 MiB 和写入 64 KiB，递归矩阵状态读写 288 MiB。假设输入权重及缓存可驻留于设备，未建模显存分页、主机卸载、跨 GPU 通信或多流并发。
-- **并行与调度。** 单流按计算依赖依次执行 kernel 组，组内以计算 DES 和 HBM 流水计时。每组耗时由计算时间、字节/带宽、启动、同步及额外发射等待构成，重叠时间为 `overlap × min(compute_ns, hbm_ns)`；默认 `overlap=1`。原生 tile 填充参与计算工作量，当前 kernel 组完成后，下一组才可使用同一 HBM 通道。共享发射间隔、逻辑驻留上限依据参考时钟和假定的 CTA 资源占用估算；8/8/4 个槽代表全片逻辑执行组。默认启动代理为 H100 2374.6 ns、A100 2260.5 ns，取自 null-kernel 主机 API 测量，H100 数据来自 PCIe 平台。相邻 kernel 的数据依赖已由顺序执行体现，默认增量同步开销为 0；每模板末端可显式计费，报告含 200 ns fence 对照。[公开启动测量表 V](https://arxiv.org/html/2504.11750v1) · [逐组字节与时间](results/qwen3.8-27b/phase5/kernel_timing.json) · [单因素对照](results/qwen3.8-27b/phase5/controls.csv)
+- **访存。** 每个线性合批组在一次逻辑 kernel 启动中从 HBM 读取对应权重一次。GQA 的 Q heads 在一个 query block 内复用对应的 K/V；写入每个新位置一次。Flash 跳过完全遮罩的 KV 块，Split-K 计入部分结果的写回与合并读取。DeltaNet 为每个请求的 FP32 状态矩阵按 chunk 计读写。另统计激活、卷积历史、Softmax 临时量与 LM head；当前统一位宽字节模型在 FP8 下亦将 LM head、norm/conv 与激活按 1 字节计且未含 block-scale 元数据。BF16 单步 Decode、4095-token 历史下，权重流约 51.25 GB，KV 读取 256 MiB 和写入 64 KiB，递归矩阵状态读写 288 MiB。假设输入权重及缓存可驻留于设备，未建模显存分页、主机卸载、跨 GPU 通信或多流并发。
+- **并行与调度。** 单流按计算依赖依次执行 kernel 组，组内以计算 DES 和 HBM 流水计时；独立核组之间不做跨核或跨 token 重叠，因此小核组下共享驻留上限与纳秒级发射间隔在对照中影响极小（见 `controls.csv` 的 `no_resident_cap` 与 `no_shared_issue`）。每组耗时由计算时间、字节/带宽、启动、同步及额外发射等待构成，重叠时间为 `overlap × min(compute_ns, hbm_ns)`；默认 `overlap=1`。原生 tile 填充参与计算工作量，当前 kernel 组完成后，下一组才可使用同一 HBM 通道。共享发射间隔、逻辑驻留上限依据参考时钟和假定的 CTA 资源占用估算；8/8/4 个槽代表全片逻辑执行组。默认启动代理为 H100 2374.6 ns、A100 2260.5 ns，取自 null-kernel 主机 API 测量，H100 数据来自 PCIe 平台。相邻 kernel 的数据依赖已由顺序执行体现，默认增量同步开销为 0；每模板末端可显式计费，报告含 200 ns fence 对照。[公开启动测量表 V](https://arxiv.org/html/2504.11750v1) · [逐组字节与时间](results/qwen3.8-27b/phase5/kernel_timing.json) · [单因素对照](results/qwen3.8-27b/phase5/controls.csv)
 
 ### 独立测量对照
 

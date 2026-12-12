@@ -125,3 +125,16 @@ class DesignSearchTests(unittest.TestCase):
             search_designs(["x"],lambda n,p: dict(metrics(n,p),makespan=5),metrics,divisions=3)
         with self.assertRaisesRegex(ValueError, "absolute SLO"):
             search_designs(["x"],metrics,metrics,slos={"x":(None,5)})
+
+    def test_minimax_tie_breaker_prefers_lower_all_scenario_slowdown(self):
+        # All designs tie identically on the robust subset ("hbm"), while higher TC
+        # accelerates the non-robust compute scenario ("compute"). Tie-breaking must
+        # select the best overall design instead of the lexicographically smallest TC.
+        def metrics(name, p):
+            t = 10.0 if name == "hbm" else 1.0 / p[0]
+            return dict(makespan=t, ttft=t, itl=None, throughput=1.0 / t)
+        r = search_designs(["hbm", "compute"], metrics, metrics, divisions=5, shortlist=2,
+                           refinements=0, robust_names=["hbm"])
+        winner = r["robust"][0]
+        self.assertEqual(winner["worst_relative"], 1.0)
+        self.assertEqual(winner["share_tc"], 0.6)

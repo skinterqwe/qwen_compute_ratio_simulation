@@ -33,11 +33,24 @@ def run_device(cfg, profile):
     model, vocab = model_from_config(cfg["model"])
     model = replace(model, dtype=profile.dtype)
     cases = {}
-    for name, options in cfg["workloads"].items():
-        options = dict(options)
+    for name, definition in cfg["workloads"].items():
+        options = dict(definition)
+        def setting(key, default):
+            return options.pop(key, cfg.get(key, default))
         query = options.pop("query_tokens", 1)
-        shape = AttentionShape(1, query, query, include_mlp=True, attention_impl="flash",
-                               q_block=cfg["query_block"], kv_block=cfg["kv_block"], linear_block=cfg["linear_block"])
+        batch = options.pop("batch", 1)
+        partitions = options.pop("partitions", 1)
+        impl = setting("attention_impl", "flash")
+        past = setting("past_tokens", 0)
+        if past and options["mode"] != "prefill":
+            raise ValueError("past_tokens applies to prefill; cached decode uses context")
+        for key in ("linear_merge", "context_bucket_size"):
+            if key in cfg:
+                options.setdefault(key, cfg[key])
+        shape = AttentionShape(batch, query, past + query, past_tokens=past, include_mlp=True,
+                               attention_impl=impl, partitions=partitions,
+                               q_block=cfg["query_block"], kv_block=cfg["kv_block"],
+                               linear_block=cfg["linear_block"])
         cases[name] = compile_workload(model, base, shape, physical_traffic=True, vocab=vocab, **options)
 
     timing = dict(bandwidth_bytes_per_ns=profile.bandwidth_bytes_per_ns, launch_ns=profile.launch_ns,

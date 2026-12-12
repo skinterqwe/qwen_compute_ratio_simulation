@@ -44,3 +44,14 @@ class DesignEntryPointTests(unittest.TestCase):
             for sub in ("cached","service","service_attention"):
                 self.assertEqual(reference[sub]["makespan"],reference[sub+"_fp16"]["makespan"])
                 self.assertEqual(float(reference[sub+"_fp8"]["ratio_tc"]),2*float(reference[sub]["ratio_tc"]))
+            # Verify that design_verify independently checks kappa_* against manifest hardware + anchor_shares.
+            measured_path = output / "measured.csv"
+            corrupted = [dict(r) for r in measured]
+            corrupted[0]["kappa_tc"] = str(float(corrupted[0]["kappa_tc"]) * 2)
+            corrupted[0]["capacity_tc"] = str(float(corrupted[0]["capacity_tc"]) * 2)
+            with measured_path.open("w", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=list(measured[0].keys()))
+                writer.writeheader()
+                writer.writerows(corrupted)
+            with self.assertRaisesRegex(ValueError, "throughput density tc"):
+                verify(output)

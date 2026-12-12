@@ -122,13 +122,22 @@ def _anchors(rows, count):
 
 
 def _minimax(names, tables):
-    minima = {name: min(row["makespan"] for row in tables[name].values()) for name in names}
+    minima = {name: min(row["makespan"] for row in tables[name].values()) for name in tables}
     result = []
-    # All selected designs are evaluated for every scenario.
+    # All selected designs are evaluated for every scenario. On an exact tie
+    # over `names` (e.g. an HBM-saturated plateau), prefer lower slowdown across
+    # all scenarios rather than falling back to the smallest-TC corner.
     for point in tables[names[0]]:
         relative = {name + "_relative": tables[name][point]["makespan"] / minima[name] for name in names}
-        result.append(dict(_share_fields(point), worst_relative=max(relative.values()), **relative))
-    return sorted(result, key=lambda r: (r["worst_relative"], _shares(r)))
+        all_relative = [tables[name][point]["makespan"] / minima[name] for name in tables]
+        result.append((
+            max(relative.values()),
+            max(all_relative),
+            sum(all_relative) / len(all_relative),
+            point,
+            dict(_share_fields(point), worst_relative=max(relative.values()), **relative),
+        ))
+    return [row for *_, row in sorted(result, key=lambda item: item[:-1])]
 
 
 def _share_fields(point, prefix=""):
