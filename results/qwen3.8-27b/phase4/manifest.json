@@ -1,0 +1,1665 @@
+{
+  "config": {
+    "model": "qwen3.8-27b",
+    "hardware": "h100",
+    "budget": 1.0,
+    "slots": {
+      "tc": 8,
+      "cuda": 8,
+      "sfu": 4
+    },
+    "tiles": {
+      "tc_m": 16,
+      "tc_n": 16,
+      "tc_k": 16,
+      "attention_q": 16,
+      "attention_kv": 64
+    },
+    "linear_block": 16,
+    "max_waves_per_dispatch": 64,
+    "dtypes": [
+      "bf16",
+      "fp16",
+      "fp8"
+    ],
+    "include_mlp": [
+      true,
+      false
+    ],
+    "divisions": 14,
+    "shortlist": 3,
+    "refinements": 2,
+    "reference": [
+      0.3333333333333333,
+      0.3333333333333333,
+      0.3333333333333333
+    ],
+    "weights": [
+      1,
+      1,
+      1
+    ],
+    "slo_factors": [
+      0.8,
+      0.8
+    ],
+    "robust_names": [
+      "service_prefill",
+      "service_decode"
+    ],
+    "workloads": {
+      "prefill_short": {
+        "mode": "prefill",
+        "query_tokens": 16
+      },
+      "prefill_long": {
+        "mode": "prefill",
+        "query_tokens": 512
+      },
+      "decode_short": {
+        "mode": "decode",
+        "context": 128,
+        "output_tokens": 1
+      },
+      "decode_long": {
+        "mode": "decode",
+        "context": 4095,
+        "output_tokens": 3
+      },
+      "service_prefill": {
+        "mode": "serving",
+        "prompts": [
+          16,
+          128
+        ],
+        "request_count": 4,
+        "concurrency": 2,
+        "chunk_size": 16,
+        "output_tokens": 3
+      },
+      "service_decode": {
+        "mode": "serving",
+        "prompts": [
+          1,
+          3
+        ],
+        "request_count": 4,
+        "concurrency": 2,
+        "chunk_size": 2,
+        "output_tokens": 8
+      }
+    },
+    "seed_shares": [
+      [
+        0.711182208308034,
+        0.2514408810945542,
+        0.03737691059741168
+      ],
+      [
+        0.8744458714923519,
+        0.10930573394416043,
+        0.016248394563487856
+      ],
+      [
+        0.7726815807150489,
+        0.193170395196103,
+        0.03414802408884814
+      ]
+    ],
+    "slos": {
+      "service_prefill": [
+        48000000000.0,
+        8200000000.0
+      ],
+      "service_prefill_fp16": [
+        48000000000.0,
+        8200000000.0
+      ]
+    },
+    "max_compiled_stages": 120000,
+    "max_estimated_bytes": 1073741824
+  },
+  "scenarios": {
+    "prefill_short": {
+      "workload": "prefill_short",
+      "mode": "prefill",
+      "dtype": "bf16",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 125,
+      "expanded_stages": 4421,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 222,
+            "estimated_bytes": 2058176,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 125,
+        "expanded_stages": 4421
+      },
+      "latency_axis": "itl"
+    },
+    "prefill_short_fp16": {
+      "workload": "prefill_short",
+      "mode": "prefill",
+      "dtype": "fp16",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 125,
+      "expanded_stages": 4421,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 222,
+            "estimated_bytes": 2058176,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 125,
+        "expanded_stages": 4421
+      },
+      "latency_axis": "itl"
+    },
+    "prefill_short_fp8": {
+      "workload": "prefill_short",
+      "mode": "prefill",
+      "dtype": "fp8",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 512.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 125,
+      "expanded_stages": 4421,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 222,
+            "estimated_bytes": 2058176,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 125,
+        "expanded_stages": 4421
+      },
+      "latency_axis": "itl"
+    },
+    "prefill_short_attention": {
+      "workload": "prefill_short",
+      "mode": "prefill",
+      "dtype": "bf16",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 96,
+      "expanded_stages": 3648,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 217,
+            "estimated_bytes": 2011936,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 96,
+        "expanded_stages": 3648
+      },
+      "latency_axis": "itl"
+    },
+    "prefill_short_attention_fp16": {
+      "workload": "prefill_short",
+      "mode": "prefill",
+      "dtype": "fp16",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 96,
+      "expanded_stages": 3648,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 217,
+            "estimated_bytes": 2011936,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 96,
+        "expanded_stages": 3648
+      },
+      "latency_axis": "itl"
+    },
+    "prefill_short_attention_fp8": {
+      "workload": "prefill_short",
+      "mode": "prefill",
+      "dtype": "fp8",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 512.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 96,
+      "expanded_stages": 3648,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 217,
+            "estimated_bytes": 2011936,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 96,
+        "expanded_stages": 3648
+      },
+      "latency_axis": "itl"
+    },
+    "prefill_long": {
+      "workload": "prefill_long",
+      "mode": "prefill",
+      "dtype": "bf16",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 5189,
+      "expanded_stages": 162821,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 12294,
+            "estimated_bytes": 333245504,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 5189,
+        "expanded_stages": 162821
+      },
+      "latency_axis": "itl"
+    },
+    "prefill_long_fp16": {
+      "workload": "prefill_long",
+      "mode": "prefill",
+      "dtype": "fp16",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 5189,
+      "expanded_stages": 162821,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 12294,
+            "estimated_bytes": 333245504,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 5189,
+        "expanded_stages": 162821
+      },
+      "latency_axis": "itl"
+    },
+    "prefill_long_fp8": {
+      "workload": "prefill_long",
+      "mode": "prefill",
+      "dtype": "fp8",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 512.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 5189,
+      "expanded_stages": 162821,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 12294,
+            "estimated_bytes": 333245504,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 5189,
+        "expanded_stages": 162821
+      },
+      "latency_axis": "itl"
+    },
+    "prefill_long_attention": {
+      "workload": "prefill_long",
+      "mode": "prefill",
+      "dtype": "bf16",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 4416,
+      "expanded_stages": 138240,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 12289,
+            "estimated_bytes": 333109984,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 4416,
+        "expanded_stages": 138240
+      },
+      "latency_axis": "itl"
+    },
+    "prefill_long_attention_fp16": {
+      "workload": "prefill_long",
+      "mode": "prefill",
+      "dtype": "fp16",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 4416,
+      "expanded_stages": 138240,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 12289,
+            "estimated_bytes": 333109984,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 4416,
+        "expanded_stages": 138240
+      },
+      "latency_axis": "itl"
+    },
+    "prefill_long_attention_fp8": {
+      "workload": "prefill_long",
+      "mode": "prefill",
+      "dtype": "fp8",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 512.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 4416,
+      "expanded_stages": 138240,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 12289,
+            "estimated_bytes": 333109984,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 4416,
+        "expanded_stages": 138240
+      },
+      "latency_axis": "itl"
+    },
+    "decode_short": {
+      "workload": "decode_short",
+      "mode": "decode",
+      "dtype": "bf16",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 119,
+      "expanded_stages": 3365,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 240,
+            "estimated_bytes": 2224640,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 119,
+        "expanded_stages": 3365
+      },
+      "latency_axis": "tpot"
+    },
+    "decode_short_fp16": {
+      "workload": "decode_short",
+      "mode": "decode",
+      "dtype": "fp16",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 119,
+      "expanded_stages": 3365,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 240,
+            "estimated_bytes": 2224640,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 119,
+        "expanded_stages": 3365
+      },
+      "latency_axis": "tpot"
+    },
+    "decode_short_fp8": {
+      "workload": "decode_short",
+      "mode": "decode",
+      "dtype": "fp8",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 512.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 119,
+      "expanded_stages": 3365,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 240,
+            "estimated_bytes": 2224640,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 119,
+        "expanded_stages": 3365
+      },
+      "latency_axis": "tpot"
+    },
+    "decode_short_attention": {
+      "workload": "decode_short",
+      "mode": "decode",
+      "dtype": "bf16",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 90,
+      "expanded_stages": 2592,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 235,
+            "estimated_bytes": 2178400,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 90,
+        "expanded_stages": 2592
+      },
+      "latency_axis": "tpot"
+    },
+    "decode_short_attention_fp16": {
+      "workload": "decode_short",
+      "mode": "decode",
+      "dtype": "fp16",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 90,
+      "expanded_stages": 2592,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 235,
+            "estimated_bytes": 2178400,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 90,
+        "expanded_stages": 2592
+      },
+      "latency_axis": "tpot"
+    },
+    "decode_short_attention_fp8": {
+      "workload": "decode_short",
+      "mode": "decode",
+      "dtype": "fp8",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 512.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 90,
+      "expanded_stages": 2592,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 235,
+            "estimated_bytes": 2178400,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 90,
+        "expanded_stages": 2592
+      },
+      "latency_axis": "tpot"
+    },
+    "decode_long": {
+      "workload": "decode_long",
+      "mode": "decode",
+      "dtype": "bf16",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 2577,
+      "expanded_stages": 45615,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 5184,
+            "estimated_bytes": 47955968,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 2577,
+        "expanded_stages": 45615
+      },
+      "latency_axis": "itl"
+    },
+    "decode_long_fp16": {
+      "workload": "decode_long",
+      "mode": "decode",
+      "dtype": "fp16",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 2577,
+      "expanded_stages": 45615,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 5184,
+            "estimated_bytes": 47955968,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 2577,
+        "expanded_stages": 45615
+      },
+      "latency_axis": "itl"
+    },
+    "decode_long_fp8": {
+      "workload": "decode_long",
+      "mode": "decode",
+      "dtype": "fp8",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 512.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 2577,
+      "expanded_stages": 45615,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 5184,
+            "estimated_bytes": 47955968,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 2577,
+        "expanded_stages": 45615
+      },
+      "latency_axis": "itl"
+    },
+    "decode_long_attention": {
+      "workload": "decode_long",
+      "mode": "decode",
+      "dtype": "bf16",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 2490,
+      "expanded_stages": 43296,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 5169,
+            "estimated_bytes": 47817248,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 2490,
+        "expanded_stages": 43296
+      },
+      "latency_axis": "itl"
+    },
+    "decode_long_attention_fp16": {
+      "workload": "decode_long",
+      "mode": "decode",
+      "dtype": "fp16",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 2490,
+      "expanded_stages": 43296,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 5169,
+            "estimated_bytes": 47817248,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 2490,
+        "expanded_stages": 43296
+      },
+      "latency_axis": "itl"
+    },
+    "decode_long_attention_fp8": {
+      "workload": "decode_long",
+      "mode": "decode",
+      "dtype": "fp8",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 512.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 2490,
+      "expanded_stages": 43296,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 5169,
+            "estimated_bytes": 47817248,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 2490,
+        "expanded_stages": 43296
+      },
+      "latency_axis": "itl"
+    },
+    "service_prefill": {
+      "workload": "service_prefill",
+      "mode": "serving",
+      "dtype": "bf16",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 3132,
+      "expanded_stages": 106428,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 6038,
+            "estimated_bytes": 56081088,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 3132,
+        "expanded_stages": 106428
+      },
+      "latency_axis": "itl"
+    },
+    "service_prefill_fp16": {
+      "workload": "service_prefill",
+      "mode": "serving",
+      "dtype": "fp16",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 3132,
+      "expanded_stages": 106428,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 6038,
+            "estimated_bytes": 56081088,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 3132,
+        "expanded_stages": 106428
+      },
+      "latency_axis": "itl"
+    },
+    "service_prefill_fp8": {
+      "workload": "service_prefill",
+      "mode": "serving",
+      "dtype": "fp8",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 512.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 3132,
+      "expanded_stages": 106428,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 6038,
+            "estimated_bytes": 56081088,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 3132,
+        "expanded_stages": 106428
+      },
+      "latency_axis": "itl"
+    },
+    "service_prefill_attention": {
+      "workload": "service_prefill",
+      "mode": "serving",
+      "dtype": "bf16",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 2448,
+      "expanded_stages": 86400,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 5978,
+            "estimated_bytes": 55526208,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 2448,
+        "expanded_stages": 86400
+      },
+      "latency_axis": "itl"
+    },
+    "service_prefill_attention_fp16": {
+      "workload": "service_prefill",
+      "mode": "serving",
+      "dtype": "fp16",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 2448,
+      "expanded_stages": 86400,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 5978,
+            "estimated_bytes": 55526208,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 2448,
+        "expanded_stages": 86400
+      },
+      "latency_axis": "itl"
+    },
+    "service_prefill_attention_fp8": {
+      "workload": "service_prefill",
+      "mode": "serving",
+      "dtype": "fp8",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 512.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 2448,
+      "expanded_stages": 86400,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 5978,
+            "estimated_bytes": 55526208,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 2448,
+        "expanded_stages": 86400
+      },
+      "latency_axis": "itl"
+    },
+    "service_decode": {
+      "workload": "service_decode",
+      "mode": "serving",
+      "dtype": "bf16",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 2581,
+      "expanded_stages": 84009,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 6522,
+            "estimated_bytes": 60630848,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 2581,
+        "expanded_stages": 84009
+      },
+      "latency_axis": "itl"
+    },
+    "service_decode_fp16": {
+      "workload": "service_decode",
+      "mode": "serving",
+      "dtype": "fp16",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 2581,
+      "expanded_stages": 84009,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 6522,
+            "estimated_bytes": 60630848,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 2581,
+        "expanded_stages": 84009
+      },
+      "latency_axis": "itl"
+    },
+    "service_decode_fp8": {
+      "workload": "service_decode",
+      "mode": "serving",
+      "dtype": "fp8",
+      "include_mlp": true,
+      "anchor": "h100",
+      "kappa_tc": 512.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 2581,
+      "expanded_stages": 84009,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 6522,
+            "estimated_bytes": 60630848,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 2581,
+        "expanded_stages": 84009
+      },
+      "latency_axis": "itl"
+    },
+    "service_decode_attention": {
+      "workload": "service_decode",
+      "mode": "serving",
+      "dtype": "bf16",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 1948,
+      "expanded_stages": 67008,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 6362,
+            "estimated_bytes": 59151168,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 1948,
+        "expanded_stages": 67008
+      },
+      "latency_axis": "itl"
+    },
+    "service_decode_attention_fp16": {
+      "workload": "service_decode",
+      "mode": "serving",
+      "dtype": "fp16",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 256.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 1948,
+      "expanded_stages": 67008,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 6362,
+            "estimated_bytes": 59151168,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 1948,
+        "expanded_stages": 67008
+      },
+      "latency_axis": "itl"
+    },
+    "service_decode_attention_fp8": {
+      "workload": "service_decode",
+      "mode": "serving",
+      "dtype": "fp8",
+      "include_mlp": false,
+      "anchor": "h100",
+      "kappa_tc": 512.0,
+      "kappa_cuda": 8.0,
+      "kappa_sfu": 1.0,
+      "compiled_stages": 1948,
+      "expanded_stages": 67008,
+      "scale_control": {
+        "requested": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "effective": {
+          "q_block": 16,
+          "kv_block": 64,
+          "linear_block": 16
+        },
+        "attempts": [
+          {
+            "geometry": {
+              "q_block": 16,
+              "kv_block": 64,
+              "linear_block": 16
+            },
+            "estimated_stages": 6362,
+            "estimated_bytes": 59151168,
+            "exceeded": []
+          }
+        ],
+        "max_compiled_stages": 120000,
+        "max_estimated_bytes": 1073741824,
+        "compiled_stages": 1948,
+        "expanded_stages": 67008
+      },
+      "latency_axis": "itl"
+    }
+  },
+  "table_rows": {
+    "analytic": 8532,
+    "measured": 6876,
+    "summary": 36,
+    "pareto": 68,
+    "robust": 191,
+    "rounds": 6
+  },
+  "tables": [
+    "analytic",
+    "measured",
+    "summary",
+    "pareto",
+    "robust",
+    "rounds"
+  ],
+  "time_unit": "normalized_tick",
+  "hardware_catalog": {
+    "a100": {
+      "tc": {
+        "fp16": 2048,
+        "bf16": 2048
+      },
+      "cuda": 64,
+      "sfu": 16
+    },
+    "h100": {
+      "tc": {
+        "fp16": 4096,
+        "bf16": 4096,
+        "fp8": 8192
+      },
+      "cuda": 128,
+      "sfu": 16
+    },
+    "synthetic": {
+      "tc": {
+        "fp16": 1024,
+        "bf16": 1024,
+        "fp8": 2048
+      },
+      "cuda": 16,
+      "sfu": 1
+    }
+  },
+  "model_preset": {
+    "hidden_size": 5120,
+    "q_heads": 24,
+    "kv_heads": 4,
+    "head_dim": 256,
+    "intermediate_size": 17408,
+    "layers": 64,
+    "vocab_size": 248320,
+    "qkv_bias": false,
+    "qk_norm": true,
+    "rotary_dim": 64,
+    "full_attention_interval": 4,
+    "linear_num_key_heads": 16,
+    "linear_num_value_heads": 48,
+    "linear_key_head_dim": 128,
+    "linear_value_head_dim": 128,
+    "linear_conv_kernel_dim": 4,
+    "dtype": "bf16",
+    "causal": true
+  }
+}

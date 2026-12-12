@@ -1,0 +1,1388 @@
+[
+  {
+    "case": "linear_prefill_32",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "prefill",
+        "past_tokens": 0,
+        "query_tokens": 32,
+        "kv_tokens": 32
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          32
+        ],
+        "logical_rows": 32,
+        "allocated_rows": 32,
+        "padding_ratio": 0.0,
+        "block_rows": [
+          16,
+          16
+        ]
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          32
+        ],
+        "logical_rows": 32,
+        "allocated_rows": 32,
+        "padding_ratio": 0.0,
+        "row_unit": "token"
+      }
+    ]
+  },
+  {
+    "case": "linear_prefill_512",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "prefill",
+        "past_tokens": 0,
+        "query_tokens": 512,
+        "kv_tokens": 512
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          512
+        ],
+        "logical_rows": 512,
+        "allocated_rows": 512,
+        "padding_ratio": 0.0,
+        "block_rows": [
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16
+        ]
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          512
+        ],
+        "logical_rows": 512,
+        "allocated_rows": 512,
+        "padding_ratio": 0.0,
+        "row_unit": "token"
+      }
+    ]
+  },
+  {
+    "case": "linear_decode_128",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "decode",
+        "past_tokens": 128,
+        "query_tokens": 1,
+        "kv_tokens": 129
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          1
+        ],
+        "logical_rows": 1,
+        "allocated_rows": 16,
+        "padding_ratio": 0.9375,
+        "block_rows": [
+          1
+        ]
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          1
+        ],
+        "logical_rows": 1,
+        "allocated_rows": 1,
+        "padding_ratio": 0.0,
+        "row_unit": "token"
+      }
+    ]
+  },
+  {
+    "case": "full_prefill_32",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "prefill",
+        "past_tokens": 0,
+        "query_tokens": 32,
+        "kv_tokens": 32
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          32
+        ],
+        "logical_rows": 32,
+        "allocated_rows": 32,
+        "padding_ratio": 0.0,
+        "block_rows": [
+          16,
+          16
+        ]
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          32
+        ],
+        "logical_rows": 32,
+        "allocated_rows": 32,
+        "padding_ratio": 0.0,
+        "row_unit": "KV position"
+      }
+    ]
+  },
+  {
+    "case": "full_prefill_512",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "prefill",
+        "past_tokens": 0,
+        "query_tokens": 512,
+        "kv_tokens": 512
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          512
+        ],
+        "logical_rows": 512,
+        "allocated_rows": 512,
+        "padding_ratio": 0.0,
+        "block_rows": [
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16
+        ]
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          512
+        ],
+        "logical_rows": 512,
+        "allocated_rows": 512,
+        "padding_ratio": 0.0,
+        "row_unit": "KV position"
+      }
+    ]
+  },
+  {
+    "case": "full_decode_128",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "decode",
+        "past_tokens": 128,
+        "query_tokens": 1,
+        "kv_tokens": 129
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          1
+        ],
+        "logical_rows": 1,
+        "allocated_rows": 16,
+        "padding_ratio": 0.9375,
+        "block_rows": [
+          1
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          129
+        ],
+        "logical_rows": 129,
+        "allocated_rows": 129,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          1
+        ],
+        "row_unit": "KV position"
+      }
+    ]
+  },
+  {
+    "case": "decode_4095_p1",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "decode",
+        "past_tokens": 4095,
+        "query_tokens": 1,
+        "kv_tokens": 4096
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          1
+        ],
+        "logical_rows": 1,
+        "allocated_rows": 16,
+        "padding_ratio": 0.9375,
+        "block_rows": [
+          1
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          4096
+        ],
+        "logical_rows": 4096,
+        "allocated_rows": 4096,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          1
+        ],
+        "row_unit": "KV position"
+      }
+    ]
+  },
+  {
+    "case": "decode_4095_p2",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "decode",
+        "past_tokens": 4095,
+        "query_tokens": 1,
+        "kv_tokens": 4096
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          1
+        ],
+        "logical_rows": 1,
+        "allocated_rows": 16,
+        "padding_ratio": 0.9375,
+        "block_rows": [
+          1
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          4096
+        ],
+        "logical_rows": 4096,
+        "allocated_rows": 4096,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          1
+        ],
+        "row_unit": "KV position"
+      }
+    ]
+  },
+  {
+    "case": "decode_4095_p4",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "decode",
+        "past_tokens": 4095,
+        "query_tokens": 1,
+        "kv_tokens": 4096
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          1
+        ],
+        "logical_rows": 1,
+        "allocated_rows": 16,
+        "padding_ratio": 0.9375,
+        "block_rows": [
+          1
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          4096
+        ],
+        "logical_rows": 4096,
+        "allocated_rows": 4096,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          1
+        ],
+        "row_unit": "KV position"
+      }
+    ]
+  },
+  {
+    "case": "decode_4095_p8",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "decode",
+        "past_tokens": 4095,
+        "query_tokens": 1,
+        "kv_tokens": 4096
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          1
+        ],
+        "logical_rows": 1,
+        "allocated_rows": 16,
+        "padding_ratio": 0.9375,
+        "block_rows": [
+          1
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          4096
+        ],
+        "logical_rows": 4096,
+        "allocated_rows": 4096,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          1
+        ],
+        "row_unit": "KV position"
+      }
+    ]
+  },
+  {
+    "case": "block_4",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "prefill",
+        "past_tokens": 0,
+        "query_tokens": 65,
+        "kv_tokens": 65
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          65
+        ],
+        "logical_rows": 65,
+        "allocated_rows": 272,
+        "padding_ratio": 0.7610294117647058,
+        "block_rows": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          1
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          65
+        ],
+        "logical_rows": 65,
+        "allocated_rows": 65,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          65
+        ],
+        "row_unit": "KV position"
+      }
+    ]
+  },
+  {
+    "case": "block_16",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "prefill",
+        "past_tokens": 0,
+        "query_tokens": 65,
+        "kv_tokens": 65
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          65
+        ],
+        "logical_rows": 65,
+        "allocated_rows": 80,
+        "padding_ratio": 0.1875,
+        "block_rows": [
+          16,
+          16,
+          16,
+          16,
+          1
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          65
+        ],
+        "logical_rows": 65,
+        "allocated_rows": 65,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          65
+        ],
+        "row_unit": "KV position"
+      }
+    ]
+  },
+  {
+    "case": "block_64",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "prefill",
+        "past_tokens": 0,
+        "query_tokens": 65,
+        "kv_tokens": 65
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          65
+        ],
+        "logical_rows": 65,
+        "allocated_rows": 80,
+        "padding_ratio": 0.1875,
+        "block_rows": [
+          64,
+          1
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          65
+        ],
+        "logical_rows": 65,
+        "allocated_rows": 65,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          65
+        ],
+        "row_unit": "KV position"
+      }
+    ]
+  },
+  {
+    "case": "batch_1",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "prefill",
+        "past_tokens": 0,
+        "query_tokens": 8,
+        "kv_tokens": 8
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          8
+        ],
+        "logical_rows": 8,
+        "allocated_rows": 16,
+        "padding_ratio": 0.5,
+        "block_rows": [
+          8
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          8
+        ],
+        "logical_rows": 8,
+        "allocated_rows": 8,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          8
+        ],
+        "row_unit": "KV position"
+      }
+    ]
+  },
+  {
+    "case": "batch_4",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "prefill",
+        "past_tokens": 0,
+        "query_tokens": 8,
+        "kv_tokens": 8
+      },
+      {
+        "request_id": 1,
+        "phase": "prefill",
+        "past_tokens": 0,
+        "query_tokens": 8,
+        "kv_tokens": 8
+      },
+      {
+        "request_id": 2,
+        "phase": "prefill",
+        "past_tokens": 0,
+        "query_tokens": 8,
+        "kv_tokens": 8
+      },
+      {
+        "request_id": 3,
+        "phase": "prefill",
+        "past_tokens": 0,
+        "query_tokens": 8,
+        "kv_tokens": 8
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "rows_before_merge": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "logical_rows": 32,
+        "allocated_rows": 32,
+        "padding_ratio": 0.0,
+        "block_rows": [
+          16,
+          16
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          8
+        ],
+        "logical_rows": 8,
+        "allocated_rows": 8,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          8
+        ],
+        "row_unit": "KV position"
+      },
+      {
+        "batch_group": "attention:1",
+        "kind": "attention",
+        "requests": [
+          1
+        ],
+        "rows_before_merge": [
+          8
+        ],
+        "logical_rows": 8,
+        "allocated_rows": 8,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          8
+        ],
+        "row_unit": "KV position"
+      },
+      {
+        "batch_group": "attention:2",
+        "kind": "attention",
+        "requests": [
+          2
+        ],
+        "rows_before_merge": [
+          8
+        ],
+        "logical_rows": 8,
+        "allocated_rows": 8,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          8
+        ],
+        "row_unit": "KV position"
+      },
+      {
+        "batch_group": "attention:3",
+        "kind": "attention",
+        "requests": [
+          3
+        ],
+        "rows_before_merge": [
+          8
+        ],
+        "logical_rows": 8,
+        "allocated_rows": 8,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          8
+        ],
+        "row_unit": "KV position"
+      }
+    ]
+  },
+  {
+    "case": "ragged_all_0",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "prefill",
+        "past_tokens": 0,
+        "query_tokens": 29,
+        "kv_tokens": 29
+      },
+      {
+        "request_id": 1,
+        "phase": "decode",
+        "past_tokens": 64,
+        "query_tokens": 1,
+        "kv_tokens": 65
+      },
+      {
+        "request_id": 2,
+        "phase": "decode",
+        "past_tokens": 128,
+        "query_tokens": 1,
+        "kv_tokens": 129
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0,
+          1,
+          2
+        ],
+        "rows_before_merge": [
+          29,
+          1,
+          1
+        ],
+        "logical_rows": 31,
+        "allocated_rows": 32,
+        "padding_ratio": 0.03125,
+        "block_rows": [
+          16,
+          15
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          29
+        ],
+        "logical_rows": 29,
+        "allocated_rows": 29,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          29
+        ],
+        "row_unit": "KV position"
+      },
+      {
+        "batch_group": "attention:1",
+        "kind": "attention",
+        "requests": [
+          1
+        ],
+        "rows_before_merge": [
+          65
+        ],
+        "logical_rows": 65,
+        "allocated_rows": 65,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          1
+        ],
+        "row_unit": "KV position"
+      },
+      {
+        "batch_group": "attention:2",
+        "kind": "attention",
+        "requests": [
+          2
+        ],
+        "rows_before_merge": [
+          129
+        ],
+        "logical_rows": 129,
+        "allocated_rows": 129,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          1
+        ],
+        "row_unit": "KV position"
+      }
+    ]
+  },
+  {
+    "case": "ragged_phase_0",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "prefill",
+        "past_tokens": 0,
+        "query_tokens": 29,
+        "kv_tokens": 29
+      },
+      {
+        "request_id": 1,
+        "phase": "decode",
+        "past_tokens": 64,
+        "query_tokens": 1,
+        "kv_tokens": 65
+      },
+      {
+        "request_id": 2,
+        "phase": "decode",
+        "past_tokens": 128,
+        "query_tokens": 1,
+        "kv_tokens": 129
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          29
+        ],
+        "logical_rows": 29,
+        "allocated_rows": 32,
+        "padding_ratio": 0.09375,
+        "block_rows": [
+          16,
+          13
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "linear:1",
+        "kind": "linear",
+        "requests": [
+          1,
+          2
+        ],
+        "rows_before_merge": [
+          1,
+          1
+        ],
+        "logical_rows": 2,
+        "allocated_rows": 16,
+        "padding_ratio": 0.875,
+        "block_rows": [
+          2
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          29
+        ],
+        "logical_rows": 29,
+        "allocated_rows": 29,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          29
+        ],
+        "row_unit": "KV position"
+      },
+      {
+        "batch_group": "attention:1",
+        "kind": "attention",
+        "requests": [
+          1
+        ],
+        "rows_before_merge": [
+          65
+        ],
+        "logical_rows": 65,
+        "allocated_rows": 65,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          1
+        ],
+        "row_unit": "KV position"
+      },
+      {
+        "batch_group": "attention:2",
+        "kind": "attention",
+        "requests": [
+          2
+        ],
+        "rows_before_merge": [
+          129
+        ],
+        "logical_rows": 129,
+        "allocated_rows": 129,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          1
+        ],
+        "row_unit": "KV position"
+      }
+    ]
+  },
+  {
+    "case": "ragged_request_0",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "prefill",
+        "past_tokens": 0,
+        "query_tokens": 29,
+        "kv_tokens": 29
+      },
+      {
+        "request_id": 1,
+        "phase": "decode",
+        "past_tokens": 64,
+        "query_tokens": 1,
+        "kv_tokens": 65
+      },
+      {
+        "request_id": 2,
+        "phase": "decode",
+        "past_tokens": 128,
+        "query_tokens": 1,
+        "kv_tokens": 129
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          29
+        ],
+        "logical_rows": 29,
+        "allocated_rows": 32,
+        "padding_ratio": 0.09375,
+        "block_rows": [
+          16,
+          13
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "linear:1",
+        "kind": "linear",
+        "requests": [
+          1
+        ],
+        "rows_before_merge": [
+          1
+        ],
+        "logical_rows": 1,
+        "allocated_rows": 16,
+        "padding_ratio": 0.9375,
+        "block_rows": [
+          1
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "linear:2",
+        "kind": "linear",
+        "requests": [
+          2
+        ],
+        "rows_before_merge": [
+          1
+        ],
+        "logical_rows": 1,
+        "allocated_rows": 16,
+        "padding_ratio": 0.9375,
+        "block_rows": [
+          1
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          29
+        ],
+        "logical_rows": 29,
+        "allocated_rows": 29,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          29
+        ],
+        "row_unit": "KV position"
+      },
+      {
+        "batch_group": "attention:1",
+        "kind": "attention",
+        "requests": [
+          1
+        ],
+        "rows_before_merge": [
+          65
+        ],
+        "logical_rows": 65,
+        "allocated_rows": 65,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          1
+        ],
+        "row_unit": "KV position"
+      },
+      {
+        "batch_group": "attention:2",
+        "kind": "attention",
+        "requests": [
+          2
+        ],
+        "rows_before_merge": [
+          129
+        ],
+        "logical_rows": 129,
+        "allocated_rows": 129,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          1
+        ],
+        "row_unit": "KV position"
+      }
+    ]
+  },
+  {
+    "case": "ragged_all_256",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "prefill",
+        "past_tokens": 0,
+        "query_tokens": 29,
+        "kv_tokens": 29
+      },
+      {
+        "request_id": 1,
+        "phase": "decode",
+        "past_tokens": 64,
+        "query_tokens": 1,
+        "kv_tokens": 65
+      },
+      {
+        "request_id": 2,
+        "phase": "decode",
+        "past_tokens": 128,
+        "query_tokens": 1,
+        "kv_tokens": 129
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0,
+          1,
+          2
+        ],
+        "rows_before_merge": [
+          29,
+          1,
+          1
+        ],
+        "logical_rows": 31,
+        "allocated_rows": 32,
+        "padding_ratio": 0.03125,
+        "block_rows": [
+          16,
+          15
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0,
+          1,
+          2
+        ],
+        "rows_before_merge": [
+          29,
+          65,
+          129
+        ],
+        "logical_rows": 223,
+        "allocated_rows": 387,
+        "padding_ratio": 0.42377260981912146,
+        "query_rows_per_request": [
+          29,
+          1,
+          1
+        ],
+        "row_unit": "KV position"
+      }
+    ]
+  },
+  {
+    "case": "ragged_all_64",
+    "requests": [
+      {
+        "request_id": 0,
+        "phase": "prefill",
+        "past_tokens": 0,
+        "query_tokens": 29,
+        "kv_tokens": 29
+      },
+      {
+        "request_id": 1,
+        "phase": "decode",
+        "past_tokens": 64,
+        "query_tokens": 1,
+        "kv_tokens": 65
+      },
+      {
+        "request_id": 2,
+        "phase": "decode",
+        "past_tokens": 128,
+        "query_tokens": 1,
+        "kv_tokens": 129
+      }
+    ],
+    "groups": [
+      {
+        "batch_group": "linear:0",
+        "kind": "linear",
+        "requests": [
+          0,
+          1,
+          2
+        ],
+        "rows_before_merge": [
+          29,
+          1,
+          1
+        ],
+        "logical_rows": 31,
+        "allocated_rows": 32,
+        "padding_ratio": 0.03125,
+        "block_rows": [
+          16,
+          15
+        ],
+        "row_unit": "token"
+      },
+      {
+        "batch_group": "attention:0",
+        "kind": "attention",
+        "requests": [
+          0
+        ],
+        "rows_before_merge": [
+          29
+        ],
+        "logical_rows": 29,
+        "allocated_rows": 29,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          29
+        ],
+        "row_unit": "KV position"
+      },
+      {
+        "batch_group": "attention:1",
+        "kind": "attention",
+        "requests": [
+          1
+        ],
+        "rows_before_merge": [
+          65
+        ],
+        "logical_rows": 65,
+        "allocated_rows": 65,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          1
+        ],
+        "row_unit": "KV position"
+      },
+      {
+        "batch_group": "attention:2",
+        "kind": "attention",
+        "requests": [
+          2
+        ],
+        "rows_before_merge": [
+          129
+        ],
+        "logical_rows": 129,
+        "allocated_rows": 129,
+        "padding_ratio": 0.0,
+        "query_rows_per_request": [
+          1
+        ],
+        "row_unit": "KV position"
+      }
+    ]
+  }
+]

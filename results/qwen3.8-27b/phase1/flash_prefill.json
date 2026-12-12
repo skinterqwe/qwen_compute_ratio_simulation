@@ -1,0 +1,7432 @@
+{
+  "settings": {
+    "model": "qwen3.8-27b",
+    "hardware": "h100",
+    "total_budget": 1.0,
+    "special_unit": [],
+    "cuda_vector": 1,
+    "sfu_vector": 1,
+    "issue_interval": 0.0,
+    "max_issue_events": 200000,
+    "resident_limit": null,
+    "max_waves_per_dispatch": 8,
+    "linear_block": null,
+    "tc_edge": false,
+    "refine": null,
+    "weights": null,
+    "scope": "attention",
+    "batch": 1,
+    "query_tokens": 65,
+    "past_tokens": 0,
+    "kv_tokens": null,
+    "attention_impl": "flash",
+    "flash_attention": false,
+    "causal": true,
+    "fused_qkv": false,
+    "qkv_layout": "native",
+    "materialize_qkv_split": false,
+    "include_mlp": false,
+    "rope_realtime": false,
+    "reuse_rope_angles": true,
+    "qk_norm": true,
+    "qkv_bias": false,
+    "rotary_dim": 64,
+    "hidden_size": 5120,
+    "q_heads": 24,
+    "kv_heads": 4,
+    "head_dim": 256,
+    "intermediate_size": 17408,
+    "dtype": "bf16",
+    "tc_share": 0.3333333333333333,
+    "tc_kappa": 256.0,
+    "tc_slots": 8,
+    "cuda_share": 0.3333333333333333,
+    "cuda_kappa": 8.0,
+    "cuda_slots": 8,
+    "sfu_share": 0.3333333333333333,
+    "sfu_kappa": 1.0,
+    "sfu_slots": 4,
+    "tc_m": 16,
+    "tc_n": 16,
+    "tc_k": 16,
+    "q_block": 16,
+    "kv_block": 16,
+    "partitions": 1,
+    "layer_index": 3,
+    "layers": null,
+    "decode_context": 128,
+    "decode_steps": 3,
+    "decode_batch": 1,
+    "vocab_size": 248320,
+    "linear_merge": "all",
+    "context_bucket_size": 0,
+    "prompts": null,
+    "requests": 8,
+    "concurrency": 2,
+    "chunk_size": 64,
+    "arrival": "closed",
+    "arrival_rate": 1e-09,
+    "seed": 1,
+    "priority": "fifo",
+    "sample_ratio": null,
+    "peak_grid": null,
+    "near_best_pct": 1.0,
+    "grid": null,
+    "candidates": null,
+    "max_ttft": null,
+    "max_itl": null,
+    "full_attention_interval": 4,
+    "linear_num_key_heads": 16,
+    "linear_num_value_heads": 48,
+    "linear_key_head_dim": 128,
+    "linear_value_head_dim": 128,
+    "linear_conv_kernel_dim": 4,
+    "special_function_units": {
+      "exp": "sfu",
+      "rcp": "sfu",
+      "rsqrt": "sfu",
+      "sin": "sfu",
+      "cos": "sfu",
+      "log1p": "sfu"
+    },
+    "compute_work_present": true,
+    "resolved_qkv_layout": "separate",
+    "mlp_in_graph": false
+  },
+  "point": {
+    "share_tc": 0.3333333333333333,
+    "share_cuda": 0.3333333333333333,
+    "share_sfu": 0.3333333333333333,
+    "makespan": 2929896.0,
+    "throughput_bound": 2597040.0,
+    "span": 700416.0,
+    "lower_bound": 2597040.0,
+    "cross_token_block_operator_overlap": 0.0,
+    "tc_busy": 0.37746049689135724,
+    "tc_effective": 0.21084707443540657,
+    "tc_peak_slots": 8,
+    "cuda_busy": 0.3942017054530263,
+    "cuda_effective": 0.38830388518909886,
+    "cuda_peak_slots": 8,
+    "sfu_busy": 0.8863932371660974,
+    "sfu_effective": 0.8745975966382424,
+    "sfu_peak_slots": 4,
+    "overlap_2plus": 0.4683237903324896,
+    "overlap_3": 0.1897316491779913,
+    "throughput_bottlenecks": "sfu",
+    "limiting_bounds": "throughput",
+    "critical_dependency_path": "q48/attn/output_gate.neg -> q48/attn/output_gate.exp -> q48/attn/output_gate.plus_one -> q48/attn/output_gate.rcp -> q48/attn/gated_output",
+    "tc_capacity": 85.33333333333333,
+    "tc_slot_count": 8,
+    "tc_useful_work": 52715520.0,
+    "tc_allocated_work": 94371840.0,
+    "tc_busy_slot_ticks": 8847360.0,
+    "tc_service_bound": 1105920.0,
+    "tc_wait_ticks": 5010696.0,
+    "tc_initial_wait_ticks": 5010696.0,
+    "tc_redispatch_wait_ticks": 0.0,
+    "tc_tile_efficiency": 0.55859375,
+    "cuda_capacity": 2.6666666666666665,
+    "cuda_slot_count": 8,
+    "cuda_useful_work": 3033840.0,
+    "cuda_allocated_work": 3079920.0,
+    "cuda_busy_slot_ticks": 9239760.0,
+    "cuda_service_bound": 1154970.0,
+    "cuda_wait_ticks": 1856961.0,
+    "cuda_initial_wait_ticks": 1856961.0,
+    "cuda_redispatch_wait_ticks": 0.0,
+    "cuda_tile_efficiency": 0.9850385724304528,
+    "sfu_capacity": 0.3333333333333333,
+    "sfu_slot_count": 4,
+    "sfu_useful_work": 854160.0,
+    "sfu_allocated_work": 865680.0,
+    "sfu_busy_slot_ticks": 10388160.0,
+    "sfu_service_bound": 2597040.0,
+    "sfu_wait_ticks": 43569621.0,
+    "sfu_initial_wait_ticks": 43569621.0,
+    "sfu_redispatch_wait_ticks": 0.0,
+    "sfu_tile_efficiency": 0.9866925422789021,
+    "ratio_base": "sfu",
+    "capacity_tc": 85.33333333333333,
+    "ratio_tc": 256.0,
+    "capacity_cuda": 2.6666666666666665,
+    "ratio_cuda": 8.0,
+    "capacity_sfu": 0.3333333333333333,
+    "ratio_sfu": 1.0,
+    "policy": "fifo",
+    "relative_makespan": 1.0,
+    "near_best_makespan": true
+  },
+  "metrics": {
+    "makespan": 2929896.0,
+    "throughput_bound": 2597040.0,
+    "span": 700416.0,
+    "lower_bound": 2597040.0,
+    "throughput_bottlenecks": [
+      "sfu"
+    ],
+    "limiting_bounds": [
+      "throughput"
+    ],
+    "critical_dependency_path": [
+      "q48/attn/output_gate.neg",
+      "q48/attn/output_gate.exp",
+      "q48/attn/output_gate.plus_one",
+      "q48/attn/output_gate.rcp",
+      "q48/attn/gated_output"
+    ],
+    "completion_chain": [
+      "q64/kv64/qk_matmul",
+      "q64/kv64/scale_mask",
+      "q64/kv64/max",
+      "q64/kv64/running_max",
+      "q64/kv64/max_delta",
+      "q64/kv64/alpha",
+      "q64/kv64/sum_update",
+      "q64/attn/reciprocal",
+      "q64/attn/normalize_output",
+      "q64/attn/gated_output"
+    ],
+    "resources": {
+      "tc": {
+        "capacity": 85.33333333333333,
+        "slot_count": 8,
+        "useful_work": 52715520.0,
+        "allocated_work": 94371840.0,
+        "average_occupancy": 0.37746049689135724,
+        "effective_utilization": 0.21084707443540657,
+        "peak_slots": 8,
+        "busy_slot_ticks": 8847360.0,
+        "service_bound": 1105920.0,
+        "wait_ticks": 5010696.0,
+        "initial_wait_ticks": 5010696.0,
+        "redispatch_wait_ticks": 0.0,
+        "tile_efficiency": 0.55859375
+      },
+      "cuda": {
+        "capacity": 2.6666666666666665,
+        "slot_count": 8,
+        "useful_work": 3033840.0,
+        "allocated_work": 3079920.0,
+        "average_occupancy": 0.3942017054530263,
+        "effective_utilization": 0.38830388518909886,
+        "peak_slots": 8,
+        "busy_slot_ticks": 9239760.0,
+        "service_bound": 1154970.0,
+        "wait_ticks": 1856961.0,
+        "initial_wait_ticks": 1856961.0,
+        "redispatch_wait_ticks": 0.0,
+        "tile_efficiency": 0.9850385724304528
+      },
+      "sfu": {
+        "capacity": 0.3333333333333333,
+        "slot_count": 4,
+        "useful_work": 854160.0,
+        "allocated_work": 865680.0,
+        "average_occupancy": 0.8863932371660974,
+        "effective_utilization": 0.8745975966382424,
+        "peak_slots": 4,
+        "busy_slot_ticks": 10388160.0,
+        "service_bound": 2597040.0,
+        "wait_ticks": 43569621.0,
+        "initial_wait_ticks": 43569621.0,
+        "redispatch_wait_ticks": 0.0,
+        "tile_efficiency": 0.9866925422789021
+      }
+    },
+    "stages": [
+      {
+        "name": "q0/attn/output_gate.neg",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [],
+        "resource": "cuda",
+        "ready_at": 0.0,
+        "start": 0.0,
+        "end": 36864.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q0/kv0/qk_matmul",
+        "operator": "attention",
+        "kernel": "qk",
+        "deps": [],
+        "resource": "tc",
+        "ready_at": 0.0,
+        "start": 0.0,
+        "end": 36864.0,
+        "useful_work": 1671168,
+        "allocated_work": 3145728,
+        "parallelism": 24,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q0/attn/output_gate.exp",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q0/attn/output_gate.neg"
+        ],
+        "resource": "sfu",
+        "ready_at": 36864.0,
+        "start": 36864.0,
+        "end": 331776.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 294912.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q16/attn/output_gate.neg",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [],
+        "resource": "cuda",
+        "ready_at": 0.0,
+        "start": 36864.0,
+        "end": 73728.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 36864.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 36864.0
+      },
+      {
+        "name": "q16/kv0/qk_matmul",
+        "operator": "attention",
+        "kernel": "qk",
+        "deps": [],
+        "resource": "tc",
+        "ready_at": 0.0,
+        "start": 36864.0,
+        "end": 73728.0,
+        "useful_work": 3145728,
+        "allocated_work": 3145728,
+        "parallelism": 24,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 36864.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 36864.0
+      },
+      {
+        "name": "q16/kv16/qk_matmul",
+        "operator": "attention",
+        "kernel": "qk",
+        "deps": [],
+        "resource": "tc",
+        "ready_at": 0.0,
+        "start": 73728.0,
+        "end": 110592.0,
+        "useful_work": 1671168,
+        "allocated_work": 3145728,
+        "parallelism": 24,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 73728.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 73728.0
+      },
+      {
+        "name": "q32/attn/output_gate.neg",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [],
+        "resource": "cuda",
+        "ready_at": 0.0,
+        "start": 73728.0,
+        "end": 110592.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 73728.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 73728.0
+      },
+      {
+        "name": "q32/kv0/qk_matmul",
+        "operator": "attention",
+        "kernel": "qk",
+        "deps": [],
+        "resource": "tc",
+        "ready_at": 0.0,
+        "start": 110592.0,
+        "end": 147456.0,
+        "useful_work": 3145728,
+        "allocated_work": 3145728,
+        "parallelism": 24,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 110592.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 110592.0
+      },
+      {
+        "name": "q48/attn/output_gate.neg",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [],
+        "resource": "cuda",
+        "ready_at": 0.0,
+        "start": 110592.0,
+        "end": 147456.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 110592.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 110592.0
+      },
+      {
+        "name": "q32/kv16/qk_matmul",
+        "operator": "attention",
+        "kernel": "qk",
+        "deps": [],
+        "resource": "tc",
+        "ready_at": 0.0,
+        "start": 147456.0,
+        "end": 184320.0,
+        "useful_work": 3145728,
+        "allocated_work": 3145728,
+        "parallelism": 24,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 147456.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 147456.0
+      },
+      {
+        "name": "q64/attn/output_gate.neg",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [],
+        "resource": "cuda",
+        "ready_at": 0.0,
+        "start": 147456.0,
+        "end": 149760.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 147456.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 147456.0
+      },
+      {
+        "name": "q0/kv0/scale_mask",
+        "operator": "attention",
+        "kernel": "scale_mask",
+        "deps": [
+          "q0/kv0/qk_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 36864.0,
+        "start": 149760.0,
+        "end": 152064.0,
+        "useful_work": 3264,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 112896.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 112896.0
+      },
+      {
+        "name": "q16/kv0/scale_mask",
+        "operator": "attention",
+        "kernel": "scale_mask",
+        "deps": [
+          "q16/kv0/qk_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 73728.0,
+        "start": 152064.0,
+        "end": 154368.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 78336.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 78336.0
+      },
+      {
+        "name": "q16/kv16/scale_mask",
+        "operator": "attention",
+        "kernel": "scale_mask",
+        "deps": [
+          "q16/kv16/qk_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 110592.0,
+        "start": 154368.0,
+        "end": 156672.0,
+        "useful_work": 3264,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 43776.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 43776.0
+      },
+      {
+        "name": "q32/kv0/scale_mask",
+        "operator": "attention",
+        "kernel": "scale_mask",
+        "deps": [
+          "q32/kv0/qk_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 147456.0,
+        "start": 156672.0,
+        "end": 158976.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 9216.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 9216.0
+      },
+      {
+        "name": "q0/kv0/max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q0/kv0/scale_mask"
+        ],
+        "resource": "cuda",
+        "ready_at": 152064.0,
+        "start": 158976.0,
+        "end": 161136.0,
+        "useful_work": 2880,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 6912.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 6912.0
+      },
+      {
+        "name": "q16/kv0/max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q16/kv0/scale_mask"
+        ],
+        "resource": "cuda",
+        "ready_at": 154368.0,
+        "start": 161136.0,
+        "end": 163296.0,
+        "useful_work": 5760,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 6768.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 6768.0
+      },
+      {
+        "name": "q16/kv16/max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q16/kv16/scale_mask"
+        ],
+        "resource": "cuda",
+        "ready_at": 156672.0,
+        "start": 163296.0,
+        "end": 165456.0,
+        "useful_work": 2880,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 6624.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 6624.0
+      },
+      {
+        "name": "q32/kv0/max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q32/kv0/scale_mask"
+        ],
+        "resource": "cuda",
+        "ready_at": 158976.0,
+        "start": 165456.0,
+        "end": 167616.0,
+        "useful_work": 5760,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 6480.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 6480.0
+      },
+      {
+        "name": "q0/kv0/subtract",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q0/kv0/max"
+        ],
+        "resource": "cuda",
+        "ready_at": 161136.0,
+        "start": 167616.0,
+        "end": 169920.0,
+        "useful_work": 3264,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 6480.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 6480.0
+      },
+      {
+        "name": "q16/kv0/subtract",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q16/kv0/max"
+        ],
+        "resource": "cuda",
+        "ready_at": 163296.0,
+        "start": 169920.0,
+        "end": 172224.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 6624.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 6624.0
+      },
+      {
+        "name": "q16/kv16/running_max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q16/kv16/max",
+          "q16/kv0/max"
+        ],
+        "resource": "cuda",
+        "ready_at": 165456.0,
+        "start": 172224.0,
+        "end": 172368.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 6768.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 6768.0
+      },
+      {
+        "name": "q32/kv0/subtract",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q32/kv0/max"
+        ],
+        "resource": "cuda",
+        "ready_at": 167616.0,
+        "start": 172368.0,
+        "end": 174672.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 4752.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 4752.0
+      },
+      {
+        "name": "q16/kv16/subtract",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q16/kv16/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 172368.0,
+        "start": 174672.0,
+        "end": 176976.0,
+        "useful_work": 3264,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 2304.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 2304.0
+      },
+      {
+        "name": "q16/kv16/max_delta",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q16/kv0/max",
+          "q16/kv16/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 172368.0,
+        "start": 176976.0,
+        "end": 177120.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 4608.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 4608.0
+      },
+      {
+        "name": "q32/kv16/scale_mask",
+        "operator": "attention",
+        "kernel": "scale_mask",
+        "deps": [
+          "q32/kv16/qk_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 184320.0,
+        "start": 184320.0,
+        "end": 186624.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q32/kv32/qk_matmul",
+        "operator": "attention",
+        "kernel": "qk",
+        "deps": [],
+        "resource": "tc",
+        "ready_at": 0.0,
+        "start": 184320.0,
+        "end": 221184.0,
+        "useful_work": 1671168,
+        "allocated_work": 3145728,
+        "parallelism": 24,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 184320.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 184320.0
+      },
+      {
+        "name": "q32/kv16/max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q32/kv16/scale_mask"
+        ],
+        "resource": "cuda",
+        "ready_at": 186624.0,
+        "start": 186624.0,
+        "end": 188784.0,
+        "useful_work": 5760,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q32/kv16/running_max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q32/kv16/max",
+          "q32/kv0/max"
+        ],
+        "resource": "cuda",
+        "ready_at": 188784.0,
+        "start": 188784.0,
+        "end": 188928.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q32/kv16/subtract",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q32/kv16/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 188928.0,
+        "start": 188928.0,
+        "end": 191232.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q32/kv16/max_delta",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q32/kv0/max",
+          "q32/kv16/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 188928.0,
+        "start": 191232.0,
+        "end": 191376.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 2304.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 2304.0
+      },
+      {
+        "name": "q32/kv32/scale_mask",
+        "operator": "attention",
+        "kernel": "scale_mask",
+        "deps": [
+          "q32/kv32/qk_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 221184.0,
+        "start": 221184.0,
+        "end": 223488.0,
+        "useful_work": 3264,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv0/qk_matmul",
+        "operator": "attention",
+        "kernel": "qk",
+        "deps": [],
+        "resource": "tc",
+        "ready_at": 0.0,
+        "start": 221184.0,
+        "end": 258048.0,
+        "useful_work": 3145728,
+        "allocated_work": 3145728,
+        "parallelism": 24,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 221184.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 221184.0
+      },
+      {
+        "name": "q32/kv32/max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q32/kv32/scale_mask"
+        ],
+        "resource": "cuda",
+        "ready_at": 223488.0,
+        "start": 223488.0,
+        "end": 225648.0,
+        "useful_work": 2880,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q32/kv32/running_max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q32/kv32/max",
+          "q32/kv16/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 225648.0,
+        "start": 225648.0,
+        "end": 225792.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q32/kv32/subtract",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q32/kv32/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 225792.0,
+        "start": 225792.0,
+        "end": 228096.0,
+        "useful_work": 3264,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q32/kv32/max_delta",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q32/kv16/running_max",
+          "q32/kv32/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 225792.0,
+        "start": 228096.0,
+        "end": 228240.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 2304.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 2304.0
+      },
+      {
+        "name": "q48/kv0/scale_mask",
+        "operator": "attention",
+        "kernel": "scale_mask",
+        "deps": [
+          "q48/kv0/qk_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 258048.0,
+        "start": 258048.0,
+        "end": 260352.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv16/qk_matmul",
+        "operator": "attention",
+        "kernel": "qk",
+        "deps": [],
+        "resource": "tc",
+        "ready_at": 0.0,
+        "start": 258048.0,
+        "end": 294912.0,
+        "useful_work": 3145728,
+        "allocated_work": 3145728,
+        "parallelism": 24,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 258048.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 258048.0
+      },
+      {
+        "name": "q48/kv0/max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q48/kv0/scale_mask"
+        ],
+        "resource": "cuda",
+        "ready_at": 260352.0,
+        "start": 260352.0,
+        "end": 262512.0,
+        "useful_work": 5760,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv0/subtract",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q48/kv0/max"
+        ],
+        "resource": "cuda",
+        "ready_at": 262512.0,
+        "start": 262512.0,
+        "end": 264816.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv16/scale_mask",
+        "operator": "attention",
+        "kernel": "scale_mask",
+        "deps": [
+          "q48/kv16/qk_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 294912.0,
+        "start": 294912.0,
+        "end": 297216.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv32/qk_matmul",
+        "operator": "attention",
+        "kernel": "qk",
+        "deps": [],
+        "resource": "tc",
+        "ready_at": 0.0,
+        "start": 294912.0,
+        "end": 331776.0,
+        "useful_work": 3145728,
+        "allocated_work": 3145728,
+        "parallelism": 24,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 294912.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 294912.0
+      },
+      {
+        "name": "q48/kv16/max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q48/kv16/scale_mask"
+        ],
+        "resource": "cuda",
+        "ready_at": 297216.0,
+        "start": 297216.0,
+        "end": 299376.0,
+        "useful_work": 5760,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv16/running_max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q48/kv16/max",
+          "q48/kv0/max"
+        ],
+        "resource": "cuda",
+        "ready_at": 299376.0,
+        "start": 299376.0,
+        "end": 299520.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv16/subtract",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q48/kv16/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 299520.0,
+        "start": 299520.0,
+        "end": 301824.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv16/max_delta",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q48/kv0/max",
+          "q48/kv16/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 299520.0,
+        "start": 301824.0,
+        "end": 301968.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 2304.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 2304.0
+      },
+      {
+        "name": "q0/attn/output_gate.plus_one",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q0/attn/output_gate.exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 331776.0,
+        "start": 331776.0,
+        "end": 368640.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q16/attn/output_gate.exp",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q16/attn/output_gate.neg"
+        ],
+        "resource": "sfu",
+        "ready_at": 73728.0,
+        "start": 331776.0,
+        "end": 626688.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 294912.0,
+        "initial_wait_ticks": 258048.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 258048.0
+      },
+      {
+        "name": "q48/kv48/qk_matmul",
+        "operator": "attention",
+        "kernel": "qk",
+        "deps": [],
+        "resource": "tc",
+        "ready_at": 0.0,
+        "start": 331776.0,
+        "end": 368640.0,
+        "useful_work": 1671168,
+        "allocated_work": 3145728,
+        "parallelism": 24,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 331776.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 331776.0
+      },
+      {
+        "name": "q48/kv32/scale_mask",
+        "operator": "attention",
+        "kernel": "scale_mask",
+        "deps": [
+          "q48/kv32/qk_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 331776.0,
+        "start": 368640.0,
+        "end": 370944.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 36864.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 36864.0
+      },
+      {
+        "name": "q64/kv0/qk_matmul",
+        "operator": "attention",
+        "kernel": "qk",
+        "deps": [],
+        "resource": "tc",
+        "ready_at": 0.0,
+        "start": 368640.0,
+        "end": 405504.0,
+        "useful_work": 196608,
+        "allocated_work": 3145728,
+        "parallelism": 24,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 368640.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 368640.0
+      },
+      {
+        "name": "q48/kv48/scale_mask",
+        "operator": "attention",
+        "kernel": "scale_mask",
+        "deps": [
+          "q48/kv48/qk_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 368640.0,
+        "start": 370944.0,
+        "end": 373248.0,
+        "useful_work": 3264,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 2304.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 2304.0
+      },
+      {
+        "name": "q48/kv32/max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q48/kv32/scale_mask"
+        ],
+        "resource": "cuda",
+        "ready_at": 370944.0,
+        "start": 373248.0,
+        "end": 375408.0,
+        "useful_work": 5760,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 2304.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 2304.0
+      },
+      {
+        "name": "q48/kv48/max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q48/kv48/scale_mask"
+        ],
+        "resource": "cuda",
+        "ready_at": 373248.0,
+        "start": 375408.0,
+        "end": 377568.0,
+        "useful_work": 2880,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 2160.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 2160.0
+      },
+      {
+        "name": "q48/kv32/running_max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q48/kv32/max",
+          "q48/kv16/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 375408.0,
+        "start": 377568.0,
+        "end": 377712.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 2160.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 2160.0
+      },
+      {
+        "name": "q48/kv32/subtract",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q48/kv32/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 377712.0,
+        "start": 377712.0,
+        "end": 380016.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv32/max_delta",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q48/kv16/running_max",
+          "q48/kv32/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 377712.0,
+        "start": 380016.0,
+        "end": 380160.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 2304.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 2304.0
+      },
+      {
+        "name": "q48/kv48/running_max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q48/kv48/max",
+          "q48/kv32/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 377712.0,
+        "start": 380160.0,
+        "end": 380304.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 2448.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 2448.0
+      },
+      {
+        "name": "q48/kv48/subtract",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q48/kv48/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 380304.0,
+        "start": 380304.0,
+        "end": 382608.0,
+        "useful_work": 3264,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv48/max_delta",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q48/kv32/running_max",
+          "q48/kv48/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 380304.0,
+        "start": 382608.0,
+        "end": 382752.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 2304.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 2304.0
+      },
+      {
+        "name": "q64/kv0/scale_mask",
+        "operator": "attention",
+        "kernel": "scale_mask",
+        "deps": [
+          "q64/kv0/qk_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 405504.0,
+        "start": 405504.0,
+        "end": 405648.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv16/qk_matmul",
+        "operator": "attention",
+        "kernel": "qk",
+        "deps": [],
+        "resource": "tc",
+        "ready_at": 0.0,
+        "start": 405504.0,
+        "end": 442368.0,
+        "useful_work": 196608,
+        "allocated_work": 3145728,
+        "parallelism": 24,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 405504.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 405504.0
+      },
+      {
+        "name": "q64/kv0/max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q64/kv0/scale_mask"
+        ],
+        "resource": "cuda",
+        "ready_at": 405648.0,
+        "start": 405648.0,
+        "end": 405783.0,
+        "useful_work": 360,
+        "allocated_work": 360,
+        "parallelism": 24,
+        "execution_ticks": 135.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv0/subtract",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q64/kv0/max"
+        ],
+        "resource": "cuda",
+        "ready_at": 405783.0,
+        "start": 405783.0,
+        "end": 405927.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv16/scale_mask",
+        "operator": "attention",
+        "kernel": "scale_mask",
+        "deps": [
+          "q64/kv16/qk_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 442368.0,
+        "start": 442368.0,
+        "end": 442512.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv32/qk_matmul",
+        "operator": "attention",
+        "kernel": "qk",
+        "deps": [],
+        "resource": "tc",
+        "ready_at": 0.0,
+        "start": 442368.0,
+        "end": 479232.0,
+        "useful_work": 196608,
+        "allocated_work": 3145728,
+        "parallelism": 24,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 442368.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 442368.0
+      },
+      {
+        "name": "q64/kv16/max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q64/kv16/scale_mask"
+        ],
+        "resource": "cuda",
+        "ready_at": 442512.0,
+        "start": 442512.0,
+        "end": 442647.0,
+        "useful_work": 360,
+        "allocated_work": 360,
+        "parallelism": 24,
+        "execution_ticks": 135.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv16/running_max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q64/kv16/max",
+          "q64/kv0/max"
+        ],
+        "resource": "cuda",
+        "ready_at": 442647.0,
+        "start": 442647.0,
+        "end": 442656.0,
+        "useful_work": 24,
+        "allocated_work": 24,
+        "parallelism": 24,
+        "execution_ticks": 9.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv16/subtract",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q64/kv16/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 442656.0,
+        "start": 442656.0,
+        "end": 442800.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv16/max_delta",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q64/kv0/max",
+          "q64/kv16/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 442656.0,
+        "start": 442800.0,
+        "end": 442809.0,
+        "useful_work": 24,
+        "allocated_work": 24,
+        "parallelism": 24,
+        "execution_ticks": 9.0,
+        "initial_wait_ticks": 144.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 144.0
+      },
+      {
+        "name": "q64/kv32/scale_mask",
+        "operator": "attention",
+        "kernel": "scale_mask",
+        "deps": [
+          "q64/kv32/qk_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 479232.0,
+        "start": 479232.0,
+        "end": 479376.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv48/qk_matmul",
+        "operator": "attention",
+        "kernel": "qk",
+        "deps": [],
+        "resource": "tc",
+        "ready_at": 0.0,
+        "start": 479232.0,
+        "end": 516096.0,
+        "useful_work": 196608,
+        "allocated_work": 3145728,
+        "parallelism": 24,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 479232.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 479232.0
+      },
+      {
+        "name": "q64/kv32/max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q64/kv32/scale_mask"
+        ],
+        "resource": "cuda",
+        "ready_at": 479376.0,
+        "start": 479376.0,
+        "end": 479511.0,
+        "useful_work": 360,
+        "allocated_work": 360,
+        "parallelism": 24,
+        "execution_ticks": 135.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv32/running_max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q64/kv32/max",
+          "q64/kv16/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 479511.0,
+        "start": 479511.0,
+        "end": 479520.0,
+        "useful_work": 24,
+        "allocated_work": 24,
+        "parallelism": 24,
+        "execution_ticks": 9.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv32/subtract",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q64/kv32/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 479520.0,
+        "start": 479520.0,
+        "end": 479664.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv32/max_delta",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q64/kv16/running_max",
+          "q64/kv32/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 479520.0,
+        "start": 479664.0,
+        "end": 479673.0,
+        "useful_work": 24,
+        "allocated_work": 24,
+        "parallelism": 24,
+        "execution_ticks": 9.0,
+        "initial_wait_ticks": 144.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 144.0
+      },
+      {
+        "name": "q64/kv48/scale_mask",
+        "operator": "attention",
+        "kernel": "scale_mask",
+        "deps": [
+          "q64/kv48/qk_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 516096.0,
+        "start": 516096.0,
+        "end": 516240.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv64/qk_matmul",
+        "operator": "attention",
+        "kernel": "qk",
+        "deps": [],
+        "resource": "tc",
+        "ready_at": 0.0,
+        "start": 516096.0,
+        "end": 552960.0,
+        "useful_work": 12288,
+        "allocated_work": 3145728,
+        "parallelism": 24,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 516096.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 516096.0
+      },
+      {
+        "name": "q64/kv48/max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q64/kv48/scale_mask"
+        ],
+        "resource": "cuda",
+        "ready_at": 516240.0,
+        "start": 516240.0,
+        "end": 516375.0,
+        "useful_work": 360,
+        "allocated_work": 360,
+        "parallelism": 24,
+        "execution_ticks": 135.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv48/running_max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q64/kv48/max",
+          "q64/kv32/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 516375.0,
+        "start": 516375.0,
+        "end": 516384.0,
+        "useful_work": 24,
+        "allocated_work": 24,
+        "parallelism": 24,
+        "execution_ticks": 9.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv48/subtract",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q64/kv48/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 516384.0,
+        "start": 516384.0,
+        "end": 516528.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 144.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv48/max_delta",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q64/kv32/running_max",
+          "q64/kv48/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 516384.0,
+        "start": 516528.0,
+        "end": 516537.0,
+        "useful_work": 24,
+        "allocated_work": 24,
+        "parallelism": 24,
+        "execution_ticks": 9.0,
+        "initial_wait_ticks": 144.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 144.0
+      },
+      {
+        "name": "q64/kv64/scale_mask",
+        "operator": "attention",
+        "kernel": "scale_mask",
+        "deps": [
+          "q64/kv64/qk_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 552960.0,
+        "start": 552960.0,
+        "end": 552969.0,
+        "useful_work": 24,
+        "allocated_work": 24,
+        "parallelism": 24,
+        "execution_ticks": 9.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv64/max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q64/kv64/scale_mask"
+        ],
+        "resource": "cuda",
+        "ready_at": 552969.0,
+        "start": 552969.0,
+        "end": 552969.0,
+        "useful_work": 0,
+        "allocated_work": 0,
+        "parallelism": 1,
+        "execution_ticks": 0.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv64/running_max",
+        "operator": "attention",
+        "kernel": "softmax_max",
+        "deps": [
+          "q64/kv64/max",
+          "q64/kv48/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 552969.0,
+        "start": 552969.0,
+        "end": 552978.0,
+        "useful_work": 24,
+        "allocated_work": 24,
+        "parallelism": 24,
+        "execution_ticks": 9.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv64/subtract",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q64/kv64/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 552978.0,
+        "start": 552978.0,
+        "end": 552987.0,
+        "useful_work": 24,
+        "allocated_work": 24,
+        "parallelism": 24,
+        "execution_ticks": 9.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv64/max_delta",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q64/kv48/running_max",
+          "q64/kv64/running_max"
+        ],
+        "resource": "cuda",
+        "ready_at": 552978.0,
+        "start": 552987.0,
+        "end": 552996.0,
+        "useful_work": 24,
+        "allocated_work": 24,
+        "parallelism": 24,
+        "execution_ticks": 9.0,
+        "initial_wait_ticks": 9.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 9.0
+      },
+      {
+        "name": "q16/attn/output_gate.plus_one",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q16/attn/output_gate.exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 626688.0,
+        "start": 626688.0,
+        "end": 663552.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q32/attn/output_gate.exp",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q32/attn/output_gate.neg"
+        ],
+        "resource": "sfu",
+        "ready_at": 110592.0,
+        "start": 626688.0,
+        "end": 921600.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 294912.0,
+        "initial_wait_ticks": 516096.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 516096.0
+      },
+      {
+        "name": "q32/attn/output_gate.plus_one",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q32/attn/output_gate.exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 921600.0,
+        "start": 921600.0,
+        "end": 958464.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/attn/output_gate.exp",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q48/attn/output_gate.neg"
+        ],
+        "resource": "sfu",
+        "ready_at": 147456.0,
+        "start": 921600.0,
+        "end": 1216512.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 294912.0,
+        "initial_wait_ticks": 774144.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 774144.0
+      },
+      {
+        "name": "q48/attn/output_gate.plus_one",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q48/attn/output_gate.exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 1216512.0,
+        "start": 1216512.0,
+        "end": 1253376.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/attn/output_gate.exp",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q64/attn/output_gate.neg"
+        ],
+        "resource": "sfu",
+        "ready_at": 149760.0,
+        "start": 1216512.0,
+        "end": 1234944.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 18432.0,
+        "initial_wait_ticks": 1066752.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1066752.0
+      },
+      {
+        "name": "q0/kv0/exp",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q0/kv0/subtract"
+        ],
+        "resource": "sfu",
+        "ready_at": 169920.0,
+        "start": 1234944.0,
+        "end": 1253376.0,
+        "useful_work": 3264,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 18432.0,
+        "initial_wait_ticks": 1065024.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1065024.0
+      },
+      {
+        "name": "q0/kv0/pv_matmul",
+        "operator": "attention",
+        "kernel": "pv",
+        "deps": [
+          "q0/kv0/exp"
+        ],
+        "resource": "tc",
+        "ready_at": 1253376.0,
+        "start": 1253376.0,
+        "end": 1290240.0,
+        "useful_work": 1671168,
+        "allocated_work": 3145728,
+        "parallelism": 384,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q16/kv0/exp",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q16/kv0/subtract"
+        ],
+        "resource": "sfu",
+        "ready_at": 172224.0,
+        "start": 1253376.0,
+        "end": 1271808.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 18432.0,
+        "initial_wait_ticks": 1081152.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1081152.0
+      },
+      {
+        "name": "q64/attn/output_gate.plus_one",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q64/attn/output_gate.exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 1234944.0,
+        "start": 1253376.0,
+        "end": 1255680.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 18432.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 18432.0
+      },
+      {
+        "name": "q0/kv0/sum",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q0/kv0/exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 1253376.0,
+        "start": 1255680.0,
+        "end": 1257840.0,
+        "useful_work": 2880,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 2304.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 2304.0
+      },
+      {
+        "name": "q16/kv0/sum",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q16/kv0/exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 1271808.0,
+        "start": 1271808.0,
+        "end": 1273968.0,
+        "useful_work": 5760,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q32/kv0/exp",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q32/kv0/subtract"
+        ],
+        "resource": "sfu",
+        "ready_at": 174672.0,
+        "start": 1271808.0,
+        "end": 1290240.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 18432.0,
+        "initial_wait_ticks": 1097136.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1097136.0
+      },
+      {
+        "name": "q16/kv0/pv_matmul",
+        "operator": "attention",
+        "kernel": "pv",
+        "deps": [
+          "q16/kv0/exp"
+        ],
+        "resource": "tc",
+        "ready_at": 1271808.0,
+        "start": 1290240.0,
+        "end": 1327104.0,
+        "useful_work": 3145728,
+        "allocated_work": 3145728,
+        "parallelism": 384,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 18432.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 18432.0
+      },
+      {
+        "name": "q16/kv16/exp",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q16/kv16/subtract"
+        ],
+        "resource": "sfu",
+        "ready_at": 176976.0,
+        "start": 1290240.0,
+        "end": 1308672.0,
+        "useful_work": 3264,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 18432.0,
+        "initial_wait_ticks": 1113264.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1113264.0
+      },
+      {
+        "name": "q32/kv0/sum",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q32/kv0/exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 1290240.0,
+        "start": 1290240.0,
+        "end": 1292400.0,
+        "useful_work": 5760,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q16/kv16/alpha",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q16/kv16/max_delta"
+        ],
+        "resource": "sfu",
+        "ready_at": 177120.0,
+        "start": 1308672.0,
+        "end": 1309824.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 1152.0,
+        "initial_wait_ticks": 1131552.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1131552.0
+      },
+      {
+        "name": "q16/kv16/sum",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q16/kv16/exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 1308672.0,
+        "start": 1308672.0,
+        "end": 1310832.0,
+        "useful_work": 2880,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q32/kv16/exp",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q32/kv16/subtract"
+        ],
+        "resource": "sfu",
+        "ready_at": 191232.0,
+        "start": 1309824.0,
+        "end": 1328256.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 18432.0,
+        "initial_wait_ticks": 1118592.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1118592.0
+      },
+      {
+        "name": "q16/kv16/sum_update",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q16/kv16/alpha",
+          "q16/kv0/sum",
+          "q16/kv16/sum"
+        ],
+        "resource": "cuda",
+        "ready_at": 1310832.0,
+        "start": 1310832.0,
+        "end": 1311120.0,
+        "useful_work": 768,
+        "allocated_work": 768,
+        "parallelism": 768,
+        "execution_ticks": 288.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q32/kv0/pv_matmul",
+        "operator": "attention",
+        "kernel": "pv",
+        "deps": [
+          "q32/kv0/exp"
+        ],
+        "resource": "tc",
+        "ready_at": 1290240.0,
+        "start": 1327104.0,
+        "end": 1363968.0,
+        "useful_work": 3145728,
+        "allocated_work": 3145728,
+        "parallelism": 384,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 36864.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 36864.0
+      },
+      {
+        "name": "q32/kv16/alpha",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q32/kv16/max_delta"
+        ],
+        "resource": "sfu",
+        "ready_at": 191376.0,
+        "start": 1328256.0,
+        "end": 1329408.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 1152.0,
+        "initial_wait_ticks": 1136880.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1136880.0
+      },
+      {
+        "name": "q32/kv16/sum",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q32/kv16/exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 1328256.0,
+        "start": 1328256.0,
+        "end": 1330416.0,
+        "useful_work": 5760,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q32/kv32/exp",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q32/kv32/subtract"
+        ],
+        "resource": "sfu",
+        "ready_at": 228096.0,
+        "start": 1329408.0,
+        "end": 1347840.0,
+        "useful_work": 3264,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 18432.0,
+        "initial_wait_ticks": 1101312.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1101312.0
+      },
+      {
+        "name": "q32/kv16/sum_update",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q32/kv16/alpha",
+          "q32/kv0/sum",
+          "q32/kv16/sum"
+        ],
+        "resource": "cuda",
+        "ready_at": 1330416.0,
+        "start": 1330416.0,
+        "end": 1330704.0,
+        "useful_work": 768,
+        "allocated_work": 768,
+        "parallelism": 768,
+        "execution_ticks": 288.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q32/kv32/alpha",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q32/kv32/max_delta"
+        ],
+        "resource": "sfu",
+        "ready_at": 228240.0,
+        "start": 1347840.0,
+        "end": 1348992.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 1152.0,
+        "initial_wait_ticks": 1119600.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1119600.0
+      },
+      {
+        "name": "q32/kv32/sum",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q32/kv32/exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 1347840.0,
+        "start": 1347840.0,
+        "end": 1350000.0,
+        "useful_work": 2880,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv0/exp",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q48/kv0/subtract"
+        ],
+        "resource": "sfu",
+        "ready_at": 264816.0,
+        "start": 1348992.0,
+        "end": 1367424.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 18432.0,
+        "initial_wait_ticks": 1084176.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1084176.0
+      },
+      {
+        "name": "q32/kv32/sum_update",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q32/kv32/alpha",
+          "q32/kv16/sum_update",
+          "q32/kv32/sum"
+        ],
+        "resource": "cuda",
+        "ready_at": 1350000.0,
+        "start": 1350000.0,
+        "end": 1350288.0,
+        "useful_work": 768,
+        "allocated_work": 768,
+        "parallelism": 768,
+        "execution_ticks": 288.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q16/kv16/pv_matmul",
+        "operator": "attention",
+        "kernel": "pv",
+        "deps": [
+          "q16/kv16/exp"
+        ],
+        "resource": "tc",
+        "ready_at": 1308672.0,
+        "start": 1363968.0,
+        "end": 1400832.0,
+        "useful_work": 1671168,
+        "allocated_work": 3145728,
+        "parallelism": 384,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 55296.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 55296.0
+      },
+      {
+        "name": "q48/kv0/sum",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q48/kv0/exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 1367424.0,
+        "start": 1367424.0,
+        "end": 1369584.0,
+        "useful_work": 5760,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv16/exp",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q48/kv16/subtract"
+        ],
+        "resource": "sfu",
+        "ready_at": 301824.0,
+        "start": 1367424.0,
+        "end": 1385856.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 18432.0,
+        "initial_wait_ticks": 1065600.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1065600.0
+      },
+      {
+        "name": "q48/kv16/alpha",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q48/kv16/max_delta"
+        ],
+        "resource": "sfu",
+        "ready_at": 301968.0,
+        "start": 1385856.0,
+        "end": 1387008.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 1152.0,
+        "initial_wait_ticks": 1083888.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1083888.0
+      },
+      {
+        "name": "q48/kv16/sum",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q48/kv16/exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 1385856.0,
+        "start": 1385856.0,
+        "end": 1388016.0,
+        "useful_work": 5760,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q0/attn/output_gate.rcp",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q0/attn/output_gate.plus_one"
+        ],
+        "resource": "sfu",
+        "ready_at": 368640.0,
+        "start": 1387008.0,
+        "end": 1681920.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 294912.0,
+        "initial_wait_ticks": 1018368.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1018368.0
+      },
+      {
+        "name": "q48/kv16/sum_update",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q48/kv16/alpha",
+          "q48/kv0/sum",
+          "q48/kv16/sum"
+        ],
+        "resource": "cuda",
+        "ready_at": 1388016.0,
+        "start": 1388016.0,
+        "end": 1388304.0,
+        "useful_work": 768,
+        "allocated_work": 768,
+        "parallelism": 768,
+        "execution_ticks": 288.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q16/kv16/output_update",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q16/kv16/alpha",
+          "q16/kv0/pv_matmul",
+          "q16/kv16/pv_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 1400832.0,
+        "start": 1400832.0,
+        "end": 1474560.0,
+        "useful_work": 196608,
+        "allocated_work": 196608,
+        "parallelism": 196608,
+        "execution_ticks": 73728.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q32/kv16/pv_matmul",
+        "operator": "attention",
+        "kernel": "pv",
+        "deps": [
+          "q32/kv16/exp"
+        ],
+        "resource": "tc",
+        "ready_at": 1328256.0,
+        "start": 1400832.0,
+        "end": 1437696.0,
+        "useful_work": 3145728,
+        "allocated_work": 3145728,
+        "parallelism": 384,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 72576.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 72576.0
+      },
+      {
+        "name": "q32/kv32/pv_matmul",
+        "operator": "attention",
+        "kernel": "pv",
+        "deps": [
+          "q32/kv32/exp"
+        ],
+        "resource": "tc",
+        "ready_at": 1347840.0,
+        "start": 1437696.0,
+        "end": 1474560.0,
+        "useful_work": 1671168,
+        "allocated_work": 3145728,
+        "parallelism": 384,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 89856.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 89856.0
+      },
+      {
+        "name": "q32/kv16/output_update",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q32/kv16/alpha",
+          "q32/kv0/pv_matmul",
+          "q32/kv16/pv_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 1437696.0,
+        "start": 1474560.0,
+        "end": 1548288.0,
+        "useful_work": 196608,
+        "allocated_work": 196608,
+        "parallelism": 196608,
+        "execution_ticks": 73728.0,
+        "initial_wait_ticks": 36864.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 36864.0
+      },
+      {
+        "name": "q48/kv0/pv_matmul",
+        "operator": "attention",
+        "kernel": "pv",
+        "deps": [
+          "q48/kv0/exp"
+        ],
+        "resource": "tc",
+        "ready_at": 1367424.0,
+        "start": 1474560.0,
+        "end": 1511424.0,
+        "useful_work": 3145728,
+        "allocated_work": 3145728,
+        "parallelism": 384,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 107136.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 107136.0
+      },
+      {
+        "name": "q48/kv16/pv_matmul",
+        "operator": "attention",
+        "kernel": "pv",
+        "deps": [
+          "q48/kv16/exp"
+        ],
+        "resource": "tc",
+        "ready_at": 1385856.0,
+        "start": 1511424.0,
+        "end": 1548288.0,
+        "useful_work": 3145728,
+        "allocated_work": 3145728,
+        "parallelism": 384,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 125568.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 125568.0
+      },
+      {
+        "name": "q32/kv32/output_update",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q32/kv32/alpha",
+          "q32/kv16/output_update",
+          "q32/kv32/pv_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 1548288.0,
+        "start": 1548288.0,
+        "end": 1622016.0,
+        "useful_work": 196608,
+        "allocated_work": 196608,
+        "parallelism": 196608,
+        "execution_ticks": 73728.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv16/output_update",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q48/kv16/alpha",
+          "q48/kv0/pv_matmul",
+          "q48/kv16/pv_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 1548288.0,
+        "start": 1622016.0,
+        "end": 1695744.0,
+        "useful_work": 196608,
+        "allocated_work": 196608,
+        "parallelism": 196608,
+        "execution_ticks": 73728.0,
+        "initial_wait_ticks": 73728.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 73728.0
+      },
+      {
+        "name": "q48/kv32/exp",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q48/kv32/subtract"
+        ],
+        "resource": "sfu",
+        "ready_at": 380016.0,
+        "start": 1681920.0,
+        "end": 1700352.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 18432.0,
+        "initial_wait_ticks": 1301904.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1301904.0
+      },
+      {
+        "name": "q48/kv32/alpha",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q48/kv32/max_delta"
+        ],
+        "resource": "sfu",
+        "ready_at": 380160.0,
+        "start": 1700352.0,
+        "end": 1701504.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 1152.0,
+        "initial_wait_ticks": 1320192.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1320192.0
+      },
+      {
+        "name": "q48/kv32/pv_matmul",
+        "operator": "attention",
+        "kernel": "pv",
+        "deps": [
+          "q48/kv32/exp"
+        ],
+        "resource": "tc",
+        "ready_at": 1700352.0,
+        "start": 1700352.0,
+        "end": 1737216.0,
+        "useful_work": 3145728,
+        "allocated_work": 3145728,
+        "parallelism": 384,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv32/sum",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q48/kv32/exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 1700352.0,
+        "start": 1700352.0,
+        "end": 1702512.0,
+        "useful_work": 5760,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv48/exp",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q48/kv48/subtract"
+        ],
+        "resource": "sfu",
+        "ready_at": 382608.0,
+        "start": 1701504.0,
+        "end": 1719936.0,
+        "useful_work": 3264,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 18432.0,
+        "initial_wait_ticks": 1318896.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1318896.0
+      },
+      {
+        "name": "q48/kv32/sum_update",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q48/kv32/alpha",
+          "q48/kv16/sum_update",
+          "q48/kv32/sum"
+        ],
+        "resource": "cuda",
+        "ready_at": 1702512.0,
+        "start": 1702512.0,
+        "end": 1702800.0,
+        "useful_work": 768,
+        "allocated_work": 768,
+        "parallelism": 768,
+        "execution_ticks": 288.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv48/alpha",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q48/kv48/max_delta"
+        ],
+        "resource": "sfu",
+        "ready_at": 382752.0,
+        "start": 1719936.0,
+        "end": 1721088.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 1152.0,
+        "initial_wait_ticks": 1337184.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1337184.0
+      },
+      {
+        "name": "q48/kv48/sum",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q48/kv48/exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 1719936.0,
+        "start": 1719936.0,
+        "end": 1722096.0,
+        "useful_work": 2880,
+        "allocated_work": 5760,
+        "parallelism": 384,
+        "execution_ticks": 2160.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv0/exp",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q64/kv0/subtract"
+        ],
+        "resource": "sfu",
+        "ready_at": 405927.0,
+        "start": 1721088.0,
+        "end": 1722240.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 1152.0,
+        "initial_wait_ticks": 1315161.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1315161.0
+      },
+      {
+        "name": "q48/kv48/sum_update",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q48/kv48/alpha",
+          "q48/kv32/sum_update",
+          "q48/kv48/sum"
+        ],
+        "resource": "cuda",
+        "ready_at": 1722096.0,
+        "start": 1722096.0,
+        "end": 1722384.0,
+        "useful_work": 768,
+        "allocated_work": 768,
+        "parallelism": 768,
+        "execution_ticks": 288.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv16/exp",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q64/kv16/subtract"
+        ],
+        "resource": "sfu",
+        "ready_at": 442800.0,
+        "start": 1722240.0,
+        "end": 1723392.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 1152.0,
+        "initial_wait_ticks": 1279440.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1279440.0
+      },
+      {
+        "name": "q64/kv0/sum",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q64/kv0/exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 1722240.0,
+        "start": 1722384.0,
+        "end": 1722519.0,
+        "useful_work": 360,
+        "allocated_work": 360,
+        "parallelism": 24,
+        "execution_ticks": 135.0,
+        "initial_wait_ticks": 144.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 144.0
+      },
+      {
+        "name": "q64/kv16/alpha",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q64/kv16/max_delta"
+        ],
+        "resource": "sfu",
+        "ready_at": 442809.0,
+        "start": 1723392.0,
+        "end": 1723464.0,
+        "useful_work": 24,
+        "allocated_work": 24,
+        "parallelism": 24,
+        "execution_ticks": 72.0,
+        "initial_wait_ticks": 1280583.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1280583.0
+      },
+      {
+        "name": "q64/kv16/sum",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q64/kv16/exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 1723392.0,
+        "start": 1723392.0,
+        "end": 1723527.0,
+        "useful_work": 360,
+        "allocated_work": 360,
+        "parallelism": 24,
+        "execution_ticks": 135.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv32/exp",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q64/kv32/subtract"
+        ],
+        "resource": "sfu",
+        "ready_at": 479664.0,
+        "start": 1723464.0,
+        "end": 1724616.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 1152.0,
+        "initial_wait_ticks": 1243800.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1243800.0
+      },
+      {
+        "name": "q64/kv16/sum_update",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q64/kv16/alpha",
+          "q64/kv0/sum",
+          "q64/kv16/sum"
+        ],
+        "resource": "cuda",
+        "ready_at": 1723527.0,
+        "start": 1723527.0,
+        "end": 1723545.0,
+        "useful_work": 48,
+        "allocated_work": 48,
+        "parallelism": 48,
+        "execution_ticks": 18.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv32/alpha",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q64/kv32/max_delta"
+        ],
+        "resource": "sfu",
+        "ready_at": 479673.0,
+        "start": 1724616.0,
+        "end": 1724688.0,
+        "useful_work": 24,
+        "allocated_work": 24,
+        "parallelism": 24,
+        "execution_ticks": 72.0,
+        "initial_wait_ticks": 1244943.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1244943.0
+      },
+      {
+        "name": "q64/kv32/sum",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q64/kv32/exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 1724616.0,
+        "start": 1724616.0,
+        "end": 1724751.0,
+        "useful_work": 360,
+        "allocated_work": 360,
+        "parallelism": 24,
+        "execution_ticks": 135.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv48/exp",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q64/kv48/subtract"
+        ],
+        "resource": "sfu",
+        "ready_at": 516528.0,
+        "start": 1724688.0,
+        "end": 1725840.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 1152.0,
+        "initial_wait_ticks": 1208160.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1208160.0
+      },
+      {
+        "name": "q64/kv32/sum_update",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q64/kv32/alpha",
+          "q64/kv16/sum_update",
+          "q64/kv32/sum"
+        ],
+        "resource": "cuda",
+        "ready_at": 1724751.0,
+        "start": 1724751.0,
+        "end": 1724769.0,
+        "useful_work": 48,
+        "allocated_work": 48,
+        "parallelism": 48,
+        "execution_ticks": 18.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv48/alpha",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q64/kv48/max_delta"
+        ],
+        "resource": "sfu",
+        "ready_at": 516537.0,
+        "start": 1725840.0,
+        "end": 1725912.0,
+        "useful_work": 24,
+        "allocated_work": 24,
+        "parallelism": 24,
+        "execution_ticks": 72.0,
+        "initial_wait_ticks": 1209303.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1209303.0
+      },
+      {
+        "name": "q64/kv48/sum",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q64/kv48/exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 1725840.0,
+        "start": 1725840.0,
+        "end": 1725975.0,
+        "useful_work": 360,
+        "allocated_work": 360,
+        "parallelism": 24,
+        "execution_ticks": 135.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv64/exp",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q64/kv64/subtract"
+        ],
+        "resource": "sfu",
+        "ready_at": 552987.0,
+        "start": 1725912.0,
+        "end": 1725984.0,
+        "useful_work": 24,
+        "allocated_work": 24,
+        "parallelism": 24,
+        "execution_ticks": 72.0,
+        "initial_wait_ticks": 1172925.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1172925.0
+      },
+      {
+        "name": "q64/kv48/sum_update",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q64/kv48/alpha",
+          "q64/kv32/sum_update",
+          "q64/kv48/sum"
+        ],
+        "resource": "cuda",
+        "ready_at": 1725975.0,
+        "start": 1725975.0,
+        "end": 1725993.0,
+        "useful_work": 48,
+        "allocated_work": 48,
+        "parallelism": 48,
+        "execution_ticks": 18.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv64/alpha",
+        "operator": "attention",
+        "kernel": "softmax_exp",
+        "deps": [
+          "q64/kv64/max_delta"
+        ],
+        "resource": "sfu",
+        "ready_at": 552996.0,
+        "start": 1725984.0,
+        "end": 1726056.0,
+        "useful_work": 24,
+        "allocated_work": 24,
+        "parallelism": 24,
+        "execution_ticks": 72.0,
+        "initial_wait_ticks": 1172988.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1172988.0
+      },
+      {
+        "name": "q64/kv64/sum",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q64/kv64/exp"
+        ],
+        "resource": "cuda",
+        "ready_at": 1725984.0,
+        "start": 1725984.0,
+        "end": 1725984.0,
+        "useful_work": 0,
+        "allocated_work": 0,
+        "parallelism": 1,
+        "execution_ticks": 0.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q16/attn/output_gate.rcp",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q16/attn/output_gate.plus_one"
+        ],
+        "resource": "sfu",
+        "ready_at": 663552.0,
+        "start": 1726056.0,
+        "end": 2020968.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 294912.0,
+        "initial_wait_ticks": 1062504.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1062504.0
+      },
+      {
+        "name": "q64/kv64/sum_update",
+        "operator": "attention",
+        "kernel": "softmax_sum",
+        "deps": [
+          "q64/kv64/alpha",
+          "q64/kv48/sum_update",
+          "q64/kv64/sum"
+        ],
+        "resource": "cuda",
+        "ready_at": 1726056.0,
+        "start": 1726056.0,
+        "end": 1726074.0,
+        "useful_work": 48,
+        "allocated_work": 48,
+        "parallelism": 48,
+        "execution_ticks": 18.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv32/output_update",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q48/kv32/alpha",
+          "q48/kv16/output_update",
+          "q48/kv32/pv_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 1737216.0,
+        "start": 1737216.0,
+        "end": 1810944.0,
+        "useful_work": 196608,
+        "allocated_work": 196608,
+        "parallelism": 196608,
+        "execution_ticks": 73728.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q48/kv48/pv_matmul",
+        "operator": "attention",
+        "kernel": "pv",
+        "deps": [
+          "q48/kv48/exp"
+        ],
+        "resource": "tc",
+        "ready_at": 1719936.0,
+        "start": 1737216.0,
+        "end": 1774080.0,
+        "useful_work": 1671168,
+        "allocated_work": 3145728,
+        "parallelism": 384,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 17280.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 17280.0
+      },
+      {
+        "name": "q64/kv0/pv_matmul",
+        "operator": "attention",
+        "kernel": "pv",
+        "deps": [
+          "q64/kv0/exp"
+        ],
+        "resource": "tc",
+        "ready_at": 1722240.0,
+        "start": 1774080.0,
+        "end": 1810944.0,
+        "useful_work": 196608,
+        "allocated_work": 3145728,
+        "parallelism": 384,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 51840.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 51840.0
+      },
+      {
+        "name": "q48/kv48/output_update",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q48/kv48/alpha",
+          "q48/kv32/output_update",
+          "q48/kv48/pv_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 1810944.0,
+        "start": 1810944.0,
+        "end": 1884672.0,
+        "useful_work": 196608,
+        "allocated_work": 196608,
+        "parallelism": 196608,
+        "execution_ticks": 73728.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv16/pv_matmul",
+        "operator": "attention",
+        "kernel": "pv",
+        "deps": [
+          "q64/kv16/exp"
+        ],
+        "resource": "tc",
+        "ready_at": 1723392.0,
+        "start": 1810944.0,
+        "end": 1847808.0,
+        "useful_work": 196608,
+        "allocated_work": 3145728,
+        "parallelism": 384,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 87552.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 87552.0
+      },
+      {
+        "name": "q64/kv32/pv_matmul",
+        "operator": "attention",
+        "kernel": "pv",
+        "deps": [
+          "q64/kv32/exp"
+        ],
+        "resource": "tc",
+        "ready_at": 1724616.0,
+        "start": 1847808.0,
+        "end": 1884672.0,
+        "useful_work": 196608,
+        "allocated_work": 3145728,
+        "parallelism": 384,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 123192.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 123192.0
+      },
+      {
+        "name": "q64/kv16/output_update",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q64/kv16/alpha",
+          "q64/kv0/pv_matmul",
+          "q64/kv16/pv_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 1847808.0,
+        "start": 1884672.0,
+        "end": 1889280.0,
+        "useful_work": 12288,
+        "allocated_work": 12288,
+        "parallelism": 12288,
+        "execution_ticks": 4608.0,
+        "initial_wait_ticks": 36864.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 36864.0
+      },
+      {
+        "name": "q64/kv48/pv_matmul",
+        "operator": "attention",
+        "kernel": "pv",
+        "deps": [
+          "q64/kv48/exp"
+        ],
+        "resource": "tc",
+        "ready_at": 1725840.0,
+        "start": 1884672.0,
+        "end": 1921536.0,
+        "useful_work": 196608,
+        "allocated_work": 3145728,
+        "parallelism": 384,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 158832.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 158832.0
+      },
+      {
+        "name": "q64/kv32/output_update",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q64/kv32/alpha",
+          "q64/kv16/output_update",
+          "q64/kv32/pv_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 1889280.0,
+        "start": 1889280.0,
+        "end": 1893888.0,
+        "useful_work": 12288,
+        "allocated_work": 12288,
+        "parallelism": 12288,
+        "execution_ticks": 4608.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv48/output_update",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q64/kv48/alpha",
+          "q64/kv32/output_update",
+          "q64/kv48/pv_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 1921536.0,
+        "start": 1921536.0,
+        "end": 1926144.0,
+        "useful_work": 12288,
+        "allocated_work": 12288,
+        "parallelism": 12288,
+        "execution_ticks": 4608.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q64/kv64/pv_matmul",
+        "operator": "attention",
+        "kernel": "pv",
+        "deps": [
+          "q64/kv64/exp"
+        ],
+        "resource": "tc",
+        "ready_at": 1725984.0,
+        "start": 1921536.0,
+        "end": 1958400.0,
+        "useful_work": 12288,
+        "allocated_work": 3145728,
+        "parallelism": 384,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 195552.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 195552.0
+      },
+      {
+        "name": "q64/kv64/output_update",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q64/kv64/alpha",
+          "q64/kv48/output_update",
+          "q64/kv64/pv_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 1958400.0,
+        "start": 1958400.0,
+        "end": 1963008.0,
+        "useful_work": 12288,
+        "allocated_work": 12288,
+        "parallelism": 12288,
+        "execution_ticks": 4608.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q32/attn/output_gate.rcp",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q32/attn/output_gate.plus_one"
+        ],
+        "resource": "sfu",
+        "ready_at": 958464.0,
+        "start": 2020968.0,
+        "end": 2315880.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 294912.0,
+        "initial_wait_ticks": 1062504.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1062504.0
+      },
+      {
+        "name": "q48/attn/output_gate.rcp",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q48/attn/output_gate.plus_one"
+        ],
+        "resource": "sfu",
+        "ready_at": 1253376.0,
+        "start": 2315880.0,
+        "end": 2610792.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 294912.0,
+        "initial_wait_ticks": 1062504.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1062504.0
+      },
+      {
+        "name": "q64/attn/output_gate.rcp",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q64/attn/output_gate.plus_one"
+        ],
+        "resource": "sfu",
+        "ready_at": 1255680.0,
+        "start": 2610792.0,
+        "end": 2629224.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 18432.0,
+        "initial_wait_ticks": 1355112.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1355112.0
+      },
+      {
+        "name": "q0/attn/reciprocal",
+        "operator": "attention",
+        "kernel": "softmax_reciprocal",
+        "deps": [
+          "q0/kv0/sum"
+        ],
+        "resource": "sfu",
+        "ready_at": 1257840.0,
+        "start": 2629224.0,
+        "end": 2630376.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 1152.0,
+        "initial_wait_ticks": 1371384.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1371384.0
+      },
+      {
+        "name": "q0/attn/normalize_output",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q0/attn/reciprocal",
+          "q0/kv0/pv_matmul"
+        ],
+        "resource": "cuda",
+        "ready_at": 2630376.0,
+        "start": 2630376.0,
+        "end": 2667240.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 0.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 0.0
+      },
+      {
+        "name": "q16/attn/reciprocal",
+        "operator": "attention",
+        "kernel": "softmax_reciprocal",
+        "deps": [
+          "q16/kv16/sum_update"
+        ],
+        "resource": "sfu",
+        "ready_at": 1311120.0,
+        "start": 2630376.0,
+        "end": 2631528.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 1152.0,
+        "initial_wait_ticks": 1319256.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1319256.0
+      },
+      {
+        "name": "q32/attn/reciprocal",
+        "operator": "attention",
+        "kernel": "softmax_reciprocal",
+        "deps": [
+          "q32/kv32/sum_update"
+        ],
+        "resource": "sfu",
+        "ready_at": 1350288.0,
+        "start": 2631528.0,
+        "end": 2632680.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 1152.0,
+        "initial_wait_ticks": 1281240.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 1281240.0
+      },
+      {
+        "name": "q48/attn/reciprocal",
+        "operator": "attention",
+        "kernel": "softmax_reciprocal",
+        "deps": [
+          "q48/kv48/sum_update"
+        ],
+        "resource": "sfu",
+        "ready_at": 1722384.0,
+        "start": 2632680.0,
+        "end": 2633832.0,
+        "useful_work": 384,
+        "allocated_work": 384,
+        "parallelism": 384,
+        "execution_ticks": 1152.0,
+        "initial_wait_ticks": 910296.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 910296.0
+      },
+      {
+        "name": "q64/attn/reciprocal",
+        "operator": "attention",
+        "kernel": "softmax_reciprocal",
+        "deps": [
+          "q64/kv64/sum_update"
+        ],
+        "resource": "sfu",
+        "ready_at": 1726074.0,
+        "start": 2633832.0,
+        "end": 2633904.0,
+        "useful_work": 24,
+        "allocated_work": 24,
+        "parallelism": 24,
+        "execution_ticks": 72.0,
+        "initial_wait_ticks": 907758.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 907758.0
+      },
+      {
+        "name": "q16/attn/normalize_output",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q16/attn/reciprocal",
+          "q16/kv16/output_update"
+        ],
+        "resource": "cuda",
+        "ready_at": 2631528.0,
+        "start": 2667240.0,
+        "end": 2704104.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 35712.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 35712.0
+      },
+      {
+        "name": "q32/attn/normalize_output",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q32/attn/reciprocal",
+          "q32/kv32/output_update"
+        ],
+        "resource": "cuda",
+        "ready_at": 2632680.0,
+        "start": 2704104.0,
+        "end": 2740968.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 71424.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 71424.0
+      },
+      {
+        "name": "q48/attn/normalize_output",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q48/attn/reciprocal",
+          "q48/kv48/output_update"
+        ],
+        "resource": "cuda",
+        "ready_at": 2633832.0,
+        "start": 2740968.0,
+        "end": 2777832.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 107136.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 107136.0
+      },
+      {
+        "name": "q64/attn/normalize_output",
+        "operator": "attention",
+        "kernel": "softmax_scale",
+        "deps": [
+          "q64/attn/reciprocal",
+          "q64/kv64/output_update"
+        ],
+        "resource": "cuda",
+        "ready_at": 2633904.0,
+        "start": 2777832.0,
+        "end": 2780136.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 143928.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 143928.0
+      },
+      {
+        "name": "q0/attn/gated_output",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q0/attn/normalize_output",
+          "q0/attn/output_gate.rcp"
+        ],
+        "resource": "cuda",
+        "ready_at": 2667240.0,
+        "start": 2780136.0,
+        "end": 2817000.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 112896.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 112896.0
+      },
+      {
+        "name": "q16/attn/gated_output",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q16/attn/normalize_output",
+          "q16/attn/output_gate.rcp"
+        ],
+        "resource": "cuda",
+        "ready_at": 2704104.0,
+        "start": 2817000.0,
+        "end": 2853864.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 112896.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 112896.0
+      },
+      {
+        "name": "q32/attn/gated_output",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q32/attn/normalize_output",
+          "q32/attn/output_gate.rcp"
+        ],
+        "resource": "cuda",
+        "ready_at": 2740968.0,
+        "start": 2853864.0,
+        "end": 2890728.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 112896.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 112896.0
+      },
+      {
+        "name": "q48/attn/gated_output",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q48/attn/normalize_output",
+          "q48/attn/output_gate.rcp"
+        ],
+        "resource": "cuda",
+        "ready_at": 2777832.0,
+        "start": 2890728.0,
+        "end": 2927592.0,
+        "useful_work": 98304,
+        "allocated_work": 98304,
+        "parallelism": 98304,
+        "execution_ticks": 36864.0,
+        "initial_wait_ticks": 112896.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 112896.0
+      },
+      {
+        "name": "q64/attn/gated_output",
+        "operator": "attention",
+        "kernel": "output_gate",
+        "deps": [
+          "q64/attn/normalize_output",
+          "q64/attn/output_gate.rcp"
+        ],
+        "resource": "cuda",
+        "ready_at": 2780136.0,
+        "start": 2927592.0,
+        "end": 2929896.0,
+        "useful_work": 6144,
+        "allocated_work": 6144,
+        "parallelism": 6144,
+        "execution_ticks": 2304.0,
+        "initial_wait_ticks": 147456.0,
+        "redispatch_wait_ticks": 0.0,
+        "wait_ticks": 147456.0
+      }
+    ],
+    "dispatches": [
+      {
+        "stage": "q0/attn/output_gate.neg",
+        "resource": "cuda",
+        "queued_at": 0.0,
+        "wait_ticks": 0.0,
+        "start": 0.0,
+        "end": 36864.0,
+        "slots": 8,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q0/kv0/qk_matmul",
+        "resource": "tc",
+        "queued_at": 0.0,
+        "wait_ticks": 0.0,
+        "start": 0.0,
+        "end": 36864.0,
+        "slots": 8,
+        "useful_work": 1671168.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q0/attn/output_gate.exp",
+        "resource": "sfu",
+        "queued_at": 36864.0,
+        "wait_ticks": 0.0,
+        "start": 36864.0,
+        "end": 331776.0,
+        "slots": 4,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q16/attn/output_gate.neg",
+        "resource": "cuda",
+        "queued_at": 0.0,
+        "wait_ticks": 36864.0,
+        "start": 36864.0,
+        "end": 73728.0,
+        "slots": 8,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q16/kv0/qk_matmul",
+        "resource": "tc",
+        "queued_at": 0.0,
+        "wait_ticks": 36864.0,
+        "start": 36864.0,
+        "end": 73728.0,
+        "slots": 8,
+        "useful_work": 3145728.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q16/kv16/qk_matmul",
+        "resource": "tc",
+        "queued_at": 0.0,
+        "wait_ticks": 73728.0,
+        "start": 73728.0,
+        "end": 110592.0,
+        "slots": 8,
+        "useful_work": 1671168.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q32/attn/output_gate.neg",
+        "resource": "cuda",
+        "queued_at": 0.0,
+        "wait_ticks": 73728.0,
+        "start": 73728.0,
+        "end": 110592.0,
+        "slots": 8,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q32/kv0/qk_matmul",
+        "resource": "tc",
+        "queued_at": 0.0,
+        "wait_ticks": 110592.0,
+        "start": 110592.0,
+        "end": 147456.0,
+        "slots": 8,
+        "useful_work": 3145728.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q48/attn/output_gate.neg",
+        "resource": "cuda",
+        "queued_at": 0.0,
+        "wait_ticks": 110592.0,
+        "start": 110592.0,
+        "end": 147456.0,
+        "slots": 8,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q32/kv16/qk_matmul",
+        "resource": "tc",
+        "queued_at": 0.0,
+        "wait_ticks": 147456.0,
+        "start": 147456.0,
+        "end": 184320.0,
+        "slots": 8,
+        "useful_work": 3145728.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q64/attn/output_gate.neg",
+        "resource": "cuda",
+        "queued_at": 0.0,
+        "wait_ticks": 147456.0,
+        "start": 147456.0,
+        "end": 149760.0,
+        "slots": 8,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q0/kv0/scale_mask",
+        "resource": "cuda",
+        "queued_at": 36864.0,
+        "wait_ticks": 112896.0,
+        "start": 149760.0,
+        "end": 152064.0,
+        "slots": 8,
+        "useful_work": 3264.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q16/kv0/scale_mask",
+        "resource": "cuda",
+        "queued_at": 73728.0,
+        "wait_ticks": 78336.0,
+        "start": 152064.0,
+        "end": 154368.0,
+        "slots": 8,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q16/kv16/scale_mask",
+        "resource": "cuda",
+        "queued_at": 110592.0,
+        "wait_ticks": 43776.0,
+        "start": 154368.0,
+        "end": 156672.0,
+        "slots": 8,
+        "useful_work": 3264.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q32/kv0/scale_mask",
+        "resource": "cuda",
+        "queued_at": 147456.0,
+        "wait_ticks": 9216.0,
+        "start": 156672.0,
+        "end": 158976.0,
+        "slots": 8,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q0/kv0/max",
+        "resource": "cuda",
+        "queued_at": 152064.0,
+        "wait_ticks": 6912.0,
+        "start": 158976.0,
+        "end": 161136.0,
+        "slots": 8,
+        "useful_work": 2880.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q16/kv0/max",
+        "resource": "cuda",
+        "queued_at": 154368.0,
+        "wait_ticks": 6768.0,
+        "start": 161136.0,
+        "end": 163296.0,
+        "slots": 8,
+        "useful_work": 5760.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q16/kv16/max",
+        "resource": "cuda",
+        "queued_at": 156672.0,
+        "wait_ticks": 6624.0,
+        "start": 163296.0,
+        "end": 165456.0,
+        "slots": 8,
+        "useful_work": 2880.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q32/kv0/max",
+        "resource": "cuda",
+        "queued_at": 158976.0,
+        "wait_ticks": 6480.0,
+        "start": 165456.0,
+        "end": 167616.0,
+        "slots": 8,
+        "useful_work": 5760.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q0/kv0/subtract",
+        "resource": "cuda",
+        "queued_at": 161136.0,
+        "wait_ticks": 6480.0,
+        "start": 167616.0,
+        "end": 169920.0,
+        "slots": 8,
+        "useful_work": 3264.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q16/kv0/subtract",
+        "resource": "cuda",
+        "queued_at": 163296.0,
+        "wait_ticks": 6624.0,
+        "start": 169920.0,
+        "end": 172224.0,
+        "slots": 8,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q16/kv16/running_max",
+        "resource": "cuda",
+        "queued_at": 165456.0,
+        "wait_ticks": 6768.0,
+        "start": 172224.0,
+        "end": 172368.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q32/kv0/subtract",
+        "resource": "cuda",
+        "queued_at": 167616.0,
+        "wait_ticks": 4752.0,
+        "start": 172368.0,
+        "end": 174672.0,
+        "slots": 8,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q16/kv16/subtract",
+        "resource": "cuda",
+        "queued_at": 172368.0,
+        "wait_ticks": 2304.0,
+        "start": 174672.0,
+        "end": 176976.0,
+        "slots": 8,
+        "useful_work": 3264.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q16/kv16/max_delta",
+        "resource": "cuda",
+        "queued_at": 172368.0,
+        "wait_ticks": 4608.0,
+        "start": 176976.0,
+        "end": 177120.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q32/kv16/scale_mask",
+        "resource": "cuda",
+        "queued_at": 184320.0,
+        "wait_ticks": 0.0,
+        "start": 184320.0,
+        "end": 186624.0,
+        "slots": 8,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q32/kv32/qk_matmul",
+        "resource": "tc",
+        "queued_at": 0.0,
+        "wait_ticks": 184320.0,
+        "start": 184320.0,
+        "end": 221184.0,
+        "slots": 8,
+        "useful_work": 1671168.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q32/kv16/max",
+        "resource": "cuda",
+        "queued_at": 186624.0,
+        "wait_ticks": 0.0,
+        "start": 186624.0,
+        "end": 188784.0,
+        "slots": 8,
+        "useful_work": 5760.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q32/kv16/running_max",
+        "resource": "cuda",
+        "queued_at": 188784.0,
+        "wait_ticks": 0.0,
+        "start": 188784.0,
+        "end": 188928.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q32/kv16/subtract",
+        "resource": "cuda",
+        "queued_at": 188928.0,
+        "wait_ticks": 0.0,
+        "start": 188928.0,
+        "end": 191232.0,
+        "slots": 8,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q32/kv16/max_delta",
+        "resource": "cuda",
+        "queued_at": 188928.0,
+        "wait_ticks": 2304.0,
+        "start": 191232.0,
+        "end": 191376.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q32/kv32/scale_mask",
+        "resource": "cuda",
+        "queued_at": 221184.0,
+        "wait_ticks": 0.0,
+        "start": 221184.0,
+        "end": 223488.0,
+        "slots": 8,
+        "useful_work": 3264.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q48/kv0/qk_matmul",
+        "resource": "tc",
+        "queued_at": 0.0,
+        "wait_ticks": 221184.0,
+        "start": 221184.0,
+        "end": 258048.0,
+        "slots": 8,
+        "useful_work": 3145728.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q32/kv32/max",
+        "resource": "cuda",
+        "queued_at": 223488.0,
+        "wait_ticks": 0.0,
+        "start": 223488.0,
+        "end": 225648.0,
+        "slots": 8,
+        "useful_work": 2880.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q32/kv32/running_max",
+        "resource": "cuda",
+        "queued_at": 225648.0,
+        "wait_ticks": 0.0,
+        "start": 225648.0,
+        "end": 225792.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q32/kv32/subtract",
+        "resource": "cuda",
+        "queued_at": 225792.0,
+        "wait_ticks": 0.0,
+        "start": 225792.0,
+        "end": 228096.0,
+        "slots": 8,
+        "useful_work": 3264.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q32/kv32/max_delta",
+        "resource": "cuda",
+        "queued_at": 225792.0,
+        "wait_ticks": 2304.0,
+        "start": 228096.0,
+        "end": 228240.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q48/kv0/scale_mask",
+        "resource": "cuda",
+        "queued_at": 258048.0,
+        "wait_ticks": 0.0,
+        "start": 258048.0,
+        "end": 260352.0,
+        "slots": 8,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q48/kv16/qk_matmul",
+        "resource": "tc",
+        "queued_at": 0.0,
+        "wait_ticks": 258048.0,
+        "start": 258048.0,
+        "end": 294912.0,
+        "slots": 8,
+        "useful_work": 3145728.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q48/kv0/max",
+        "resource": "cuda",
+        "queued_at": 260352.0,
+        "wait_ticks": 0.0,
+        "start": 260352.0,
+        "end": 262512.0,
+        "slots": 8,
+        "useful_work": 5760.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q48/kv0/subtract",
+        "resource": "cuda",
+        "queued_at": 262512.0,
+        "wait_ticks": 0.0,
+        "start": 262512.0,
+        "end": 264816.0,
+        "slots": 8,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q48/kv16/scale_mask",
+        "resource": "cuda",
+        "queued_at": 294912.0,
+        "wait_ticks": 0.0,
+        "start": 294912.0,
+        "end": 297216.0,
+        "slots": 8,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q48/kv32/qk_matmul",
+        "resource": "tc",
+        "queued_at": 0.0,
+        "wait_ticks": 294912.0,
+        "start": 294912.0,
+        "end": 331776.0,
+        "slots": 8,
+        "useful_work": 3145728.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q48/kv16/max",
+        "resource": "cuda",
+        "queued_at": 297216.0,
+        "wait_ticks": 0.0,
+        "start": 297216.0,
+        "end": 299376.0,
+        "slots": 8,
+        "useful_work": 5760.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q48/kv16/running_max",
+        "resource": "cuda",
+        "queued_at": 299376.0,
+        "wait_ticks": 0.0,
+        "start": 299376.0,
+        "end": 299520.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q48/kv16/subtract",
+        "resource": "cuda",
+        "queued_at": 299520.0,
+        "wait_ticks": 0.0,
+        "start": 299520.0,
+        "end": 301824.0,
+        "slots": 8,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q48/kv16/max_delta",
+        "resource": "cuda",
+        "queued_at": 299520.0,
+        "wait_ticks": 2304.0,
+        "start": 301824.0,
+        "end": 301968.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q0/attn/output_gate.plus_one",
+        "resource": "cuda",
+        "queued_at": 331776.0,
+        "wait_ticks": 0.0,
+        "start": 331776.0,
+        "end": 368640.0,
+        "slots": 8,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q16/attn/output_gate.exp",
+        "resource": "sfu",
+        "queued_at": 73728.0,
+        "wait_ticks": 258048.0,
+        "start": 331776.0,
+        "end": 626688.0,
+        "slots": 4,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q48/kv48/qk_matmul",
+        "resource": "tc",
+        "queued_at": 0.0,
+        "wait_ticks": 331776.0,
+        "start": 331776.0,
+        "end": 368640.0,
+        "slots": 8,
+        "useful_work": 1671168.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q48/kv32/scale_mask",
+        "resource": "cuda",
+        "queued_at": 331776.0,
+        "wait_ticks": 36864.0,
+        "start": 368640.0,
+        "end": 370944.0,
+        "slots": 8,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q64/kv0/qk_matmul",
+        "resource": "tc",
+        "queued_at": 0.0,
+        "wait_ticks": 368640.0,
+        "start": 368640.0,
+        "end": 405504.0,
+        "slots": 8,
+        "useful_work": 196608.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q48/kv48/scale_mask",
+        "resource": "cuda",
+        "queued_at": 368640.0,
+        "wait_ticks": 2304.0,
+        "start": 370944.0,
+        "end": 373248.0,
+        "slots": 8,
+        "useful_work": 3264.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q48/kv32/max",
+        "resource": "cuda",
+        "queued_at": 370944.0,
+        "wait_ticks": 2304.0,
+        "start": 373248.0,
+        "end": 375408.0,
+        "slots": 8,
+        "useful_work": 5760.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q48/kv48/max",
+        "resource": "cuda",
+        "queued_at": 373248.0,
+        "wait_ticks": 2160.0,
+        "start": 375408.0,
+        "end": 377568.0,
+        "slots": 8,
+        "useful_work": 2880.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q48/kv32/running_max",
+        "resource": "cuda",
+        "queued_at": 375408.0,
+        "wait_ticks": 2160.0,
+        "start": 377568.0,
+        "end": 377712.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q48/kv32/subtract",
+        "resource": "cuda",
+        "queued_at": 377712.0,
+        "wait_ticks": 0.0,
+        "start": 377712.0,
+        "end": 380016.0,
+        "slots": 8,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q48/kv32/max_delta",
+        "resource": "cuda",
+        "queued_at": 377712.0,
+        "wait_ticks": 2304.0,
+        "start": 380016.0,
+        "end": 380160.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q48/kv48/running_max",
+        "resource": "cuda",
+        "queued_at": 377712.0,
+        "wait_ticks": 2448.0,
+        "start": 380160.0,
+        "end": 380304.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q48/kv48/subtract",
+        "resource": "cuda",
+        "queued_at": 380304.0,
+        "wait_ticks": 0.0,
+        "start": 380304.0,
+        "end": 382608.0,
+        "slots": 8,
+        "useful_work": 3264.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q48/kv48/max_delta",
+        "resource": "cuda",
+        "queued_at": 380304.0,
+        "wait_ticks": 2304.0,
+        "start": 382608.0,
+        "end": 382752.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q64/kv0/scale_mask",
+        "resource": "cuda",
+        "queued_at": 405504.0,
+        "wait_ticks": 0.0,
+        "start": 405504.0,
+        "end": 405648.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q64/kv16/qk_matmul",
+        "resource": "tc",
+        "queued_at": 0.0,
+        "wait_ticks": 405504.0,
+        "start": 405504.0,
+        "end": 442368.0,
+        "slots": 8,
+        "useful_work": 196608.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q64/kv0/max",
+        "resource": "cuda",
+        "queued_at": 405648.0,
+        "wait_ticks": 0.0,
+        "start": 405648.0,
+        "end": 405783.0,
+        "slots": 8,
+        "useful_work": 360.0,
+        "allocated_work": 360.0
+      },
+      {
+        "stage": "q64/kv0/subtract",
+        "resource": "cuda",
+        "queued_at": 405783.0,
+        "wait_ticks": 0.0,
+        "start": 405783.0,
+        "end": 405927.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q64/kv16/scale_mask",
+        "resource": "cuda",
+        "queued_at": 442368.0,
+        "wait_ticks": 0.0,
+        "start": 442368.0,
+        "end": 442512.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q64/kv32/qk_matmul",
+        "resource": "tc",
+        "queued_at": 0.0,
+        "wait_ticks": 442368.0,
+        "start": 442368.0,
+        "end": 479232.0,
+        "slots": 8,
+        "useful_work": 196608.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q64/kv16/max",
+        "resource": "cuda",
+        "queued_at": 442512.0,
+        "wait_ticks": 0.0,
+        "start": 442512.0,
+        "end": 442647.0,
+        "slots": 8,
+        "useful_work": 360.0,
+        "allocated_work": 360.0
+      },
+      {
+        "stage": "q64/kv16/running_max",
+        "resource": "cuda",
+        "queued_at": 442647.0,
+        "wait_ticks": 0.0,
+        "start": 442647.0,
+        "end": 442656.0,
+        "slots": 8,
+        "useful_work": 24.0,
+        "allocated_work": 24.0
+      },
+      {
+        "stage": "q64/kv16/subtract",
+        "resource": "cuda",
+        "queued_at": 442656.0,
+        "wait_ticks": 0.0,
+        "start": 442656.0,
+        "end": 442800.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q64/kv16/max_delta",
+        "resource": "cuda",
+        "queued_at": 442656.0,
+        "wait_ticks": 144.0,
+        "start": 442800.0,
+        "end": 442809.0,
+        "slots": 8,
+        "useful_work": 24.0,
+        "allocated_work": 24.0
+      },
+      {
+        "stage": "q64/kv32/scale_mask",
+        "resource": "cuda",
+        "queued_at": 479232.0,
+        "wait_ticks": 0.0,
+        "start": 479232.0,
+        "end": 479376.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q64/kv48/qk_matmul",
+        "resource": "tc",
+        "queued_at": 0.0,
+        "wait_ticks": 479232.0,
+        "start": 479232.0,
+        "end": 516096.0,
+        "slots": 8,
+        "useful_work": 196608.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q64/kv32/max",
+        "resource": "cuda",
+        "queued_at": 479376.0,
+        "wait_ticks": 0.0,
+        "start": 479376.0,
+        "end": 479511.0,
+        "slots": 8,
+        "useful_work": 360.0,
+        "allocated_work": 360.0
+      },
+      {
+        "stage": "q64/kv32/running_max",
+        "resource": "cuda",
+        "queued_at": 479511.0,
+        "wait_ticks": 0.0,
+        "start": 479511.0,
+        "end": 479520.0,
+        "slots": 8,
+        "useful_work": 24.0,
+        "allocated_work": 24.0
+      },
+      {
+        "stage": "q64/kv32/subtract",
+        "resource": "cuda",
+        "queued_at": 479520.0,
+        "wait_ticks": 0.0,
+        "start": 479520.0,
+        "end": 479664.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q64/kv32/max_delta",
+        "resource": "cuda",
+        "queued_at": 479520.0,
+        "wait_ticks": 144.0,
+        "start": 479664.0,
+        "end": 479673.0,
+        "slots": 8,
+        "useful_work": 24.0,
+        "allocated_work": 24.0
+      },
+      {
+        "stage": "q64/kv48/scale_mask",
+        "resource": "cuda",
+        "queued_at": 516096.0,
+        "wait_ticks": 0.0,
+        "start": 516096.0,
+        "end": 516240.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q64/kv64/qk_matmul",
+        "resource": "tc",
+        "queued_at": 0.0,
+        "wait_ticks": 516096.0,
+        "start": 516096.0,
+        "end": 552960.0,
+        "slots": 8,
+        "useful_work": 12288.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q64/kv48/max",
+        "resource": "cuda",
+        "queued_at": 516240.0,
+        "wait_ticks": 0.0,
+        "start": 516240.0,
+        "end": 516375.0,
+        "slots": 8,
+        "useful_work": 360.0,
+        "allocated_work": 360.0
+      },
+      {
+        "stage": "q64/kv48/running_max",
+        "resource": "cuda",
+        "queued_at": 516375.0,
+        "wait_ticks": 0.0,
+        "start": 516375.0,
+        "end": 516384.0,
+        "slots": 8,
+        "useful_work": 24.0,
+        "allocated_work": 24.0
+      },
+      {
+        "stage": "q64/kv48/subtract",
+        "resource": "cuda",
+        "queued_at": 516384.0,
+        "wait_ticks": 0.0,
+        "start": 516384.0,
+        "end": 516528.0,
+        "slots": 8,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q64/kv48/max_delta",
+        "resource": "cuda",
+        "queued_at": 516384.0,
+        "wait_ticks": 144.0,
+        "start": 516528.0,
+        "end": 516537.0,
+        "slots": 8,
+        "useful_work": 24.0,
+        "allocated_work": 24.0
+      },
+      {
+        "stage": "q64/kv64/scale_mask",
+        "resource": "cuda",
+        "queued_at": 552960.0,
+        "wait_ticks": 0.0,
+        "start": 552960.0,
+        "end": 552969.0,
+        "slots": 8,
+        "useful_work": 24.0,
+        "allocated_work": 24.0
+      },
+      {
+        "stage": "q64/kv64/max",
+        "resource": "cuda",
+        "queued_at": 552969.0,
+        "wait_ticks": 0.0,
+        "start": 552969.0,
+        "end": 552969.0,
+        "slots": 0,
+        "useful_work": 0,
+        "allocated_work": 0
+      },
+      {
+        "stage": "q64/kv64/running_max",
+        "resource": "cuda",
+        "queued_at": 552969.0,
+        "wait_ticks": 0.0,
+        "start": 552969.0,
+        "end": 552978.0,
+        "slots": 8,
+        "useful_work": 24.0,
+        "allocated_work": 24.0
+      },
+      {
+        "stage": "q64/kv64/subtract",
+        "resource": "cuda",
+        "queued_at": 552978.0,
+        "wait_ticks": 0.0,
+        "start": 552978.0,
+        "end": 552987.0,
+        "slots": 8,
+        "useful_work": 24.0,
+        "allocated_work": 24.0
+      },
+      {
+        "stage": "q64/kv64/max_delta",
+        "resource": "cuda",
+        "queued_at": 552978.0,
+        "wait_ticks": 9.0,
+        "start": 552987.0,
+        "end": 552996.0,
+        "slots": 8,
+        "useful_work": 24.0,
+        "allocated_work": 24.0
+      },
+      {
+        "stage": "q16/attn/output_gate.plus_one",
+        "resource": "cuda",
+        "queued_at": 626688.0,
+        "wait_ticks": 0.0,
+        "start": 626688.0,
+        "end": 663552.0,
+        "slots": 8,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q32/attn/output_gate.exp",
+        "resource": "sfu",
+        "queued_at": 110592.0,
+        "wait_ticks": 516096.0,
+        "start": 626688.0,
+        "end": 921600.0,
+        "slots": 4,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q32/attn/output_gate.plus_one",
+        "resource": "cuda",
+        "queued_at": 921600.0,
+        "wait_ticks": 0.0,
+        "start": 921600.0,
+        "end": 958464.0,
+        "slots": 8,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q48/attn/output_gate.exp",
+        "resource": "sfu",
+        "queued_at": 147456.0,
+        "wait_ticks": 774144.0,
+        "start": 921600.0,
+        "end": 1216512.0,
+        "slots": 4,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q48/attn/output_gate.plus_one",
+        "resource": "cuda",
+        "queued_at": 1216512.0,
+        "wait_ticks": 0.0,
+        "start": 1216512.0,
+        "end": 1253376.0,
+        "slots": 8,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q64/attn/output_gate.exp",
+        "resource": "sfu",
+        "queued_at": 149760.0,
+        "wait_ticks": 1066752.0,
+        "start": 1216512.0,
+        "end": 1234944.0,
+        "slots": 4,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q0/kv0/exp",
+        "resource": "sfu",
+        "queued_at": 169920.0,
+        "wait_ticks": 1065024.0,
+        "start": 1234944.0,
+        "end": 1253376.0,
+        "slots": 4,
+        "useful_work": 3264.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q0/kv0/pv_matmul",
+        "resource": "tc",
+        "queued_at": 1253376.0,
+        "wait_ticks": 0.0,
+        "start": 1253376.0,
+        "end": 1290240.0,
+        "slots": 8,
+        "useful_work": 1671168.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q16/kv0/exp",
+        "resource": "sfu",
+        "queued_at": 172224.0,
+        "wait_ticks": 1081152.0,
+        "start": 1253376.0,
+        "end": 1271808.0,
+        "slots": 4,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q64/attn/output_gate.plus_one",
+        "resource": "cuda",
+        "queued_at": 1234944.0,
+        "wait_ticks": 18432.0,
+        "start": 1253376.0,
+        "end": 1255680.0,
+        "slots": 8,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q0/kv0/sum",
+        "resource": "cuda",
+        "queued_at": 1253376.0,
+        "wait_ticks": 2304.0,
+        "start": 1255680.0,
+        "end": 1257840.0,
+        "slots": 8,
+        "useful_work": 2880.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q16/kv0/sum",
+        "resource": "cuda",
+        "queued_at": 1271808.0,
+        "wait_ticks": 0.0,
+        "start": 1271808.0,
+        "end": 1273968.0,
+        "slots": 8,
+        "useful_work": 5760.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q32/kv0/exp",
+        "resource": "sfu",
+        "queued_at": 174672.0,
+        "wait_ticks": 1097136.0,
+        "start": 1271808.0,
+        "end": 1290240.0,
+        "slots": 4,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q16/kv0/pv_matmul",
+        "resource": "tc",
+        "queued_at": 1271808.0,
+        "wait_ticks": 18432.0,
+        "start": 1290240.0,
+        "end": 1327104.0,
+        "slots": 8,
+        "useful_work": 3145728.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q16/kv16/exp",
+        "resource": "sfu",
+        "queued_at": 176976.0,
+        "wait_ticks": 1113264.0,
+        "start": 1290240.0,
+        "end": 1308672.0,
+        "slots": 4,
+        "useful_work": 3264.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q32/kv0/sum",
+        "resource": "cuda",
+        "queued_at": 1290240.0,
+        "wait_ticks": 0.0,
+        "start": 1290240.0,
+        "end": 1292400.0,
+        "slots": 8,
+        "useful_work": 5760.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q16/kv16/alpha",
+        "resource": "sfu",
+        "queued_at": 177120.0,
+        "wait_ticks": 1131552.0,
+        "start": 1308672.0,
+        "end": 1309824.0,
+        "slots": 4,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q16/kv16/sum",
+        "resource": "cuda",
+        "queued_at": 1308672.0,
+        "wait_ticks": 0.0,
+        "start": 1308672.0,
+        "end": 1310832.0,
+        "slots": 8,
+        "useful_work": 2880.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q32/kv16/exp",
+        "resource": "sfu",
+        "queued_at": 191232.0,
+        "wait_ticks": 1118592.0,
+        "start": 1309824.0,
+        "end": 1328256.0,
+        "slots": 4,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q16/kv16/sum_update",
+        "resource": "cuda",
+        "queued_at": 1310832.0,
+        "wait_ticks": 0.0,
+        "start": 1310832.0,
+        "end": 1311120.0,
+        "slots": 8,
+        "useful_work": 768.0,
+        "allocated_work": 768.0
+      },
+      {
+        "stage": "q32/kv0/pv_matmul",
+        "resource": "tc",
+        "queued_at": 1290240.0,
+        "wait_ticks": 36864.0,
+        "start": 1327104.0,
+        "end": 1363968.0,
+        "slots": 8,
+        "useful_work": 3145728.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q32/kv16/alpha",
+        "resource": "sfu",
+        "queued_at": 191376.0,
+        "wait_ticks": 1136880.0,
+        "start": 1328256.0,
+        "end": 1329408.0,
+        "slots": 4,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q32/kv16/sum",
+        "resource": "cuda",
+        "queued_at": 1328256.0,
+        "wait_ticks": 0.0,
+        "start": 1328256.0,
+        "end": 1330416.0,
+        "slots": 8,
+        "useful_work": 5760.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q32/kv32/exp",
+        "resource": "sfu",
+        "queued_at": 228096.0,
+        "wait_ticks": 1101312.0,
+        "start": 1329408.0,
+        "end": 1347840.0,
+        "slots": 4,
+        "useful_work": 3264.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q32/kv16/sum_update",
+        "resource": "cuda",
+        "queued_at": 1330416.0,
+        "wait_ticks": 0.0,
+        "start": 1330416.0,
+        "end": 1330704.0,
+        "slots": 8,
+        "useful_work": 768.0,
+        "allocated_work": 768.0
+      },
+      {
+        "stage": "q32/kv32/alpha",
+        "resource": "sfu",
+        "queued_at": 228240.0,
+        "wait_ticks": 1119600.0,
+        "start": 1347840.0,
+        "end": 1348992.0,
+        "slots": 4,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q32/kv32/sum",
+        "resource": "cuda",
+        "queued_at": 1347840.0,
+        "wait_ticks": 0.0,
+        "start": 1347840.0,
+        "end": 1350000.0,
+        "slots": 8,
+        "useful_work": 2880.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q48/kv0/exp",
+        "resource": "sfu",
+        "queued_at": 264816.0,
+        "wait_ticks": 1084176.0,
+        "start": 1348992.0,
+        "end": 1367424.0,
+        "slots": 4,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q32/kv32/sum_update",
+        "resource": "cuda",
+        "queued_at": 1350000.0,
+        "wait_ticks": 0.0,
+        "start": 1350000.0,
+        "end": 1350288.0,
+        "slots": 8,
+        "useful_work": 768.0,
+        "allocated_work": 768.0
+      },
+      {
+        "stage": "q16/kv16/pv_matmul",
+        "resource": "tc",
+        "queued_at": 1308672.0,
+        "wait_ticks": 55296.0,
+        "start": 1363968.0,
+        "end": 1400832.0,
+        "slots": 8,
+        "useful_work": 1671168.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q48/kv0/sum",
+        "resource": "cuda",
+        "queued_at": 1367424.0,
+        "wait_ticks": 0.0,
+        "start": 1367424.0,
+        "end": 1369584.0,
+        "slots": 8,
+        "useful_work": 5760.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q48/kv16/exp",
+        "resource": "sfu",
+        "queued_at": 301824.0,
+        "wait_ticks": 1065600.0,
+        "start": 1367424.0,
+        "end": 1385856.0,
+        "slots": 4,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q48/kv16/alpha",
+        "resource": "sfu",
+        "queued_at": 301968.0,
+        "wait_ticks": 1083888.0,
+        "start": 1385856.0,
+        "end": 1387008.0,
+        "slots": 4,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q48/kv16/sum",
+        "resource": "cuda",
+        "queued_at": 1385856.0,
+        "wait_ticks": 0.0,
+        "start": 1385856.0,
+        "end": 1388016.0,
+        "slots": 8,
+        "useful_work": 5760.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q0/attn/output_gate.rcp",
+        "resource": "sfu",
+        "queued_at": 368640.0,
+        "wait_ticks": 1018368.0,
+        "start": 1387008.0,
+        "end": 1681920.0,
+        "slots": 4,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q48/kv16/sum_update",
+        "resource": "cuda",
+        "queued_at": 1388016.0,
+        "wait_ticks": 0.0,
+        "start": 1388016.0,
+        "end": 1388304.0,
+        "slots": 8,
+        "useful_work": 768.0,
+        "allocated_work": 768.0
+      },
+      {
+        "stage": "q16/kv16/output_update",
+        "resource": "cuda",
+        "queued_at": 1400832.0,
+        "wait_ticks": 0.0,
+        "start": 1400832.0,
+        "end": 1474560.0,
+        "slots": 8,
+        "useful_work": 196608.0,
+        "allocated_work": 196608.0
+      },
+      {
+        "stage": "q32/kv16/pv_matmul",
+        "resource": "tc",
+        "queued_at": 1328256.0,
+        "wait_ticks": 72576.0,
+        "start": 1400832.0,
+        "end": 1437696.0,
+        "slots": 8,
+        "useful_work": 3145728.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q32/kv32/pv_matmul",
+        "resource": "tc",
+        "queued_at": 1347840.0,
+        "wait_ticks": 89856.0,
+        "start": 1437696.0,
+        "end": 1474560.0,
+        "slots": 8,
+        "useful_work": 1671168.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q32/kv16/output_update",
+        "resource": "cuda",
+        "queued_at": 1437696.0,
+        "wait_ticks": 36864.0,
+        "start": 1474560.0,
+        "end": 1548288.0,
+        "slots": 8,
+        "useful_work": 196608.0,
+        "allocated_work": 196608.0
+      },
+      {
+        "stage": "q48/kv0/pv_matmul",
+        "resource": "tc",
+        "queued_at": 1367424.0,
+        "wait_ticks": 107136.0,
+        "start": 1474560.0,
+        "end": 1511424.0,
+        "slots": 8,
+        "useful_work": 3145728.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q48/kv16/pv_matmul",
+        "resource": "tc",
+        "queued_at": 1385856.0,
+        "wait_ticks": 125568.0,
+        "start": 1511424.0,
+        "end": 1548288.0,
+        "slots": 8,
+        "useful_work": 3145728.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q32/kv32/output_update",
+        "resource": "cuda",
+        "queued_at": 1548288.0,
+        "wait_ticks": 0.0,
+        "start": 1548288.0,
+        "end": 1622016.0,
+        "slots": 8,
+        "useful_work": 196608.0,
+        "allocated_work": 196608.0
+      },
+      {
+        "stage": "q48/kv16/output_update",
+        "resource": "cuda",
+        "queued_at": 1548288.0,
+        "wait_ticks": 73728.0,
+        "start": 1622016.0,
+        "end": 1695744.0,
+        "slots": 8,
+        "useful_work": 196608.0,
+        "allocated_work": 196608.0
+      },
+      {
+        "stage": "q48/kv32/exp",
+        "resource": "sfu",
+        "queued_at": 380016.0,
+        "wait_ticks": 1301904.0,
+        "start": 1681920.0,
+        "end": 1700352.0,
+        "slots": 4,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q48/kv32/alpha",
+        "resource": "sfu",
+        "queued_at": 380160.0,
+        "wait_ticks": 1320192.0,
+        "start": 1700352.0,
+        "end": 1701504.0,
+        "slots": 4,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q48/kv32/pv_matmul",
+        "resource": "tc",
+        "queued_at": 1700352.0,
+        "wait_ticks": 0.0,
+        "start": 1700352.0,
+        "end": 1737216.0,
+        "slots": 8,
+        "useful_work": 3145728.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q48/kv32/sum",
+        "resource": "cuda",
+        "queued_at": 1700352.0,
+        "wait_ticks": 0.0,
+        "start": 1700352.0,
+        "end": 1702512.0,
+        "slots": 8,
+        "useful_work": 5760.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q48/kv48/exp",
+        "resource": "sfu",
+        "queued_at": 382608.0,
+        "wait_ticks": 1318896.0,
+        "start": 1701504.0,
+        "end": 1719936.0,
+        "slots": 4,
+        "useful_work": 3264.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q48/kv32/sum_update",
+        "resource": "cuda",
+        "queued_at": 1702512.0,
+        "wait_ticks": 0.0,
+        "start": 1702512.0,
+        "end": 1702800.0,
+        "slots": 8,
+        "useful_work": 768.0,
+        "allocated_work": 768.0
+      },
+      {
+        "stage": "q48/kv48/alpha",
+        "resource": "sfu",
+        "queued_at": 382752.0,
+        "wait_ticks": 1337184.0,
+        "start": 1719936.0,
+        "end": 1721088.0,
+        "slots": 4,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q48/kv48/sum",
+        "resource": "cuda",
+        "queued_at": 1719936.0,
+        "wait_ticks": 0.0,
+        "start": 1719936.0,
+        "end": 1722096.0,
+        "slots": 8,
+        "useful_work": 2880.0,
+        "allocated_work": 5760.0
+      },
+      {
+        "stage": "q64/kv0/exp",
+        "resource": "sfu",
+        "queued_at": 405927.0,
+        "wait_ticks": 1315161.0,
+        "start": 1721088.0,
+        "end": 1722240.0,
+        "slots": 4,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q48/kv48/sum_update",
+        "resource": "cuda",
+        "queued_at": 1722096.0,
+        "wait_ticks": 0.0,
+        "start": 1722096.0,
+        "end": 1722384.0,
+        "slots": 8,
+        "useful_work": 768.0,
+        "allocated_work": 768.0
+      },
+      {
+        "stage": "q64/kv16/exp",
+        "resource": "sfu",
+        "queued_at": 442800.0,
+        "wait_ticks": 1279440.0,
+        "start": 1722240.0,
+        "end": 1723392.0,
+        "slots": 4,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q64/kv0/sum",
+        "resource": "cuda",
+        "queued_at": 1722240.0,
+        "wait_ticks": 144.0,
+        "start": 1722384.0,
+        "end": 1722519.0,
+        "slots": 8,
+        "useful_work": 360.0,
+        "allocated_work": 360.0
+      },
+      {
+        "stage": "q64/kv16/alpha",
+        "resource": "sfu",
+        "queued_at": 442809.0,
+        "wait_ticks": 1280583.0,
+        "start": 1723392.0,
+        "end": 1723464.0,
+        "slots": 4,
+        "useful_work": 24.0,
+        "allocated_work": 24.0
+      },
+      {
+        "stage": "q64/kv16/sum",
+        "resource": "cuda",
+        "queued_at": 1723392.0,
+        "wait_ticks": 0.0,
+        "start": 1723392.0,
+        "end": 1723527.0,
+        "slots": 8,
+        "useful_work": 360.0,
+        "allocated_work": 360.0
+      },
+      {
+        "stage": "q64/kv32/exp",
+        "resource": "sfu",
+        "queued_at": 479664.0,
+        "wait_ticks": 1243800.0,
+        "start": 1723464.0,
+        "end": 1724616.0,
+        "slots": 4,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q64/kv16/sum_update",
+        "resource": "cuda",
+        "queued_at": 1723527.0,
+        "wait_ticks": 0.0,
+        "start": 1723527.0,
+        "end": 1723545.0,
+        "slots": 8,
+        "useful_work": 48.0,
+        "allocated_work": 48.0
+      },
+      {
+        "stage": "q64/kv32/alpha",
+        "resource": "sfu",
+        "queued_at": 479673.0,
+        "wait_ticks": 1244943.0,
+        "start": 1724616.0,
+        "end": 1724688.0,
+        "slots": 4,
+        "useful_work": 24.0,
+        "allocated_work": 24.0
+      },
+      {
+        "stage": "q64/kv32/sum",
+        "resource": "cuda",
+        "queued_at": 1724616.0,
+        "wait_ticks": 0.0,
+        "start": 1724616.0,
+        "end": 1724751.0,
+        "slots": 8,
+        "useful_work": 360.0,
+        "allocated_work": 360.0
+      },
+      {
+        "stage": "q64/kv48/exp",
+        "resource": "sfu",
+        "queued_at": 516528.0,
+        "wait_ticks": 1208160.0,
+        "start": 1724688.0,
+        "end": 1725840.0,
+        "slots": 4,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q64/kv32/sum_update",
+        "resource": "cuda",
+        "queued_at": 1724751.0,
+        "wait_ticks": 0.0,
+        "start": 1724751.0,
+        "end": 1724769.0,
+        "slots": 8,
+        "useful_work": 48.0,
+        "allocated_work": 48.0
+      },
+      {
+        "stage": "q64/kv48/alpha",
+        "resource": "sfu",
+        "queued_at": 516537.0,
+        "wait_ticks": 1209303.0,
+        "start": 1725840.0,
+        "end": 1725912.0,
+        "slots": 4,
+        "useful_work": 24.0,
+        "allocated_work": 24.0
+      },
+      {
+        "stage": "q64/kv48/sum",
+        "resource": "cuda",
+        "queued_at": 1725840.0,
+        "wait_ticks": 0.0,
+        "start": 1725840.0,
+        "end": 1725975.0,
+        "slots": 8,
+        "useful_work": 360.0,
+        "allocated_work": 360.0
+      },
+      {
+        "stage": "q64/kv64/exp",
+        "resource": "sfu",
+        "queued_at": 552987.0,
+        "wait_ticks": 1172925.0,
+        "start": 1725912.0,
+        "end": 1725984.0,
+        "slots": 4,
+        "useful_work": 24.0,
+        "allocated_work": 24.0
+      },
+      {
+        "stage": "q64/kv48/sum_update",
+        "resource": "cuda",
+        "queued_at": 1725975.0,
+        "wait_ticks": 0.0,
+        "start": 1725975.0,
+        "end": 1725993.0,
+        "slots": 8,
+        "useful_work": 48.0,
+        "allocated_work": 48.0
+      },
+      {
+        "stage": "q64/kv64/alpha",
+        "resource": "sfu",
+        "queued_at": 552996.0,
+        "wait_ticks": 1172988.0,
+        "start": 1725984.0,
+        "end": 1726056.0,
+        "slots": 4,
+        "useful_work": 24.0,
+        "allocated_work": 24.0
+      },
+      {
+        "stage": "q64/kv64/sum",
+        "resource": "cuda",
+        "queued_at": 1725984.0,
+        "wait_ticks": 0.0,
+        "start": 1725984.0,
+        "end": 1725984.0,
+        "slots": 0,
+        "useful_work": 0,
+        "allocated_work": 0
+      },
+      {
+        "stage": "q16/attn/output_gate.rcp",
+        "resource": "sfu",
+        "queued_at": 663552.0,
+        "wait_ticks": 1062504.0,
+        "start": 1726056.0,
+        "end": 2020968.0,
+        "slots": 4,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q64/kv64/sum_update",
+        "resource": "cuda",
+        "queued_at": 1726056.0,
+        "wait_ticks": 0.0,
+        "start": 1726056.0,
+        "end": 1726074.0,
+        "slots": 8,
+        "useful_work": 48.0,
+        "allocated_work": 48.0
+      },
+      {
+        "stage": "q48/kv32/output_update",
+        "resource": "cuda",
+        "queued_at": 1737216.0,
+        "wait_ticks": 0.0,
+        "start": 1737216.0,
+        "end": 1810944.0,
+        "slots": 8,
+        "useful_work": 196608.0,
+        "allocated_work": 196608.0
+      },
+      {
+        "stage": "q48/kv48/pv_matmul",
+        "resource": "tc",
+        "queued_at": 1719936.0,
+        "wait_ticks": 17280.0,
+        "start": 1737216.0,
+        "end": 1774080.0,
+        "slots": 8,
+        "useful_work": 1671168.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q64/kv0/pv_matmul",
+        "resource": "tc",
+        "queued_at": 1722240.0,
+        "wait_ticks": 51840.0,
+        "start": 1774080.0,
+        "end": 1810944.0,
+        "slots": 8,
+        "useful_work": 196608.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q48/kv48/output_update",
+        "resource": "cuda",
+        "queued_at": 1810944.0,
+        "wait_ticks": 0.0,
+        "start": 1810944.0,
+        "end": 1884672.0,
+        "slots": 8,
+        "useful_work": 196608.0,
+        "allocated_work": 196608.0
+      },
+      {
+        "stage": "q64/kv16/pv_matmul",
+        "resource": "tc",
+        "queued_at": 1723392.0,
+        "wait_ticks": 87552.0,
+        "start": 1810944.0,
+        "end": 1847808.0,
+        "slots": 8,
+        "useful_work": 196608.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q64/kv32/pv_matmul",
+        "resource": "tc",
+        "queued_at": 1724616.0,
+        "wait_ticks": 123192.0,
+        "start": 1847808.0,
+        "end": 1884672.0,
+        "slots": 8,
+        "useful_work": 196608.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q64/kv16/output_update",
+        "resource": "cuda",
+        "queued_at": 1847808.0,
+        "wait_ticks": 36864.0,
+        "start": 1884672.0,
+        "end": 1889280.0,
+        "slots": 8,
+        "useful_work": 12288.0,
+        "allocated_work": 12288.0
+      },
+      {
+        "stage": "q64/kv48/pv_matmul",
+        "resource": "tc",
+        "queued_at": 1725840.0,
+        "wait_ticks": 158832.0,
+        "start": 1884672.0,
+        "end": 1921536.0,
+        "slots": 8,
+        "useful_work": 196608.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q64/kv32/output_update",
+        "resource": "cuda",
+        "queued_at": 1889280.0,
+        "wait_ticks": 0.0,
+        "start": 1889280.0,
+        "end": 1893888.0,
+        "slots": 8,
+        "useful_work": 12288.0,
+        "allocated_work": 12288.0
+      },
+      {
+        "stage": "q64/kv48/output_update",
+        "resource": "cuda",
+        "queued_at": 1921536.0,
+        "wait_ticks": 0.0,
+        "start": 1921536.0,
+        "end": 1926144.0,
+        "slots": 8,
+        "useful_work": 12288.0,
+        "allocated_work": 12288.0
+      },
+      {
+        "stage": "q64/kv64/pv_matmul",
+        "resource": "tc",
+        "queued_at": 1725984.0,
+        "wait_ticks": 195552.0,
+        "start": 1921536.0,
+        "end": 1958400.0,
+        "slots": 8,
+        "useful_work": 12288.0,
+        "allocated_work": 3145728.0
+      },
+      {
+        "stage": "q64/kv64/output_update",
+        "resource": "cuda",
+        "queued_at": 1958400.0,
+        "wait_ticks": 0.0,
+        "start": 1958400.0,
+        "end": 1963008.0,
+        "slots": 8,
+        "useful_work": 12288.0,
+        "allocated_work": 12288.0
+      },
+      {
+        "stage": "q32/attn/output_gate.rcp",
+        "resource": "sfu",
+        "queued_at": 958464.0,
+        "wait_ticks": 1062504.0,
+        "start": 2020968.0,
+        "end": 2315880.0,
+        "slots": 4,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q48/attn/output_gate.rcp",
+        "resource": "sfu",
+        "queued_at": 1253376.0,
+        "wait_ticks": 1062504.0,
+        "start": 2315880.0,
+        "end": 2610792.0,
+        "slots": 4,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q64/attn/output_gate.rcp",
+        "resource": "sfu",
+        "queued_at": 1255680.0,
+        "wait_ticks": 1355112.0,
+        "start": 2610792.0,
+        "end": 2629224.0,
+        "slots": 4,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q0/attn/reciprocal",
+        "resource": "sfu",
+        "queued_at": 1257840.0,
+        "wait_ticks": 1371384.0,
+        "start": 2629224.0,
+        "end": 2630376.0,
+        "slots": 4,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q0/attn/normalize_output",
+        "resource": "cuda",
+        "queued_at": 2630376.0,
+        "wait_ticks": 0.0,
+        "start": 2630376.0,
+        "end": 2667240.0,
+        "slots": 8,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q16/attn/reciprocal",
+        "resource": "sfu",
+        "queued_at": 1311120.0,
+        "wait_ticks": 1319256.0,
+        "start": 2630376.0,
+        "end": 2631528.0,
+        "slots": 4,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q32/attn/reciprocal",
+        "resource": "sfu",
+        "queued_at": 1350288.0,
+        "wait_ticks": 1281240.0,
+        "start": 2631528.0,
+        "end": 2632680.0,
+        "slots": 4,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q48/attn/reciprocal",
+        "resource": "sfu",
+        "queued_at": 1722384.0,
+        "wait_ticks": 910296.0,
+        "start": 2632680.0,
+        "end": 2633832.0,
+        "slots": 4,
+        "useful_work": 384.0,
+        "allocated_work": 384.0
+      },
+      {
+        "stage": "q64/attn/reciprocal",
+        "resource": "sfu",
+        "queued_at": 1726074.0,
+        "wait_ticks": 907758.0,
+        "start": 2633832.0,
+        "end": 2633904.0,
+        "slots": 4,
+        "useful_work": 24.0,
+        "allocated_work": 24.0
+      },
+      {
+        "stage": "q16/attn/normalize_output",
+        "resource": "cuda",
+        "queued_at": 2631528.0,
+        "wait_ticks": 35712.0,
+        "start": 2667240.0,
+        "end": 2704104.0,
+        "slots": 8,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q32/attn/normalize_output",
+        "resource": "cuda",
+        "queued_at": 2632680.0,
+        "wait_ticks": 71424.0,
+        "start": 2704104.0,
+        "end": 2740968.0,
+        "slots": 8,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q48/attn/normalize_output",
+        "resource": "cuda",
+        "queued_at": 2633832.0,
+        "wait_ticks": 107136.0,
+        "start": 2740968.0,
+        "end": 2777832.0,
+        "slots": 8,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q64/attn/normalize_output",
+        "resource": "cuda",
+        "queued_at": 2633904.0,
+        "wait_ticks": 143928.0,
+        "start": 2777832.0,
+        "end": 2780136.0,
+        "slots": 8,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      },
+      {
+        "stage": "q0/attn/gated_output",
+        "resource": "cuda",
+        "queued_at": 2667240.0,
+        "wait_ticks": 112896.0,
+        "start": 2780136.0,
+        "end": 2817000.0,
+        "slots": 8,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q16/attn/gated_output",
+        "resource": "cuda",
+        "queued_at": 2704104.0,
+        "wait_ticks": 112896.0,
+        "start": 2817000.0,
+        "end": 2853864.0,
+        "slots": 8,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q32/attn/gated_output",
+        "resource": "cuda",
+        "queued_at": 2740968.0,
+        "wait_ticks": 112896.0,
+        "start": 2853864.0,
+        "end": 2890728.0,
+        "slots": 8,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q48/attn/gated_output",
+        "resource": "cuda",
+        "queued_at": 2777832.0,
+        "wait_ticks": 112896.0,
+        "start": 2890728.0,
+        "end": 2927592.0,
+        "slots": 8,
+        "useful_work": 98304.0,
+        "allocated_work": 98304.0
+      },
+      {
+        "stage": "q64/attn/gated_output",
+        "resource": "cuda",
+        "queued_at": 2780136.0,
+        "wait_ticks": 147456.0,
+        "start": 2927592.0,
+        "end": 2929896.0,
+        "slots": 8,
+        "useful_work": 6144.0,
+        "allocated_work": 6144.0
+      }
+    ],
+    "slot_intervals": [
+      {
+        "start": 0.0,
+        "end": 36864.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 0
+        }
+      },
+      {
+        "start": 36864.0,
+        "end": 177120.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 177120.0,
+        "end": 184320.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 184320.0,
+        "end": 191376.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 191376.0,
+        "end": 221184.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 221184.0,
+        "end": 228240.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 228240.0,
+        "end": 258048.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 258048.0,
+        "end": 264816.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 264816.0,
+        "end": 294912.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 294912.0,
+        "end": 301968.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 301968.0,
+        "end": 331776.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 331776.0,
+        "end": 382752.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 382752.0,
+        "end": 405504.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 405504.0,
+        "end": 405927.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 405927.0,
+        "end": 442368.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 442368.0,
+        "end": 442809.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 442809.0,
+        "end": 479232.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 479232.0,
+        "end": 479673.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 479673.0,
+        "end": 516096.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 516096.0,
+        "end": 516537.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 516537.0,
+        "end": 552960.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 552960.0,
+        "end": 552996.0,
+        "active_slots": {
+          "tc": 0,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 552996.0,
+        "end": 626688.0,
+        "active_slots": {
+          "tc": 0,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 626688.0,
+        "end": 663552.0,
+        "active_slots": {
+          "tc": 0,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 663552.0,
+        "end": 921600.0,
+        "active_slots": {
+          "tc": 0,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 921600.0,
+        "end": 958464.0,
+        "active_slots": {
+          "tc": 0,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 958464.0,
+        "end": 1216512.0,
+        "active_slots": {
+          "tc": 0,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1216512.0,
+        "end": 1253376.0,
+        "active_slots": {
+          "tc": 0,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1253376.0,
+        "end": 1257840.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1257840.0,
+        "end": 1271808.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1271808.0,
+        "end": 1273968.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1273968.0,
+        "end": 1290240.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1290240.0,
+        "end": 1292400.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1292400.0,
+        "end": 1308672.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1308672.0,
+        "end": 1311120.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1311120.0,
+        "end": 1328256.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1328256.0,
+        "end": 1330704.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1330704.0,
+        "end": 1347840.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1347840.0,
+        "end": 1350288.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1350288.0,
+        "end": 1367424.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1367424.0,
+        "end": 1369584.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1369584.0,
+        "end": 1385856.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1385856.0,
+        "end": 1388304.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1388304.0,
+        "end": 1400832.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1400832.0,
+        "end": 1548288.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1548288.0,
+        "end": 1695744.0,
+        "active_slots": {
+          "tc": 0,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1695744.0,
+        "end": 1700352.0,
+        "active_slots": {
+          "tc": 0,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1700352.0,
+        "end": 1702800.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1702800.0,
+        "end": 1719936.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1719936.0,
+        "end": 1722519.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1722519.0,
+        "end": 1723392.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1723392.0,
+        "end": 1723545.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1723545.0,
+        "end": 1724616.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1724616.0,
+        "end": 1724769.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1724769.0,
+        "end": 1725840.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1725840.0,
+        "end": 1725993.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1725993.0,
+        "end": 1726056.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1726056.0,
+        "end": 1726074.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1726074.0,
+        "end": 1737216.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1737216.0,
+        "end": 1893888.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1893888.0,
+        "end": 1921536.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1921536.0,
+        "end": 1926144.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1926144.0,
+        "end": 1958400.0,
+        "active_slots": {
+          "tc": 8,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1958400.0,
+        "end": 1963008.0,
+        "active_slots": {
+          "tc": 0,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 1963008.0,
+        "end": 2630376.0,
+        "active_slots": {
+          "tc": 0,
+          "cuda": 0,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 2630376.0,
+        "end": 2633904.0,
+        "active_slots": {
+          "tc": 0,
+          "cuda": 8,
+          "sfu": 4
+        }
+      },
+      {
+        "start": 2633904.0,
+        "end": 2929896.0,
+        "active_slots": {
+          "tc": 0,
+          "cuda": 8,
+          "sfu": 0
+        }
+      }
+    ]
+  },
+  "gemm": {
+    "mma_tiles": 11520,
+    "attention_pairs": {
+      "qk": {
+        "useful": 51480,
+        "allocated": 92160
+      },
+      "pv": {
+        "useful": 51480,
+        "allocated": 92160
+      }
+    },
+    "stages": {
+      "q0/kv0/qk_matmul": {
+        "shape_mnk": [
+          16,
+          16,
+          256
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          16,
+          256
+        ],
+        "grid_mnk": [
+          1,
+          1,
+          16
+        ],
+        "copies": 24,
+        "output_tiles": 24,
+        "mma_tiles": 384,
+        "attention_product": "qk",
+        "useful_pairs": 3264,
+        "allocated_pairs": 6144
+      },
+      "q0/kv0/pv_matmul": {
+        "shape_mnk": [
+          16,
+          256,
+          16
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          256,
+          16
+        ],
+        "grid_mnk": [
+          1,
+          16,
+          1
+        ],
+        "copies": 24,
+        "output_tiles": 384,
+        "mma_tiles": 384,
+        "attention_product": "pv",
+        "useful_pairs": 3264,
+        "allocated_pairs": 6144
+      },
+      "q16/kv0/qk_matmul": {
+        "shape_mnk": [
+          16,
+          16,
+          256
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          16,
+          256
+        ],
+        "grid_mnk": [
+          1,
+          1,
+          16
+        ],
+        "copies": 24,
+        "output_tiles": 24,
+        "mma_tiles": 384,
+        "attention_product": "qk",
+        "useful_pairs": 6144,
+        "allocated_pairs": 6144
+      },
+      "q16/kv0/pv_matmul": {
+        "shape_mnk": [
+          16,
+          256,
+          16
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          256,
+          16
+        ],
+        "grid_mnk": [
+          1,
+          16,
+          1
+        ],
+        "copies": 24,
+        "output_tiles": 384,
+        "mma_tiles": 384,
+        "attention_product": "pv",
+        "useful_pairs": 6144,
+        "allocated_pairs": 6144
+      },
+      "q16/kv16/qk_matmul": {
+        "shape_mnk": [
+          16,
+          16,
+          256
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          16,
+          256
+        ],
+        "grid_mnk": [
+          1,
+          1,
+          16
+        ],
+        "copies": 24,
+        "output_tiles": 24,
+        "mma_tiles": 384,
+        "attention_product": "qk",
+        "useful_pairs": 3264,
+        "allocated_pairs": 6144
+      },
+      "q16/kv16/pv_matmul": {
+        "shape_mnk": [
+          16,
+          256,
+          16
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          256,
+          16
+        ],
+        "grid_mnk": [
+          1,
+          16,
+          1
+        ],
+        "copies": 24,
+        "output_tiles": 384,
+        "mma_tiles": 384,
+        "attention_product": "pv",
+        "useful_pairs": 3264,
+        "allocated_pairs": 6144
+      },
+      "q32/kv0/qk_matmul": {
+        "shape_mnk": [
+          16,
+          16,
+          256
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          16,
+          256
+        ],
+        "grid_mnk": [
+          1,
+          1,
+          16
+        ],
+        "copies": 24,
+        "output_tiles": 24,
+        "mma_tiles": 384,
+        "attention_product": "qk",
+        "useful_pairs": 6144,
+        "allocated_pairs": 6144
+      },
+      "q32/kv0/pv_matmul": {
+        "shape_mnk": [
+          16,
+          256,
+          16
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          256,
+          16
+        ],
+        "grid_mnk": [
+          1,
+          16,
+          1
+        ],
+        "copies": 24,
+        "output_tiles": 384,
+        "mma_tiles": 384,
+        "attention_product": "pv",
+        "useful_pairs": 6144,
+        "allocated_pairs": 6144
+      },
+      "q32/kv16/qk_matmul": {
+        "shape_mnk": [
+          16,
+          16,
+          256
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          16,
+          256
+        ],
+        "grid_mnk": [
+          1,
+          1,
+          16
+        ],
+        "copies": 24,
+        "output_tiles": 24,
+        "mma_tiles": 384,
+        "attention_product": "qk",
+        "useful_pairs": 6144,
+        "allocated_pairs": 6144
+      },
+      "q32/kv16/pv_matmul": {
+        "shape_mnk": [
+          16,
+          256,
+          16
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          256,
+          16
+        ],
+        "grid_mnk": [
+          1,
+          16,
+          1
+        ],
+        "copies": 24,
+        "output_tiles": 384,
+        "mma_tiles": 384,
+        "attention_product": "pv",
+        "useful_pairs": 6144,
+        "allocated_pairs": 6144
+      },
+      "q32/kv32/qk_matmul": {
+        "shape_mnk": [
+          16,
+          16,
+          256
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          16,
+          256
+        ],
+        "grid_mnk": [
+          1,
+          1,
+          16
+        ],
+        "copies": 24,
+        "output_tiles": 24,
+        "mma_tiles": 384,
+        "attention_product": "qk",
+        "useful_pairs": 3264,
+        "allocated_pairs": 6144
+      },
+      "q32/kv32/pv_matmul": {
+        "shape_mnk": [
+          16,
+          256,
+          16
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          256,
+          16
+        ],
+        "grid_mnk": [
+          1,
+          16,
+          1
+        ],
+        "copies": 24,
+        "output_tiles": 384,
+        "mma_tiles": 384,
+        "attention_product": "pv",
+        "useful_pairs": 3264,
+        "allocated_pairs": 6144
+      },
+      "q48/kv0/qk_matmul": {
+        "shape_mnk": [
+          16,
+          16,
+          256
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          16,
+          256
+        ],
+        "grid_mnk": [
+          1,
+          1,
+          16
+        ],
+        "copies": 24,
+        "output_tiles": 24,
+        "mma_tiles": 384,
+        "attention_product": "qk",
+        "useful_pairs": 6144,
+        "allocated_pairs": 6144
+      },
+      "q48/kv0/pv_matmul": {
+        "shape_mnk": [
+          16,
+          256,
+          16
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          256,
+          16
+        ],
+        "grid_mnk": [
+          1,
+          16,
+          1
+        ],
+        "copies": 24,
+        "output_tiles": 384,
+        "mma_tiles": 384,
+        "attention_product": "pv",
+        "useful_pairs": 6144,
+        "allocated_pairs": 6144
+      },
+      "q48/kv16/qk_matmul": {
+        "shape_mnk": [
+          16,
+          16,
+          256
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          16,
+          256
+        ],
+        "grid_mnk": [
+          1,
+          1,
+          16
+        ],
+        "copies": 24,
+        "output_tiles": 24,
+        "mma_tiles": 384,
+        "attention_product": "qk",
+        "useful_pairs": 6144,
+        "allocated_pairs": 6144
+      },
+      "q48/kv16/pv_matmul": {
+        "shape_mnk": [
+          16,
+          256,
+          16
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          256,
+          16
+        ],
+        "grid_mnk": [
+          1,
+          16,
+          1
+        ],
+        "copies": 24,
+        "output_tiles": 384,
+        "mma_tiles": 384,
+        "attention_product": "pv",
+        "useful_pairs": 6144,
+        "allocated_pairs": 6144
+      },
+      "q48/kv32/qk_matmul": {
+        "shape_mnk": [
+          16,
+          16,
+          256
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          16,
+          256
+        ],
+        "grid_mnk": [
+          1,
+          1,
+          16
+        ],
+        "copies": 24,
+        "output_tiles": 24,
+        "mma_tiles": 384,
+        "attention_product": "qk",
+        "useful_pairs": 6144,
+        "allocated_pairs": 6144
+      },
+      "q48/kv32/pv_matmul": {
+        "shape_mnk": [
+          16,
+          256,
+          16
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          256,
+          16
+        ],
+        "grid_mnk": [
+          1,
+          16,
+          1
+        ],
+        "copies": 24,
+        "output_tiles": 384,
+        "mma_tiles": 384,
+        "attention_product": "pv",
+        "useful_pairs": 6144,
+        "allocated_pairs": 6144
+      },
+      "q48/kv48/qk_matmul": {
+        "shape_mnk": [
+          16,
+          16,
+          256
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          16,
+          256
+        ],
+        "grid_mnk": [
+          1,
+          1,
+          16
+        ],
+        "copies": 24,
+        "output_tiles": 24,
+        "mma_tiles": 384,
+        "attention_product": "qk",
+        "useful_pairs": 3264,
+        "allocated_pairs": 6144
+      },
+      "q48/kv48/pv_matmul": {
+        "shape_mnk": [
+          16,
+          256,
+          16
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          256,
+          16
+        ],
+        "grid_mnk": [
+          1,
+          16,
+          1
+        ],
+        "copies": 24,
+        "output_tiles": 384,
+        "mma_tiles": 384,
+        "attention_product": "pv",
+        "useful_pairs": 3264,
+        "allocated_pairs": 6144
+      },
+      "q64/kv0/qk_matmul": {
+        "shape_mnk": [
+          1,
+          16,
+          256
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          16,
+          256
+        ],
+        "grid_mnk": [
+          1,
+          1,
+          16
+        ],
+        "copies": 24,
+        "output_tiles": 24,
+        "mma_tiles": 384,
+        "attention_product": "qk",
+        "useful_pairs": 384,
+        "allocated_pairs": 6144
+      },
+      "q64/kv0/pv_matmul": {
+        "shape_mnk": [
+          1,
+          256,
+          16
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          256,
+          16
+        ],
+        "grid_mnk": [
+          1,
+          16,
+          1
+        ],
+        "copies": 24,
+        "output_tiles": 384,
+        "mma_tiles": 384,
+        "attention_product": "pv",
+        "useful_pairs": 384,
+        "allocated_pairs": 6144
+      },
+      "q64/kv16/qk_matmul": {
+        "shape_mnk": [
+          1,
+          16,
+          256
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          16,
+          256
+        ],
+        "grid_mnk": [
+          1,
+          1,
+          16
+        ],
+        "copies": 24,
+        "output_tiles": 24,
+        "mma_tiles": 384,
+        "attention_product": "qk",
+        "useful_pairs": 384,
+        "allocated_pairs": 6144
+      },
+      "q64/kv16/pv_matmul": {
+        "shape_mnk": [
+          1,
+          256,
+          16
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          256,
+          16
+        ],
+        "grid_mnk": [
+          1,
+          16,
+          1
+        ],
+        "copies": 24,
+        "output_tiles": 384,
+        "mma_tiles": 384,
+        "attention_product": "pv",
+        "useful_pairs": 384,
+        "allocated_pairs": 6144
+      },
+      "q64/kv32/qk_matmul": {
+        "shape_mnk": [
+          1,
+          16,
+          256
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          16,
+          256
+        ],
+        "grid_mnk": [
+          1,
+          1,
+          16
+        ],
+        "copies": 24,
+        "output_tiles": 24,
+        "mma_tiles": 384,
+        "attention_product": "qk",
+        "useful_pairs": 384,
+        "allocated_pairs": 6144
+      },
+      "q64/kv32/pv_matmul": {
+        "shape_mnk": [
+          1,
+          256,
+          16
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          256,
+          16
+        ],
+        "grid_mnk": [
+          1,
+          16,
+          1
+        ],
+        "copies": 24,
+        "output_tiles": 384,
+        "mma_tiles": 384,
+        "attention_product": "pv",
+        "useful_pairs": 384,
+        "allocated_pairs": 6144
+      },
+      "q64/kv48/qk_matmul": {
+        "shape_mnk": [
+          1,
+          16,
+          256
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          16,
+          256
+        ],
+        "grid_mnk": [
+          1,
+          1,
+          16
+        ],
+        "copies": 24,
+        "output_tiles": 24,
+        "mma_tiles": 384,
+        "attention_product": "qk",
+        "useful_pairs": 384,
+        "allocated_pairs": 6144
+      },
+      "q64/kv48/pv_matmul": {
+        "shape_mnk": [
+          1,
+          256,
+          16
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          256,
+          16
+        ],
+        "grid_mnk": [
+          1,
+          16,
+          1
+        ],
+        "copies": 24,
+        "output_tiles": 384,
+        "mma_tiles": 384,
+        "attention_product": "pv",
+        "useful_pairs": 384,
+        "allocated_pairs": 6144
+      },
+      "q64/kv64/qk_matmul": {
+        "shape_mnk": [
+          1,
+          1,
+          256
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          16,
+          256
+        ],
+        "grid_mnk": [
+          1,
+          1,
+          16
+        ],
+        "copies": 24,
+        "output_tiles": 24,
+        "mma_tiles": 384,
+        "attention_product": "qk",
+        "useful_pairs": 24,
+        "allocated_pairs": 6144
+      },
+      "q64/kv64/pv_matmul": {
+        "shape_mnk": [
+          1,
+          256,
+          1
+        ],
+        "tile_mnk": [
+          16,
+          16,
+          16
+        ],
+        "padded_mnk": [
+          16,
+          256,
+          16
+        ],
+        "grid_mnk": [
+          1,
+          16,
+          1
+        ],
+        "copies": 24,
+        "output_tiles": 384,
+        "mma_tiles": 384,
+        "attention_product": "pv",
+        "useful_pairs": 24,
+        "allocated_pairs": 6144
+      }
+    }
+  }
+}

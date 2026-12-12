@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qwen-compute-ratio-simulation"
+version = "0.1.0"
+description = "Compute-only simulation for Qwen Tensor Core, CUDA Core, and SFU resource ratios"
+requires-python = ">=3.8"
+dependencies = []
+
+[project.scripts]
+qwen-ratio = "qwen_ratio_sim.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+qwen_ratio_sim = ["configs/*.json"]

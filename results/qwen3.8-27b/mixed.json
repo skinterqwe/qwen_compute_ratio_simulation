@@ -1,0 +1,175 @@
+{
+  "settings": {
+    "model": "qwen3.8-27b",
+    "hardware": "h100",
+    "max_waves_per_dispatch": 8,
+    "linear_block": null,
+    "tc_edge": false,
+    "refine": null,
+    "weights": null,
+    "scope": "mixed",
+    "batch": 1,
+    "query_tokens": 256,
+    "past_tokens": 0,
+    "kv_tokens": null,
+    "flash_attention": true,
+    "fused_qkv": false,
+    "include_mlp": false,
+    "rope_realtime": false,
+    "qk_norm": true,
+    "qkv_bias": false,
+    "rotary_dim": 64,
+    "hidden_size": 5120,
+    "q_heads": 24,
+    "kv_heads": 4,
+    "head_dim": 256,
+    "intermediate_size": 17408,
+    "dtype": "bf16",
+    "tc_share": 0.7,
+    "tc_kappa": 256.0,
+    "tc_slots": 8,
+    "cuda_share": 0.2,
+    "cuda_kappa": 8.0,
+    "cuda_slots": 8,
+    "sfu_share": 0.1,
+    "sfu_kappa": 1.0,
+    "sfu_slots": 4,
+    "tc_m": 16,
+    "tc_n": 16,
+    "tc_k": 16,
+    "q_block": 64,
+    "kv_block": 64,
+    "partitions": 1,
+    "layer_index": 0,
+    "layers": null,
+    "decode_context": 128,
+    "decode_steps": 3,
+    "decode_batch": 1,
+    "vocab_size": 248320,
+    "prompts": null,
+    "requests": 8,
+    "concurrency": 2,
+    "chunk_size": 64,
+    "arrival": "closed",
+    "arrival_rate": 1e-09,
+    "seed": 1,
+    "priority": "decode",
+    "peak_grid": 3,
+    "near_best_pct": 1.0,
+    "grid": null,
+    "candidates": null,
+    "max_ttft": null,
+    "max_itl": null,
+    "full_attention_interval": 4,
+    "linear_num_key_heads": 16,
+    "linear_num_value_heads": 48,
+    "linear_key_head_dim": 128,
+    "linear_value_head_dim": 128,
+    "linear_conv_kernel_dim": 4
+  },
+  "scope": "mixed",
+  "effective_layers": 64,
+  "time_unit": "normalized_tick",
+  "stages": 64884,
+  "kappa": {
+    "tc": 256.0,
+    "cuda": 8.0,
+    "sfu": 1.0
+  },
+  "slots": {
+    "tc": 8,
+    "cuda": 8,
+    "sfu": 4
+  },
+  "grid_points": 121,
+  "work": {
+    "tc": {
+      "useful": 12636847865856,
+      "allocated": 14986701176832
+    },
+    "cuda": {
+      "useful": 73000145600,
+      "allocated": 73018430144
+    },
+    "sfu": {
+      "useful": 1052561732,
+      "allocated": 1055658308
+    }
+  },
+  "capacity_units": {
+    "tc": "matrix FLOP/tick",
+    "cuda": "scalar result/tick",
+    "sfu": "special-function result/tick"
+  },
+  "near_best_makespan": {
+    "threshold_pct": 1.0,
+    "sample_count": 10,
+    "ratio_ranges_by_base": {
+      "sfu": {
+        "tc": [
+          3250.9973544308727,
+          5573.795840714249
+        ],
+        "cuda": [
+          32.0,
+          54.86361490259666
+        ],
+        "sfu": [
+          1.0,
+          1.0
+        ]
+      }
+    }
+  },
+  "minimum_J_point": null,
+  "minimum_makespan_point": {
+    "share_tc": 0.7455795282591637,
+    "share_cuda": 0.2174350427569441,
+    "share_sfu": 0.0369854289838922,
+    "makespan": 85044493783.79842,
+    "throughput_bound": 78518520497.3209,
+    "span": 34302705184.062416,
+    "lower_bound": 78518520497.3209,
+    "cross_token_block_operator_overlap": 0.46157569482673394,
+    "tc_busy": 0.9232640116234964,
+    "tc_effective": 0.7784999992488385,
+    "tc_peak_slots": 8,
+    "cuda_busy": 0.4935904701354892,
+    "cuda_effective": 0.49346687015309393,
+    "cuda_peak_slots": 8,
+    "sfu_busy": 0.3356189769298191,
+    "sfu_effective": 0.33463450149750074,
+    "sfu_peak_slots": 4,
+    "overlap_2plus": 0.5902625898227604,
+    "overlap_3": 0.16274149359533488,
+    "prefill_ttft": 85044493783.79842,
+    "first_decode_step": 4658991012.671138,
+    "decode_mean_step": 4704571719.290966,
+    "decode_mean_itl": 4727362072.60088,
+    "itl_prefill_ticks": [
+      553266919.9395952,
+      1274123992.2857323
+    ],
+    "itl_windows": 2,
+    "itl_windows_with_prefill": 2,
+    "itl_prefill_fraction": 0.19327807815024642,
+    "ratio_base": "sfu",
+    "capacity_tc": 190.86835923434592,
+    "ratio_tc": 5160.636620369401,
+    "capacity_cuda": 1.739480342055553,
+    "ratio_cuda": 47.03150375281918,
+    "capacity_sfu": 0.0369854289838922,
+    "ratio_sfu": 1.0,
+    "policy": "decode",
+    "prefill_ttft_solo": 72390840690.67873,
+    "prefill_ttft_slowdown": 1.1747963274413113,
+    "decode_mean_step_solo": 4475727619.385816,
+    "decode_mean_step_slowdown": 1.0511300327825923,
+    "decode_mean_itl_solo": 4475727619.385816,
+    "decode_itl_slowdown": 1.056222021225142,
+    "output_tokens_per_tick": 4.703420318038308e-11,
+    "slo_feasible": true,
+    "relative_makespan": 1.0,
+    "near_best_makespan": true
+  }
+}

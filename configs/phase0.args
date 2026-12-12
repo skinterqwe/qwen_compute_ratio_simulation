@@ -1,0 +1,10 @@
+# Qwen3.8-27B text serving, fixed normalized compute budget
+--model qwen3.8-27b --dtype bf16 --hardware h100 --total-budget 1
+--scope serving --attention-impl online
+--requests 4 --concurrency 2 --prompts 8 32 --chunk-size 8 --decode-steps 3
+--arrival closed --linear-merge phase --context-bucket-size 32
+--q-block 8 --kv-block 16 --linear-block 16
+--tc-m 16 --tc-n 16 --tc-k 16
+--tc-slots 8 --cuda-slots 8 --sfu-slots 4
+--cuda-vector 4 --sfu-vector 2
+--special-unit exp=sfu --special-unit rcp=cuda

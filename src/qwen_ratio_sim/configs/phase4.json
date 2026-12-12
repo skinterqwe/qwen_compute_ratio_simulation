@@ -1,0 +1,120 @@
+{
+  "model": "qwen3.8-27b",
+  "hardware": "h100",
+  "budget": 1.0,
+  "slots": {
+    "tc": 8,
+    "cuda": 8,
+    "sfu": 4
+  },
+  "tiles": {
+    "tc_m": 16,
+    "tc_n": 16,
+    "tc_k": 16,
+    "attention_q": 16,
+    "attention_kv": 64
+  },
+  "linear_block": 16,
+  "max_waves_per_dispatch": 64,
+  "dtypes": [
+    "bf16",
+    "fp16",
+    "fp8"
+  ],
+  "include_mlp": [
+    true,
+    false
+  ],
+  "divisions": 14,
+  "shortlist": 3,
+  "refinements": 2,
+  "reference": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333
+  ],
+  "weights": [
+    1,
+    1,
+    1
+  ],
+  "slo_factors": [
+    0.8,
+    0.8
+  ],
+  "robust_names": [
+    "service_prefill",
+    "service_decode"
+  ],
+  "workloads": {
+    "prefill_short": {
+      "mode": "prefill",
+      "query_tokens": 16
+    },
+    "prefill_long": {
+      "mode": "prefill",
+      "query_tokens": 512
+    },
+    "decode_short": {
+      "mode": "decode",
+      "context": 128,
+      "output_tokens": 1
+    },
+    "decode_long": {
+      "mode": "decode",
+      "context": 4095,
+      "output_tokens": 3
+    },
+    "service_prefill": {
+      "mode": "serving",
+      "prompts": [
+        16,
+        128
+      ],
+      "request_count": 4,
+      "concurrency": 2,
+      "chunk_size": 16,
+      "output_tokens": 3
+    },
+    "service_decode": {
+      "mode": "serving",
+      "prompts": [
+        1,
+        3
+      ],
+      "request_count": 4,
+      "concurrency": 2,
+      "chunk_size": 2,
+      "output_tokens": 8
+    }
+  },
+  "seed_shares": [
+    [
+      0.711182208308034,
+      0.2514408810945542,
+      0.03737691059741168
+    ],
+    [
+      0.8744458714923519,
+      0.10930573394416043,
+      0.016248394563487856
+    ],
+    [
+      0.7726815807150489,
+      0.193170395196103,
+      0.03414802408884814
+    ]
+  ],
+  "slos": {
+    "service_prefill": [
+      48000000000.0,
+      8200000000.0
+    ],
+    "service_prefill_fp16": [
+      48000000000.0,
+      8200000000.0
+    ]
+  },
+  "max_compiled_stages": 120000,
+  "max_estimated_bytes": 1073741824
+}

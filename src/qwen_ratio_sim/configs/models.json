@@ -1,0 +1,61 @@
+{
+  "qwen2.5-7b": {
+    "hidden_size": 3584,
+    "q_heads": 28,
+    "kv_heads": 4,
+    "head_dim": 128,
+    "intermediate_size": 18944,
+    "layers": 28,
+    "vocab_size": 152064,
+    "qkv_bias": true,
+    "qk_norm": false,
+    "dtype": "bf16",
+    "causal": true
+  },
+  "qwen2.5-72b": {
+    "hidden_size": 8192,
+    "q_heads": 64,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "intermediate_size": 29568,
+    "layers": 80,
+    "vocab_size": 152064,
+    "qkv_bias": true,
+    "qk_norm": false,
+    "dtype": "bf16",
+    "causal": true
+  },
+  "qwen3-8b": {
+    "hidden_size": 4096,
+    "q_heads": 32,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "intermediate_size": 12288,
+    "layers": 36,
+    "vocab_size": 151936,
+    "qkv_bias": false,
+    "qk_norm": true,
+    "dtype": "bf16",
+    "causal": true
+  },
+  "qwen3.8-27b": {
+    "hidden_size": 5120,
+    "q_heads": 24,
+    "kv_heads": 4,
+    "head_dim": 256,
+    "intermediate_size": 17408,
+    "layers": 64,
+    "vocab_size": 248320,
+    "qkv_bias": false,
+    "qk_norm": true,
+    "rotary_dim": 64,
+    "full_attention_interval": 4,
+    "linear_num_key_heads": 16,
+    "linear_num_value_heads": 48,
+    "linear_key_head_dim": 128,
+    "linear_value_head_dim": 128,
+    "linear_conv_kernel_dim": 4,
+    "dtype": "bf16",
+    "causal": true
+  }
+}

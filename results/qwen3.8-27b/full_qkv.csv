@@ -1,0 +1,2 @@
+share_tc,share_cuda,share_sfu,makespan,throughput_bound,span,lower_bound,cross_token_block_operator_overlap,tc_busy,tc_effective,tc_peak_slots,cuda_busy,cuda_effective,cuda_peak_slots,sfu_busy,sfu_effective,sfu_peak_slots,overlap_2plus,overlap_3,ratio_base,capacity_tc,ratio_tc,capacity_cuda,ratio_cuda,capacity_sfu,ratio_sfu,policy,relative_makespan,near_best_makespan
+1.0,0.0,0.0,36700160.0,36700160.0,7864320.0,36700160.0,0.0,1.0,1.0,8,0.0,0.0,0,0.0,0.0,0,0.0,0.0,tc,256.0,1.0,0.0,0.0,0.0,0.0,fifo,1.0,True
